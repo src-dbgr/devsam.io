@@ -26,6 +26,8 @@ const ScrollToTop = () => {
         ticking = false;
       });
     };
+    // Reads the scroll position once on mount; only the browser knows it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     updateVisibility();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

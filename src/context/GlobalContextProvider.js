@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import Cookies from "js-cookie";
 import { hasLaunchSeenClass, paintedTheme } from "../lib/bootFlags";
 
@@ -7,6 +7,7 @@ export const GlobalDispatchContext = React.createContext();
 
 const initialState = {
   theme: "dark",
+  themeReady: false,
   animation: true,
   navopen: false,
   navlogoscale: false,
@@ -35,6 +36,7 @@ function reducer(state, action) {
       return {
         ...state,
         theme: newTheme,
+        themeReady: true,
       };
     }
     case "LAUNCH_ANIMATION": {
@@ -74,18 +76,17 @@ function reducer(state, action) {
 
 const GlobalContextProvider = ({ children }) => {
   const [state, dispatch] = React.useReducer(reducer, initialState);
-  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     if (hasLaunchSeenClass() || Cookies.get("launch_seen")) {
       dispatch({ type: "LAUNCH_ANIMATION" });
     }
     dispatch({ type: "SET_THEME", theme: paintedTheme() });
-    setIsClient(true);
   }, []);
 
+  // Before SET_THEME the theme is only the server default; do not apply it.
   useEffect(() => {
-    if (!isClient) return;
+    if (!state.themeReady) return;
     const isDark = state.theme === "dark";
     document.body.classList.toggle("dark-theme", isDark);
     document.documentElement.classList.toggle("htmlScrollbarDarkMode", isDark);
@@ -96,7 +97,7 @@ const GlobalContextProvider = ({ children }) => {
       document.head.appendChild(themeColor);
     }
     themeColor.setAttribute("content", isDark ? "#2e2e2e" : "#b5b2a6");
-  }, [isClient, state.theme]);
+  }, [state.themeReady, state.theme]);
 
   return (
     <GlobalStateContext.Provider value={state}>

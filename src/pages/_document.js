@@ -8,6 +8,8 @@ class MyDocument extends Document {
           <style>{"html.theme-pending{visibility:hidden}"}</style>
           {/* The Content-Security-Policy is sent as a header (next.config.mjs). */}
           {/* Blocking, CSP 'self': set the theme class on <html> before first paint. */}
+          {/* Blocking on purpose (no theme flash); the CSP forbids an inline script. */}
+          {/* eslint-disable-next-line @next/next/no-sync-scripts */}
           <script src="/theme-init.js" />
           {/* Favicon and manifest links */}
           <link
@@ -46,6 +48,7 @@ class MyDocument extends Document {
         </Head>
         <body>
           {/* Blocking, CSP 'self': apply saved theme before Main paints. */}
+          {/* eslint-disable-next-line @next/next/no-sync-scripts */}
           <script src="/theme-init.js" />
           <Main />
           <NextScript />

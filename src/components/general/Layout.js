@@ -13,18 +13,15 @@ import {
   markLaunchSeen,
 } from "../../lib/bootFlags";
 import CookieConsent from "./CookieConsent";
+import useHydrated from "../../hooks/useHydrated";
 
 const Launch = dynamic(() => import("../01_launch/Launch"), { ssr: false });
 
 const Layout = ({ children, darkFooter, cookies }) => {
-  const [hasMounted, setHasMounted] = React.useState(false);
+  const hasMounted = useHydrated();
 
   const state = useContext(GlobalStateContext);
   const dispatch = useContext(GlobalDispatchContext);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
 
   function navigateToHash(isActive) {
     const isBrowser = () => typeof window !== "undefined";

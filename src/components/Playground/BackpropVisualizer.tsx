@@ -118,14 +118,9 @@ const SmartNumberInput: React.FC<SmartInputProps> = ({
   const [localVal, setLocalVal] = useState(formatValue(value));
   const [isFocused, setIsFocused] = useState(false);
 
-  // Sync with parent value (e.g. from Backprop algorithm),
-  // BUT ONLY if we are not currently editing it (to avoid fighting the cursor).
-  useEffect(() => {
-    if (!isFocused) {
-      setLocalVal(formatValue(value));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, isFocused]);
+  // Show the parent value (e.g. from Backprop algorithm), except while the
+  // user is editing it (to avoid fighting the cursor).
+  const shownVal = isFocused ? localVal : formatValue(value);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalVal(e.target.value);
@@ -133,13 +128,13 @@ const SmartNumberInput: React.FC<SmartInputProps> = ({
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    // On blur, shownVal goes back to the formatted number from the parent
     setIsFocused(false);
-    // On blur, clean up the formatting based on the actual number in state
-    setLocalVal(formatValue(value));
     if (props.onBlur) props.onBlur(e);
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    setLocalVal(formatValue(value));
     setIsFocused(true);
     if (props.onFocus) props.onFocus(e);
   };
@@ -153,7 +148,7 @@ const SmartNumberInput: React.FC<SmartInputProps> = ({
       id={inputId}
       name={name ?? inputId}
       autoComplete="off"
-      value={localVal}
+      value={shownVal}
       onChange={handleChange}
       onBlur={handleBlur}
       onFocus={handleFocus}
@@ -323,7 +318,7 @@ const BackpropVisualizer = () => {
       desc: "We compute the gradient δ at the output. This indicates the direction and magnitude of error for each output node.",
       mathHTML: (
         <span>
-          δ<sup>[3]</sup> = (ŷ - y) · σ'(Z<sup>[3]</sup>)
+          δ<sup>[3]</sup> = (ŷ - y) · σ&apos;(Z<sup>[3]</sup>)
         </span>
       ),
     },
@@ -333,7 +328,7 @@ const BackpropVisualizer = () => {
       desc: "The error is distributed backwards to Hidden Layer 2.",
       mathHTML: (
         <span>
-          δ<sup>[2]</sup> = (W<sup>[3]T</sup> · δ<sup>[3]</sup>) · σ'(Z
+          δ<sup>[2]</sup> = (W<sup>[3]T</sup> · δ<sup>[3]</sup>) · σ&apos;(Z
           <sup>[2]</sup>)
         </span>
       ),
@@ -344,7 +339,7 @@ const BackpropVisualizer = () => {
       desc: "The error propagates further back to H1. We now know the gradient for every single neuron in the network.",
       mathHTML: (
         <span>
-          δ<sup>[1]</sup> = (W<sup>[2]T</sup> · δ<sup>[2]</sup>) · σ'(Z
+          δ<sup>[1]</sup> = (W<sup>[2]T</sup> · δ<sup>[2]</sup>) · σ&apos;(Z
           <sup>[1]</sup>)
         </span>
       ),
@@ -748,7 +743,7 @@ const BackpropVisualizer = () => {
             1 / (1 + e<sup>−x</sup>)
           </code>{" "}
           mapping any real value to <code>(0, 1)</code>. Its derivative{" "}
-          <code>σ'(x)</code> is used during backpropagation.
+          <code>σ&apos;(x)</code> is used during backpropagation.
         </>
       ),
     },
@@ -1014,7 +1009,7 @@ const BackpropVisualizer = () => {
                     style={{ paddingLeft: "1rem", color: "rgb(156, 163, 175)" }}
                   >
                     <div>
-                      δ<sup>[L]</sup> = (ŷ - y<sup>[L]</sup>) · σ'(Z
+                      δ<sup>[L]</sup> = (ŷ - y<sup>[L]</sup>) · σ&apos;(Z
                       <sup>[L]</sup>){" "}
                       <span
                         style={{ color: "rgb(75, 85, 99)", fontSize: "10px" }}
@@ -1024,7 +1019,7 @@ const BackpropVisualizer = () => {
                     </div>
                     <div>
                       δ<sup>[l]</sup> = (W<sup>[l+1]T</sup> · δ<sup>[l+1]</sup>)
-                      · σ'(Z<sup>[l]</sup>){" "}
+                      · σ&apos;(Z<sup>[l]</sup>){" "}
                       <span
                         style={{ color: "rgb(75, 85, 99)", fontSize: "10px" }}
                       >

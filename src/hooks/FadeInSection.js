@@ -1,17 +1,27 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 
 const FadeInSection = (props) => {
-  const [isVisible, setVisible] = useState(false);
+  const [hasEntered, setVisible] = useState(false);
+  // With reduced motion the section shows at once (false on the server).
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false
+  );
+  const isVisible = hasEntered || reducedMotion;
   const domRef = useRef();
 
   useEffect(() => {
     const node = domRef.current;
-    if (!node) {
-      return;
-    }
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
+    if (!node || reducedMotion) {
       return;
     }
 
@@ -46,7 +56,7 @@ const FadeInSection = (props) => {
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [reducedMotion]);
 
   return (
     <div

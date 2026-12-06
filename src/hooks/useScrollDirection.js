@@ -32,16 +32,14 @@ const useScrollDirection = ({ initialDirection, thresholdPixels, off } = {}) => 
       }
     };
 
-    /**
-     * Bind the scroll handler if `off` is set to false.
-     * If `off` is set to true reset the scroll direction.
-     */
-    !off ? window.addEventListener('scroll', onScroll) : setScrollDir(initialDirection);
-
+    // Bind the scroll handler only if `off` is false.
+    if (off) return undefined;
+    window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
-  }, [initialDirection, thresholdPixels, off]);
+  }, [thresholdPixels, off]);
 
-  return scrollDir;
+  // While `off` is set, report the initial direction.
+  return off ? initialDirection : scrollDir;
 };
 
 export default useScrollDirection;

@@ -1,6 +1,6 @@
 import React, {
   useEffect,
-  useState,
+  useMemo,
   useContext,
   useCallback,
   useRef,
@@ -23,7 +23,6 @@ const Launch = ({ finishLaunching }) => {
   const router = useRouter();
   const { query } = router;
   const theme = useContext(GlobalStateContext).theme;
-  const [shouldSkipAnimation, setShouldSkipAnimation] = useState(false);
 
   // Use refs to break circular dependencies
   const killAnimationRef = useRef(null);
@@ -114,12 +113,15 @@ const Launch = ({ finishLaunching }) => {
    */
   const finishLaunchWrapper = useCallback(
     (counter) => {
-      counter = counter + 1;
-      if (counter === 3) {
-        setTimeout(finishLaunching, 1000);
-      } else {
-        setTimeout(() => finishLaunchWrapper(counter), 1000);
-      }
+      const tick = (count) => {
+        count = count + 1;
+        if (count === 3) {
+          setTimeout(finishLaunching, 1000);
+        } else {
+          setTimeout(() => tick(count), 1000);
+        }
+      };
+      tick(counter);
     },
     [finishLaunching]
   );
@@ -127,7 +129,7 @@ const Launch = ({ finishLaunching }) => {
   /**
    * Stops the animation and transitions to the main application
    */
-  killAnimationRef.current = useCallback(
+  const killAnimation = useCallback(
     (event, tl_stop, animations, introAnimation) => {
       const triangle = document.querySelector("#triangle #_12triangleback");
       if (triangle) {
@@ -171,7 +173,7 @@ const Launch = ({ finishLaunching }) => {
   /**
    * Handles keydown events
    */
-  handleKeyDownRef.current = useCallback(
+  const handleKeyDown = useCallback(
     (event, tl_stop, animations, introAnimation) => {
       if (event.defaultPrevented) return;
       if (event.key === "Enter") {
@@ -411,9 +413,16 @@ const Launch = ({ finishLaunching }) => {
   ]);
 
   // Check if animation should be skipped based on URL parameters
+  const shouldSkipAnimation = useMemo(
+    () => checkSkipAnimation(query),
+    [query, checkSkipAnimation]
+  );
+
+  // The listeners call the latest handlers through these refs
   useEffect(() => {
-    setShouldSkipAnimation(checkSkipAnimation(query));
-  }, [query, checkSkipAnimation]);
+    killAnimationRef.current = killAnimation;
+    handleKeyDownRef.current = handleKeyDown;
+  }, [killAnimation, handleKeyDown]);
 
   // Initialize animation or skip based on shouldSkipAnimation state
   useEffect(() => {

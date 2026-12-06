@@ -25,6 +25,10 @@ const TOOL_COMPONENTS = {
   ),
 };
 
+const NotImplemented = ({ title }) => (
+  <div>Tool Component for {title} is not yet implemented.</div>
+);
+
 const ToolTemplate = ({ tool, cookies }) => {
   if (!tool) {
     return (
@@ -37,9 +41,7 @@ const ToolTemplate = ({ tool, cookies }) => {
     );
   }
 
-  const ToolComponent =
-    TOOL_COMPONENTS[tool.slug] ??
-    (() => <div>Tool Component for {tool.title} is not yet implemented.</div>);
+  const ToolComponent = TOOL_COMPONENTS[tool.slug];
 
   return (
     <Layout darkFooter={true} cookies={cookies}>
@@ -50,7 +52,11 @@ const ToolTemplate = ({ tool, cookies }) => {
           {/* No blog-content: article reading styles would break Backprop centering. */}
           <div className="section-center wide-container">
             <div className="tool-content-wrapper">
-              <ToolComponent />
+              {ToolComponent ? (
+                <ToolComponent />
+              ) : (
+                <NotImplemented title={tool.title} />
+              )}
               <Link href="/playground" className="btn center-btn">
                 <span>All Playground Tools</span>
               </Link>

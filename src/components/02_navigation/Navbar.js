@@ -17,6 +17,9 @@ const Navbar = (props) => {
   const upTopPath = "M250,250,125.7,0,0,250Z";
   const navopen = useContext(GlobalStateContext).navopen;
   const navcircanim = useContext(GlobalStateContext).navcircanim;
+  const dispatch = useContext(GlobalDispatchContext);
+  const theme = useContext(GlobalStateContext).theme;
+  const navanimation = useContext(GlobalStateContext).navanimation;
 
   useEffect(() => {
     mounted.current = true;
@@ -109,9 +112,6 @@ const Navbar = (props) => {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const dispatch = useContext(GlobalDispatchContext);
-  const theme = useContext(GlobalStateContext).theme;
-  const navanimation = useContext(GlobalStateContext).navanimation;
 
   const handleToggle = () => {
     setTimeout(() => dispatch({ type: "NAV_TOGGLE_LOGO" }));

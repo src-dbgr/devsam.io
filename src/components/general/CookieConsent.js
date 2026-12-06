@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import SwitchToggle from './SwitchToggle';
 import { initGoogleAnalytics } from '../../lib/initGoogleAnalytics';
 import Link from "next/link";
+import useHydrated from '../../hooks/useHydrated';
 
 // Importieren der Umgebungsvariablen
 const GOOGLE_ANALYTICS_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
@@ -36,11 +37,7 @@ function useStickyState(defaultValue, key) {
 const CookieConsent = ({ cookies }) => {
   const router = useRouter();
 
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+  const isClient = useHydrated();
 
   const [bannerHidden, setBannerHidden] = useStickyState(
     false,
@@ -57,23 +54,21 @@ const CookieConsent = ({ cookies }) => {
 
   const [toggleAllState, setToggleAllState] = useState(false);
   const [customize, setCustomize] = useState(false);
-  const [gglAnalyticsCheckboxState, setGglAnalyticsCheckboxState] = useState(false);
-  const [gglTagmgrCheckboxState, setGglTagmgrCheckboxState] = useState(false);
-  const [fbPixelCheckboxState, setFbCheckboxPixelState] = useState(false);
-  const [tiktokPixelCheckboxState, setTiktokCheckboxPixelState] = useState(false);
-  const [hotjarCheckboxState, setHotjarCheckboxState] = useState(false);
-
-  useEffect(() => {
-    if (!isClient) return;
-
-    // Retrieve the cookie states from localStorage
-    setGglAnalyticsCheckboxState(getValue('gglAnalyticsCheckboxState', false));
-    setGglTagmgrCheckboxState(getValue('gglTagmgrCheckboxState', false));
-    setFbCheckboxPixelState(getValue('fbPixelCheckboxState', false));
-    setTiktokCheckboxPixelState(getValue('tiktokPixelCheckboxState', false));
-    setHotjarCheckboxState(getValue('hotjarCheckboxState', false));
-    setBannerHidden(getValue('CONSENTRXCSQECJWXXK', false));
-  }, [isClient, setBannerHidden]);
+  const [gglAnalyticsCheckboxState, setGglAnalyticsCheckboxState] = useState(() =>
+    getValue('gglAnalyticsCheckboxState', false)
+  );
+  const [gglTagmgrCheckboxState, setGglTagmgrCheckboxState] = useState(() =>
+    getValue('gglTagmgrCheckboxState', false)
+  );
+  const [fbPixelCheckboxState, setFbCheckboxPixelState] = useState(() =>
+    getValue('fbPixelCheckboxState', false)
+  );
+  const [tiktokPixelCheckboxState, setTiktokCheckboxPixelState] = useState(() =>
+    getValue('tiktokPixelCheckboxState', false)
+  );
+  const [hotjarCheckboxState, setHotjarCheckboxState] = useState(() =>
+    getValue('hotjarCheckboxState', false)
+  );
 
   const toggleGglAnalytics = () => {
     setGglAnalyticsCheckboxState((prevState) => {
@@ -123,12 +118,10 @@ const CookieConsent = ({ cookies }) => {
     // setHotjarCheckboxState(val);
   };
 
-  useEffect(() => {
-    setAll(toggleAllState);
-  }, [toggleAllState]);
-
   const toggleAll = () => {
-    setToggleAllState((prevState) => !prevState);
+    const next = !toggleAllState;
+    setToggleAllState(next);
+    setAll(next);
   };
 
   const toggleCustomization = () => {

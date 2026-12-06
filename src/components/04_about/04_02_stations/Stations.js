@@ -13,6 +13,19 @@ import {
   HiOutlineChevronDoubleUp,
 } from "react-icons/hi";
 
+// check whether the considered element is somewhere visible
+function isElementInViewport(el) {
+  var rect = el.getBoundingClientRect();
+  return (
+    rect.bottom > 0 &&
+    rect.right > 0 &&
+    rect.left <
+    (window.innerWidth || document.documentElement.clientWidth) &&
+    rect.top <
+    (window.innerHeight || document.documentElement.clientHeight)
+  );
+}
+
 const Stations = ({ stations, categories }) => {
   const [inViewCount, setInViewCount] = useState(0);
   const [nodes, setNodes] = useState(null);
@@ -41,19 +54,6 @@ const Stations = ({ stations, categories }) => {
       }
     }
   }, [nodes]); // nodes als Dependency
-
-  // check whether the considered element is somewhere visible
-  function isElementInViewport(el) {
-    var rect = el.getBoundingClientRect();
-    return (
-      rect.bottom > 0 &&
-      rect.right > 0 &&
-      rect.left <
-      (window.innerWidth || document.documentElement.clientWidth) &&
-      rect.top <
-      (window.innerHeight || document.documentElement.clientHeight)
-    );
-  }
 
   function collapseLegend() {
     setLegendCollapsed((legendCollapsed) => !legendCollapsed);
@@ -95,7 +95,10 @@ const Stations = ({ stations, categories }) => {
   useEffect(() => {
     if (nodes !== null) {
       window.addEventListener("scroll", check);
-      check(); // Initial check
+      // Marks the nodes already in view without waiting for a scroll; this
+      // measures the DOM, so it can only run after mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      check();
     }
 
     return () => {

@@ -74,29 +74,6 @@ export default function useLiquidMetal(
 ) {
   const { x, y, w, h } = box;
 
-  useEffect(() => {
-    const root = rootRef.current;
-    const canvas = canvasRef.current;
-    if (!d || !root || !canvas) return undefined;
-    // Set up when the browser has a moment, not in the frame that mounts
-    // the shape (the hero story swaps shapes right at the supernova); the
-    // SVG fallback shows meanwhile.
-    let cancelled = false;
-    let teardown = null;
-    const init = () => {
-      if (!cancelled) teardown = setup(root, canvas);
-    };
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(init, { timeout: 400 })
-      : setTimeout(init, 0);
-    return () => {
-      cancelled = true;
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else clearTimeout(idle);
-      teardown?.();
-    };
-  }, [rootRef, canvasRef, strokeRef, d, x, y, w, h, tuning, cutRef]);
-
   function setup(root, canvas) {
     let metal = null;
     try {
@@ -270,4 +247,27 @@ export default function useLiquidMetal(
       metal.dispose();
     };
   }
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const canvas = canvasRef.current;
+    if (!d || !root || !canvas) return undefined;
+    // Set up when the browser has a moment, not in the frame that mounts
+    // the shape (the hero story swaps shapes right at the supernova); the
+    // SVG fallback shows meanwhile.
+    let cancelled = false;
+    let teardown = null;
+    const init = () => {
+      if (!cancelled) teardown = setup(root, canvas);
+    };
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(init, { timeout: 400 })
+      : setTimeout(init, 0);
+    return () => {
+      cancelled = true;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else clearTimeout(idle);
+      teardown?.();
+    };
+  }, [rootRef, canvasRef, strokeRef, d, x, y, w, h, tuning, cutRef]);
 }
