@@ -1646,6 +1646,9 @@ export function launchAsteroid({
       draw(-1, 0);
       renderer.sync();
       const probe = performance.now() - t0;
+      // Probe time per million scene pixels: how fast the GPU is, apart
+      // from the window size (W, H are still the full-resolution scene).
+      const msPerMP = probe / ((W * H) / 1e6);
       t = 0;
       while (level < LEVELS.length - 1 && probe * LEVELS[level] ** 2 > 14)
         level++;
@@ -1656,7 +1659,12 @@ export function launchAsteroid({
       }
       if (level) setScale(dpr * LEVELS[level]);
       // On a slow GPU (two steps down already) the second rock stays away.
-      if (level >= 2) second = null;
+      // A large window alone also takes two steps down, so the step only
+      // counts if the GPU is slow per pixel too: 9.3 ms/MP is where a
+      // 1440 x 900 window at 1.5x reached step two (27 ms for 2.9 MP).
+      // The probe frame already has both rocks in flight, so the chosen
+      // step keeps the frame budget with the second one.
+      if (level >= 2 && msPerMP > 9.3) second = null;
       draw(-1, 0);
       canvas.style.visibility = "";
       started = true;
