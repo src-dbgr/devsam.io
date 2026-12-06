@@ -4729,11 +4729,29 @@ ul li:nth-child(even) .timeline-node {
     column-gap: 2rem;
   }
 
+  /* Cards in one row share its height: the wrapper stretches to the row, the
+     card fills the wrapper, and the description box takes the spare space so
+     the footer sits at the bottom. */
   .blogs-center > .fade-in-section {
-    display: block;
+    display: flex;
+    flex-direction: column;
     flex: 0 1 368px;
     width: 368px;
     max-width: 100%;
+  }
+
+  .blogs-center > .fade-in-section > .blog {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+
+  .blogs-center .blog article {
+    flex: 1 1 auto;
+  }
+
+  .blogs-center .blog-description {
+    flex-grow: 1;
   }
 }
 
