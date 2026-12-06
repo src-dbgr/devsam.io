@@ -1,6 +1,21 @@
 # Project knowledge
 
-<Quirks of this project that the code does not show.>
+Source of devsam.io: Next.js 16, React 19, Pages Router, statically generated, Node 24. Netlify
+builds and publishes `main`.
+
+- Check: `npm run lint`. Build: `npm run build` (runs the sitemap, RSS and agent-data generators
+  first; uses `--webpack` on purpose, because Turbopack production builds emit an inline script
+  the CSP blocks). Local dev: `npx next dev -p 3001`.
+- All content comes from the Strapi 5 GraphQL API (`portfolio-api`) at build time via
+  `getStaticProps`; documents and fetchers are in `src/lib/strapi.js`. A build needs that API
+  running (`npm run develop` there, port 1337). New fields go into the API schema first.
+- `STRAPI_TOKEN` stays server-side: never in `NEXT_PUBLIC_*` or `next.config` `env`. Env files are
+  not committed.
+- Styles only in `src/styles/globals.css`; do not split it.
+- Contact form via Formspree. Analytics code exists, but the cookie banner is off, so gtag does
+  not load.
+- The old Gatsby site (`src-dbgr/personal-website`) is no longer maintained; do not port changes
+  there.
 
 <!-- agent-rules:core:begin (v3, do not edit by hand; bash v3/install.sh updates it) -->
 # Agent rules — core (v3)
