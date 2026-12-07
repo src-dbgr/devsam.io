@@ -22,8 +22,8 @@ A `manifest.json` is linked for icons. There is no service worker and no offline
 Needs Node.js 20+ and a running Strapi with the matching GraphQL schema.
 
 ```
-git clone https://github.com/src-dbgr/personal-website-nextjs.git
-cd personal-website-nextjs
+git clone https://github.com/src-dbgr/devsam.io.git
+cd devsam.io
 npm install
 ```
 
@@ -73,4 +73,4 @@ Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). See
 
 [https://devsam.io/contact](https://devsam.io/contact)
 
-[https://github.com/src-dbgr/personal-website-nextjs](https://github.com/src-dbgr/personal-website-nextjs)
+[https://github.com/src-dbgr/devsam.io](https://github.com/src-dbgr/devsam.io)
