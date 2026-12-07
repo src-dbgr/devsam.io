@@ -5496,3 +5496,102 @@ on wide screens and a folded list at its top on narrower ones.
     transition: none;
   }
 }
+
+/* Narrower screens: the current chapter in a slim bar under the navigation. */
+.article-chapter-bar {
+  position: fixed;
+  top: var(--navbar-height);
+  left: 0;
+  width: 100%;
+  z-index: 190;
+  background: var(--clr-navbar-background);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--default-nav-shadow);
+  font-family: var(--ff-ternary);
+  letter-spacing: 0.05em;
+  transform: translateY(-110%);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+}
+
+.article-chapter-bar.visible {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+
+.article-chapter-bar-button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 90vw;
+  margin: 0 auto;
+  padding: 0.55rem 0;
+  border: 0;
+  background: none;
+  color: var(--clr-dark);
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.article-chapter-bar-button:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 2px;
+}
+
+.article-chapter-bar-button .article-toc-number {
+  opacity: 0.7;
+}
+
+.article-chapter-bar-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.article-chapter-bar-chevron {
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-25%);
+  transition: transform 0.2s ease;
+}
+
+.article-chapter-bar-button[aria-expanded="true"] .article-chapter-bar-chevron {
+  transform: rotate(-135deg) translateY(-25%);
+}
+
+.article-chapter-bar-list {
+  width: 90vw;
+  margin: 0 auto;
+  padding: 0 0 0.75rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+@media screen and (min-width: 1280px) {
+  .article-chapter-bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-chapter-bar,
+  .article-chapter-bar-chevron {
+    transition: none;
+  }
+}
+
+@media screen and (max-width: 1279px) {
+  /* Room for the chapter bar when a chapter link is followed. */
+  .blog-article-body h2 {
+    scroll-margin-top: calc(var(--navbar-height) + 4rem);
+  }
+}

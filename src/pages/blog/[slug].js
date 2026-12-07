@@ -8,6 +8,7 @@ import { fetchBlogBySlug, fetchBlogPaths } from "../../lib/strapi";
 import FadeInSection from "../../hooks/FadeInSectionClient";
 import CopyTextButton from "../../components/06_blog/CopyTextButton";
 import {
+  ArticleChapterBar,
   ArticleTocAside,
   ArticleTocInline,
   chaptersOf,
@@ -76,7 +77,12 @@ const BlogTemplate = ({ blog }) => {
                   <span className="btn">all blogs</span>
                 </Link>
               </article>
-              {withToc && <ArticleTocAside chapters={chapters} />}
+              {withToc && (
+                <ArticleTocAside chapters={chapters} endRef={bodyRef} />
+              )}
+              {withToc && (
+                <ArticleChapterBar chapters={chapters} endRef={bodyRef} />
+              )}
             </div>
           </div>
         </FadeInSection>

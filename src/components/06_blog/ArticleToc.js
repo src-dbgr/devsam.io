@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 
 // Text of a markdown heading as React renders it (strings, code, emphasis).
@@ -37,7 +37,50 @@ export const chaptersOf = (markdown) => {
   return chapters;
 };
 
-const ChapterList = ({ chapters, activeId }) => (
+const chapterNumber = (index) => String(index + 1).padStart(2, "0");
+
+// The chapter the reader is in: the last heading that has passed the upper
+// third of the window, or null above the first chapter and below the end
+// of the article (the element `endRef` points to).
+const useActiveChapter = (chapters, endRef) => {
+  const [activeId, setActiveId] = useState(null);
+
+  useEffect(() => {
+    const headings = chapters
+      .map((chapter) => document.getElementById(chapter.id))
+      .filter(Boolean);
+    if (!headings.length) {
+      return undefined;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight / 3;
+      let current = null;
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= line) current = heading.id;
+      }
+      const end = endRef?.current;
+      if (end && end.getBoundingClientRect().bottom < line) current = null;
+      setActiveId(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    frame = window.requestAnimationFrame(update);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [chapters, endRef]);
+
+  return activeId;
+};
+
+const ChapterList = ({ chapters, activeId, onPick }) => (
   <ol className="article-toc-list">
     {chapters.map((chapter, index) => (
       <li key={chapter.id}>
@@ -45,9 +88,10 @@ const ChapterList = ({ chapters, activeId }) => (
           href={`#${chapter.id}`}
           className={chapter.id === activeId ? "active" : undefined}
           aria-current={chapter.id === activeId ? "location" : undefined}
+          onClick={onPick}
         >
           <span className="article-toc-number" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}
+            {chapterNumber(index)}
           </span>
           {chapter.text}
         </a>
@@ -56,43 +100,19 @@ const ChapterList = ({ chapters, activeId }) => (
   </ol>
 );
 
+const chaptersShape = PropTypes.arrayOf(
+  PropTypes.shape({ id: PropTypes.string, text: PropTypes.string }),
+).isRequired;
+
 ChapterList.propTypes = {
-  chapters: PropTypes.arrayOf(
-    PropTypes.shape({ id: PropTypes.string, text: PropTypes.string }),
-  ).isRequired,
+  chapters: chaptersShape,
   activeId: PropTypes.string,
+  onPick: PropTypes.func,
 };
 
 // Side list on wide screens: follows the reader and marks the current chapter.
-export const ArticleTocAside = ({ chapters }) => {
-  const [activeId, setActiveId] = useState(null);
-
-  useEffect(() => {
-    const headings = chapters
-      .map((chapter) => document.getElementById(chapter.id))
-      .filter(Boolean);
-    if (!headings.length || typeof IntersectionObserver === "undefined") {
-      return undefined;
-    }
-    const pick = () => {
-      // The current chapter is the last one whose heading has passed the
-      // upper third of the window.
-      const line = window.innerHeight / 3;
-      let current = headings[0].id;
-      for (const heading of headings) {
-        if (heading.getBoundingClientRect().top <= line) current = heading.id;
-      }
-      setActiveId(current);
-    };
-    const observer = new IntersectionObserver(pick, {
-      rootMargin: "0px 0px -66% 0px",
-    });
-    // The observer reports every heading once right away, which sets the
-    // first state without a synchronous update here.
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
-  }, [chapters]);
-
+export const ArticleTocAside = ({ chapters, endRef }) => {
+  const activeId = useActiveChapter(chapters, endRef);
   return (
     <nav className="article-toc" aria-label="Chapters">
       <p className="article-toc-title">Chapters</p>
@@ -102,7 +122,8 @@ export const ArticleTocAside = ({ chapters }) => {
 };
 
 ArticleTocAside.propTypes = {
-  chapters: ChapterList.propTypes.chapters,
+  chapters: chaptersShape,
+  endRef: PropTypes.shape({ current: PropTypes.any }),
 };
 
 // Folded list at the top of the article on narrower screens.
@@ -116,5 +137,76 @@ export const ArticleTocInline = ({ chapters }) => (
 );
 
 ArticleTocInline.propTypes = {
-  chapters: ChapterList.propTypes.chapters,
+  chapters: chaptersShape,
+};
+
+// Narrower screens: a slim bar under the navigation names the current
+// chapter while the reader is inside the article; it opens the list.
+export const ArticleChapterBar = ({ chapters, endRef }) => {
+  const activeId = useActiveChapter(chapters, endRef);
+  const [open, setOpen] = useState(false);
+  const barRef = useRef(null);
+  const index = chapters.findIndex((chapter) => chapter.id === activeId);
+  const visible = index >= 0;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onPointer = (event) => {
+      if (barRef.current && !barRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={barRef}
+      className={`article-chapter-bar${visible ? " visible" : ""}`}
+      aria-hidden={visible ? undefined : "true"}
+    >
+      <button
+        type="button"
+        className="article-chapter-bar-button"
+        aria-expanded={open}
+        aria-controls="article-chapter-bar-list"
+        tabIndex={visible ? 0 : -1}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="article-toc-number" aria-hidden="true">
+          {visible ? chapterNumber(index) : ""}
+        </span>
+        <span className="article-chapter-bar-text">
+          {visible ? chapters[index].text : ""}
+        </span>
+        <span className="article-chapter-bar-chevron" aria-hidden="true" />
+      </button>
+      {open && visible && (
+        <nav
+          id="article-chapter-bar-list"
+          className="article-chapter-bar-list"
+          aria-label="Chapters"
+        >
+          <ChapterList
+            chapters={chapters}
+            activeId={activeId}
+            onPick={() => setOpen(false)}
+          />
+        </nav>
+      )}
+    </div>
+  );
+};
+
+ArticleChapterBar.propTypes = {
+  chapters: chaptersShape,
+  endRef: PropTypes.shape({ current: PropTypes.any }),
 };
