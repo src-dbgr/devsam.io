@@ -1,12 +1,12 @@
 const siteMetadata = {
     title: "Samuel IT",
-    description: "Senior Software Developer. Production-grade distributed systems, architecture, and security.",
+    description: "Software Architect. Production-grade distributed systems and application security.",
     siteUrl: "https://devsam.io",
     author: "@devsam",
     image: "/og2.png",
     twitterUsername: "@smlblm",
     // Person data: JSON-LD (Seo.js) and the WebMCP profile tool (src/lib/webmcp.js).
-    jobTitle: "Senior Software Developer",
+    jobTitle: "Software Architect",
     knowsAbout: [
       "Distributed Systems",
       "Software Architecture",

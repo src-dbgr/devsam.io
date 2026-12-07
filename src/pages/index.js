@@ -21,7 +21,7 @@ const index = ({ customData }) => {
     <Layout darkFooter={true}>
       <Seo
         title="Home"
-        description="Senior Software Developer. Production-grade distributed systems, architecture, and security."
+        description="Software Architect. Production-grade distributed systems and application security."
       />
       <Hero />
       <About infomain={about} stack={aboutStack} />

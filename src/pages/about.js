@@ -24,7 +24,7 @@ const AboutPage = ({ customData }) => {
     <Layout darkFooter={false}>
       <Seo
         title="About"
-        description="Senior Software Developer. Production distributed systems, architecture, and security."
+        description="Software Architect. Production-grade distributed systems and application security."
       />
       <section className="about-page">
         <Title as="h1" title={about.title} />
