@@ -5621,16 +5621,6 @@ line, brighter project screenshots.
     0 0 0 1px color-mix(in srgb, var(--clr-dark) 45%, transparent);
 }
 
-.blog-card h3 {
-  text-decoration: underline 1px transparent;
-  text-underline-offset: 0.3em;
-  transition: text-decoration-color 0.25s ease;
-}
-
-.blog:is(:hover, :focus-visible) .blog-card h3 {
-  text-decoration-color: currentColor;
-}
-
 @media (hover: none) {
   .blog:hover {
     transform: none;
