@@ -2007,19 +2007,21 @@ About Component
   opacity: 0.7;
 }
 
-/* Light mode: the other way round, brown by default, green on hover. */
-body:not(.dark-theme) .about-default-img {
+/* Light mode: the other way round, brown by default, green on hover. Only
+   where both portraits are there (home); the about page has one portrait
+   and shows it as in dark mode. */
+body:not(.dark-theme) .about-img:has(.about-hover-img) .about-default-img {
   z-index: 99;
   opacity: 0;
   transition: var(--transition);
 }
 
-body:not(.dark-theme) .about-hover-img {
+body:not(.dark-theme) .about-img:has(.about-hover-img) .about-hover-img {
   z-index: 98;
   opacity: 0.8;
 }
 
-body:not(.dark-theme) .about-default-img:hover {
+body:not(.dark-theme) .about-img:has(.about-hover-img) .about-default-img:hover {
   opacity: 0.7;
 }
 
