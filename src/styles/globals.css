@@ -5723,16 +5723,26 @@ the site's own colours.
   border-radius: 999px;
 }
 
-.btn {
-  border-color: color-mix(in srgb, var(--clr-dark) 55%, var(--clr-background-major));
+/* Buttons: a thin ring at a small distance, in the accent colour. An
+   outline keeps the gap transparent on any background. The hero's metal
+   button keeps its own look. */
+.btn:not(.liquid-btn) {
+  /* !important: .btn removes outlines further up. */
+  outline: 1px solid color-mix(in srgb, var(--clr-dark) 75%, transparent) !important;
+  outline-offset: 4px;
+  transition: outline-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
-.btn:hover {
-  border-color: color-mix(in srgb, var(--clr-green-minor) 70%, var(--clr-background-major));
+.btn:not(.liquid-btn):hover {
+  outline-color: var(--clr-dark) !important;
 }
 
-/* A button inside a button-styled link keeps a single border. */
+.btn:not(.liquid-btn):focus-visible {
+  outline: 2px solid var(--clr-dark) !important;
+}
+
+/* A button inside a button-styled link has a single ring. */
 .btn .btn,
 .btn .btn:hover {
-  border-color: transparent;
+  outline: none !important;
 }
