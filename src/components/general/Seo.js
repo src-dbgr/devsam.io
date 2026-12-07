@@ -37,6 +37,8 @@ const Seo = ({
   const url = path ? `${siteUrl}${path}` : siteUrl;
   const imageUrl = toAbsoluteUrl(siteUrl, image);
   const pageTitle = title || siteTitle;
+  // Shares of the home page show the site name, not the bare word "Home".
+  const shareTitle = path ? pageTitle : siteTitle;
   const pageDesc = description || siteDesc;
   const isArticle = type === 'article';
 
@@ -88,7 +90,7 @@ const Seo = ({
       <meta name="description" content={pageDesc} />
       {!noindex && <link rel="canonical" href={url} />}
 
-      <meta property="og:title" content={pageTitle} />
+      <meta property="og:title" content={shareTitle} />
       <meta property="og:site_name" content={siteTitle} />
       <meta property="og:description" content={pageDesc} />
       <meta property="og:image" content={imageUrl} />
@@ -108,7 +110,7 @@ const Seo = ({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content={twitterUsername} />
       <meta name="twitter:creator" content={twitterUsername} />
-      <meta name="twitter:title" content={pageTitle} />
+      <meta name="twitter:title" content={shareTitle} />
       <meta name="twitter:description" content={pageDesc} />
       <meta name="twitter:image" content={imageUrl} />
       <meta name="twitter:image:alt" content={siteTitle} />

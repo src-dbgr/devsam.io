@@ -10,7 +10,7 @@ const BlogPage = ({ blogs }) => {
     <Layout darkFooter={true}>
       <Seo
         title="Blog"
-        description="Samuel IT - Discover the latest IT blog articles I have published."
+        description="Articles on software architecture, application security, AI agents and the web platform."
       />
       <section className="blog-page">
         <Title as="h1" title="All Blog Articles" />

@@ -9,7 +9,7 @@ const ProjectsPage = ({ projects }) => {
     <Layout darkFooter={false}>
       <Seo
         title="Projects"
-        description="Samuel IT - Production and personal IT projects."
+        description="Projects I have built, from browser extensions and security tools to LLM tooling."
       />
       <section className="projects-page">
         <Projects projects={projects} title="all projects" titleAs="h1" />

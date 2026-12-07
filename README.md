@@ -12,8 +12,8 @@ The earlier Gatsby site lives at [https://github.com/src-dbgr/personal-website](
 - **Data**: Strapi 5 (GraphQL). Documents and fetchers live in `src/lib/strapi.js`. Apollo runs on the server with a no-cache store. `STRAPI_TOKEN` stays off the client.
 - **Motion**: Anime.js (launch overlay, mobile menu morph), AOS (first-load nav stagger). Three.js is opt-in behind START ANIMATION.
 - **Styles**: one `src/styles/globals.css`. Do not split it.
-- **Contact**: Formspree via `NEXT_PUBLIC_FS_API_URL`
-- **Analytics**: Google Analytics code exists, but the cookie banner is off (`COOKIE_BANNER_ENABLED = false`). gtag does not load.
+- **Contact**: Formspark via `NEXT_PUBLIC_FORMSPARK_FORM_ID`
+- **Analytics**: none, and no cookie banner.
 
 A `manifest.json` is linked for icons. There is no service worker and no offline PWA runtime. Recaptcha and Google Tag Manager are not used.
 
@@ -27,7 +27,7 @@ cd devsam.io
 npm install
 ```
 
-Create `.env.local` from the table below. Fill `STRAPI_TOKEN` and the Formspree URL. Local GraphQL is `http://127.0.0.1:1337/graphql`. Env files stay out of git.
+Create `.env.local` from the table below. Fill `STRAPI_TOKEN` and the Formspark form ID. Local GraphQL is `http://127.0.0.1:1337/graphql`. Env files stay out of git.
 
 This repo is run on port 3001 so it does not collide with another app on 3000:
 
@@ -45,8 +45,7 @@ Only these are read. Do not commit env files.
 | --- | --- | --- |
 | `STRAPI_GRAPHQL_URL` | server | Apollo URI |
 | `STRAPI_TOKEN` | server | Bearer token. Not in `next.config` `env` |
-| `NEXT_PUBLIC_FS_API_URL` | browser | Contact form action |
-| `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` | browser | Unused while the cookie banner is off |
+| `NEXT_PUBLIC_FORMSPARK_FORM_ID` | browser | Formspark form for the contact page |
 
 `STRAPI_API_URL`, Recaptcha keys, and `NEXT_PUBLIC_GTM_ID` are not read by the app.
 

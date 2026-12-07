@@ -55,7 +55,7 @@ const AboutPage = ({ customData }) => {
               <div className="about-img" id="paimg">
                 <Image
                   src="/assets/images/about/var_6.png"
-                  alt="about-img"
+                  alt="Portrait of Samuel"
                   className="about-default-img"
                   blurDataURL="/assets/images/about/var_6.png"                  quality={90}
                   placeholder="blur"

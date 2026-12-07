@@ -12,7 +12,7 @@ builds and publishes `main`.
 - `STRAPI_TOKEN` stays server-side: never in `NEXT_PUBLIC_*` or `next.config` `env`. Env files are
   not committed.
 - Styles only in `src/styles/globals.css`; do not split it.
-- Contact form via Formspree. No analytics and no cookie banner: the Google Analytics code was
+- Contact form via Formspark. No analytics and no cookie banner: the Google Analytics code was
   removed. If analytics comes back, only a cookie-free service, with its domain added to the CSP.
 - The old Gatsby site (`src-dbgr/personal-website`) is no longer maintained; do not port changes
   there.

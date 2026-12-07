@@ -5746,3 +5746,23 @@ the site's own colours.
 .btn .btn:hover {
   outline: none !important;
 }
+
+/* Skip link: first stop for keyboard users, hidden until focused. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--clr-dark);
+  color: var(--clr-background-major);
+  font-family: var(--ff-secondary);
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}

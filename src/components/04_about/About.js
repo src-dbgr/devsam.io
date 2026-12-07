@@ -48,7 +48,7 @@ const About = ({ infomain, stack }) => {
             <div className="about-img">
               <Image
                 src="/assets/images/about/var_5.png"
-                alt="about-img"
+                alt="Portrait of Samuel"
                 className="about-default-img"
                 blurDataURL="/assets/images/about/var_5.png"
                 placeholder="blur"
@@ -59,7 +59,7 @@ const About = ({ infomain, stack }) => {
               />
               <Image
                 src="/assets/images/about/var_1.png"
-                alt="about-img"
+                alt=""
                 className="about-hover-img"
                 quality={90}
                 width={500}

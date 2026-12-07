@@ -6,12 +6,6 @@ import { useEffect } from "react";
 import Head from "next/head";
 
 function MyApp({ Component, pageProps }) {
-  useEffect(() => {
-    if (!!window.MSCompatibleInfo) {
-      window.location.replace("/ie-err.html");
-    }
-  }, []);
-
   // WebMCP tools for AI agents (src/lib/webmcp.js): the module is only
   // downloaded where the browser supports WebMCP, once the page is idle.
   useEffect(() => {
@@ -73,6 +67,9 @@ function MyApp({ Component, pageProps }) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Samuel IT" />
       </Head>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <PersistentChrome />
       <Component {...pageProps} />
     </GlobalContextProvider>
