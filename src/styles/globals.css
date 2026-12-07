@@ -5249,8 +5249,8 @@ Privacy Policy
 ===============
 Blog article typography
 Only article pages (.blog-content, .blog-template); the rest of the site
-keeps its text style. Light Oswald throughout; links and bold lead-ins
-stand out by colour only, so the text keeps one even weight.
+keeps its text style. Same Oswald, size, tracking and colour as the rest
+of the site; lists, code, diagrams and spacing tuned for long reading.
 ===============
 */
 
@@ -5258,16 +5258,12 @@ stand out by colour only, so the text keeps one even weight.
   --article-text: var(--clr-dark);
 }
 
-.dark-theme .blog-content {
-  --article-text: var(--clr-green-major);
-}
-
 .blog-content p,
 .blog-content li {
   font-family: var(--ff-ternary);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   line-height: 1.65;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.05em;
   color: var(--article-text);
 }
 
@@ -5283,22 +5279,20 @@ stand out by colour only, so the text keeps one even weight.
 }
 
 .blog-content h3 {
-  font-size: 1.45rem;
+  font-size: 1.3rem;
 }
 
-.blog-content strong,
 .blog-content a.blog-inline-link {
   font-family: var(--ff-ternary);
   font-weight: 400;
-}
-
-.blog-content strong {
-  color: var(--clr-dark);
-}
-
-.blog-content a.blog-inline-link {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+}
+
+/* Emphasis one cut up (Oswald Regular), visible in both themes. */
+.blog-content strong {
+  font-family: var(--ff-primary);
+  font-weight: 400;
 }
 
 .blog-content :not(pre) > code {
@@ -5349,16 +5343,6 @@ stand out by colour only, so the text keeps one even weight.
 }
 
 @media screen and (max-width: 676px) {
-  /* Article pages only; playground tools share .blog-template. */
-  .blog-template .section-center:has(> .blog-content) {
-    width: 96vw;
-  }
-
-  .blog-content {
-    padding: 1.25rem 0.9rem 1.75rem;
-    border-width: 4px;
-  }
-
   .blog-content p,
   .blog-content li {
     font-size: 1.1rem;
