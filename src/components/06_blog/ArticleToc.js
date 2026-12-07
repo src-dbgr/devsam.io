@@ -37,11 +37,17 @@ export const chaptersOf = (markdown) => {
   return chapters;
 };
 
+// Air between the top of the reading area and the line a heading has to
+// pass to become the current chapter (px). Chapter links land a little
+// above it (scroll-margin-top in globals.css).
+const READING_OFFSET = 28;
+
 const chapterNumber = (index) => String(index + 1).padStart(2, "0");
 
-// The chapter the reader is in: the last heading that has passed the upper
-// third of the window, or null above the first chapter and below the end
-// of the article (the element `endRef` points to).
+// The chapter the reader is in: the last heading that has reached the top
+// of the reading area (just below the navigation and the chapter bar), or
+// null above the first chapter and below the end of the article (the
+// element `endRef` points to).
 const useActiveChapter = (chapters, endRef) => {
   const [activeId, setActiveId] = useState(null);
 
@@ -55,7 +61,16 @@ const useActiveChapter = (chapters, endRef) => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const line = window.innerHeight / 3;
+      // The reading area starts below the navigation and, where it is
+      // shown, the chapter bar (also while it is still hidden).
+      const nav = document.querySelector(".navbar");
+      const bar = document.querySelector(".article-chapter-bar");
+      const barHeight =
+        bar && getComputedStyle(bar).display !== "none" ? bar.offsetHeight : 0;
+      const line =
+        (nav ? nav.getBoundingClientRect().bottom : 72) +
+        barHeight +
+        READING_OFFSET;
       let current = null;
       for (const heading of headings) {
         if (heading.getBoundingClientRect().top <= line) current = heading.id;

@@ -5592,6 +5592,6 @@ on wide screens and a folded list at its top on narrower ones.
 @media screen and (max-width: 1279px) {
   /* Room for the chapter bar when a chapter link is followed. */
   .blog-article-body h2 {
-    scroll-margin-top: calc(var(--navbar-height) + 4rem);
+    scroll-margin-top: calc(var(--navbar-height) + 2.65rem + 1.5rem);
   }
 }
