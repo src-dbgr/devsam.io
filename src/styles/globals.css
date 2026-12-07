@@ -5725,20 +5725,41 @@ the site's own colours.
 
 /* Buttons: a thin ring at a small distance, in the accent colour. An
    outline keeps the gap transparent on any background. The hero's metal
-   button keeps its own look. */
-.btn:not(.liquid-btn) {
+   button and the full-width submit bar of the contact form keep their
+   own look. */
+.btn:not(.liquid-btn, .submit-btn) {
   /* !important: .btn removes outlines further up. */
   outline: 1px solid color-mix(in srgb, var(--clr-dark) 75%, transparent) !important;
   outline-offset: 4px;
   transition: outline-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
-.btn:not(.liquid-btn):hover {
+.btn:not(.liquid-btn, .submit-btn):hover {
   outline-color: var(--clr-dark) !important;
 }
 
-.btn:not(.liquid-btn):focus-visible {
+.btn:not(.liquid-btn, .submit-btn):focus-visible {
   outline: 2px solid var(--clr-dark) !important;
+}
+
+/* The tool wrapper clips its overflow; room at the bottom keeps the ring of
+   the last button visible. Its label fits on one line. */
+.tool-content-wrapper {
+  padding-bottom: 0.5rem;
+}
+
+.tool-content-wrapper > .center-btn {
+  width: fit-content;
+  min-width: 9rem;
+  padding: 0 1.75rem;
+  white-space: nowrap;
+}
+
+/* The contact form clips its overflow, so the submit bar shows its keyboard
+   focus inside its own edge, in the background colour. */
+.submit-btn:focus-visible {
+  outline: 2px solid var(--clr-background-major) !important;
+  outline-offset: -6px !important;
 }
 
 /* A button inside a button-styled link has a single ring. */
