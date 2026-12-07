@@ -27,7 +27,7 @@ const AboutPage = ({ customData }) => {
         description="Senior Software Developer. Production distributed systems, architecture, and security."
       />
       <section className="about-page">
-        <Title title={about.title} />
+        <Title as="h1" title={about.title} />
         <div className={`section section-center about-component-center ${isExpanded ? '' : 'h-500'}`}>
           <FadeInSection>
             <article key="1" className="about-component shadow-box">

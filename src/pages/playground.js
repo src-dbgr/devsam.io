@@ -37,7 +37,7 @@ const PlaygroundPage = () => {
         description="Samuel IT - Interactive tools and visualizations built for learning and exploration."
       />
       <section className="blog-page">
-        <Title title="The Playground" />
+        <Title as="h1" title="The Playground" />
         <div className="section-center blogs-center">
           {playgroundTools.map((tool) => (
             <ToolCard key={tool.id} {...tool} />

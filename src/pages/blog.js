@@ -13,7 +13,7 @@ const BlogPage = ({ blogs }) => {
         description="Samuel IT - Discover the latest IT blog articles I have published."
       />
       <section className="blog-page">
-        <Title title="All Blog Articles" />
+        <Title as="h1" title="All Blog Articles" />
         <div className="section-center blogs-center">
           {blogs.map((blog) => {
             return <Blog key={blog.documentId} {...blog} />;

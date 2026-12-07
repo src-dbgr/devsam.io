@@ -5226,6 +5226,14 @@ Privacy Policy
   text-transform: none;
 }
 
+/* The second heading on Legal Notice and Privacy Policy is an <h2> (the page
+   title is the only <h1>), but it keeps the look it had as an <h1>. */
+.legal-page .section-center h2.page-heading {
+  font-size: 20pt;
+  font-weight: normal;
+  text-transform: none;
+}
+
 .legal-page .section-center > div > .obf {
   font-size: 11pt;
   color: var(--clr-text-quiet);

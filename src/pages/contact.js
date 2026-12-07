@@ -163,7 +163,7 @@ const Contact = () => {
           description="Samuel IT - Get in touch by sending a message."
         />
         <section className="contact-page">
-          <Title title="Contact" />
+          <Title as="h1" title="Contact" />
           <FadeInSection>
             <article className="contact-form shadow-box-dark">
               <h3>get in touch</h3>

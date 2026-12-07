@@ -10,14 +10,14 @@ const legal  = () => {
       <section className="legal-page">
         <Title as="h1" title="Legal Notice" />
         <div className="section-center">
-          <h1>
+          <h2 className="page-heading">
             <span className="obf">Le</span>
             <span className="obf">g</span>
             <span className="obf">al&nbsp;</span>
             <span className="obf">No</span>
             <span className="obf">ti</span>
             <span className="obf">ce</span>
-          </h1>
+          </h2>
           <h2>Provider</h2>
           <div>
             <div className="impressum-name">

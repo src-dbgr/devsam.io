@@ -12,7 +12,7 @@ const ProjectsPage = ({ projects }) => {
         description="Samuel IT - Production and personal IT projects."
       />
       <section className="projects-page">
-        <Projects projects={projects} title="all projects" />
+        <Projects projects={projects} title="all projects" titleAs="h1" />
       </section>
     </Layout>
   );

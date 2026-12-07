@@ -12,7 +12,7 @@ const privacy = () => {
         <div className="section-center privacy-policy">
           <div>
             <div className="ce_text privacy_item general_part1 block">
-              <h1>Privacy Policy</h1>
+              <h2 className="page-heading">Privacy Policy</h2>
               <div className="text">
                 <p>
                   This privacy policy describes which personal data is
