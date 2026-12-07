@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import Layout from "../../components/general/Layout";
 import Title from "../../components/general/Title";
 import ReactMarkdown from "react-markdown";
@@ -7,8 +7,19 @@ import Link from "next/link";
 import { fetchBlogBySlug, fetchBlogPaths } from "../../lib/strapi";
 import FadeInSection from "../../hooks/FadeInSectionClient";
 import CopyTextButton from "../../components/06_blog/CopyTextButton";
+import {
+  ArticleTocAside,
+  ArticleTocInline,
+  chaptersOf,
+  slugify,
+  textOf,
+} from "../../components/06_blog/ArticleToc";
+
+// Articles with fewer chapters get no list of chapters.
+const MIN_CHAPTERS = 3;
 
 const markdownComponents = {
+  h2: ({ children }) => <h2 id={slugify(textOf(children))}>{children}</h2>,
   a: ({ href, children }) => {
     const external = href && /^https?:\/\//.test(href);
     return (
@@ -36,6 +47,8 @@ const markdownComponents = {
 const BlogTemplate = ({ blog }) => {
   const { content, title, desc, date, updatedAt } = blog;
   const bodyRef = useRef(null);
+  const chapters = useMemo(() => chaptersOf(content), [content]);
+  const withToc = chapters.length >= MIN_CHAPTERS;
 
   return (
     <Layout darkFooter={false}>
@@ -50,17 +63,21 @@ const BlogTemplate = ({ blog }) => {
         <Title as="h1" title={title} />
         <FadeInSection>
           <div className="section-center">
-            <article className="blog-content">
-              <CopyTextButton sourceRef={bodyRef} title={title} />
-              <div className="blog-article-body" ref={bodyRef}>
-                <ReactMarkdown components={markdownComponents}>
-                  {content}
-                </ReactMarkdown>
-              </div>
-              <Link href="/blog" className="btn center-btn">
-                <span className="btn">all blogs</span>
-              </Link>
-            </article>
+            <div className={withToc ? "article-layout" : undefined}>
+              <article className="blog-content">
+                <CopyTextButton sourceRef={bodyRef} title={title} />
+                {withToc && <ArticleTocInline chapters={chapters} />}
+                <div className="blog-article-body" ref={bodyRef}>
+                  <ReactMarkdown components={markdownComponents}>
+                    {content}
+                  </ReactMarkdown>
+                </div>
+                <Link href="/blog" className="btn center-btn">
+                  <span className="btn">all blogs</span>
+                </Link>
+              </article>
+              {withToc && <ArticleTocAside chapters={chapters} />}
+            </div>
           </div>
         </FadeInSection>
       </section>
