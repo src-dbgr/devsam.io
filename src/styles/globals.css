@@ -5245,3 +5245,124 @@ Privacy Policy
   display: inline-flex;
 }
 
+/*
+===============
+Blog article typography
+Only article pages (.blog-content, .blog-template); the rest of the site
+keeps its text style. Light Oswald at a larger size and a narrower card
+keep lines near 70 characters.
+===============
+*/
+
+.blog-content {
+  --article-text: var(--clr-dark);
+  max-width: 40rem;
+}
+
+.dark-theme .blog-content {
+  --article-text: var(--clr-green-major);
+}
+
+.blog-content p,
+.blog-content li {
+  font-family: var(--ff-ternary);
+  font-size: 1.2rem;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  color: var(--article-text);
+}
+
+.blog-content h2,
+.blog-content h3,
+.blog-content a.blog-inline-link,
+.blog-content li::marker {
+  color: var(--clr-dark);
+}
+
+.blog-content h2 {
+  margin: 2.8rem 0 1rem;
+}
+
+.blog-content h3 {
+  font-size: 1.3rem;
+}
+
+.blog-content strong,
+.blog-content a.blog-inline-link {
+  font-family: var(--ff-primary);
+  font-weight: 400;
+}
+
+.blog-content a.blog-inline-link {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.blog-content :not(pre) > code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  letter-spacing: 0;
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+  color: var(--article-text);
+  background: rgba(127, 127, 127, 0.18);
+  overflow-wrap: anywhere;
+}
+
+.blog-content pre,
+.blog-content pre code {
+  letter-spacing: 0;
+}
+
+.blog-content ul,
+.blog-content ol {
+  padding-left: 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.blog-content li {
+  margin-bottom: 0.5rem;
+}
+
+.blog-content ol li {
+  display: list-item;
+  list-style: decimal outside;
+}
+
+/* Diagrams keep their own aspect ratio and may use the whole column. */
+.blog-template img.blog-diagram,
+.blog-template img.blog-diagram:hover,
+.blog-template img.blog-diagram:focus,
+.blog-template img.blog-diagram:active {
+  aspect-ratio: auto;
+  width: 100%;
+  max-width: 36rem;
+}
+
+/* The copy button floats right instead of taking a line of its own. */
+.blog-content .blog-copy-btn.center-btn {
+  float: right;
+  margin: -0.75rem -0.75rem 0.5rem 1rem;
+}
+
+@media screen and (max-width: 676px) {
+  /* Article pages only; playground tools share .blog-template. */
+  .blog-template .section-center:has(> .blog-content) {
+    width: 96vw;
+  }
+
+  .blog-content {
+    padding: 1.25rem 0.9rem 1.75rem;
+    border-width: 4px;
+  }
+
+  .blog-content p,
+  .blog-content li {
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .blog-content p {
+    hyphens: auto;
+  }
+}
