@@ -5595,3 +5595,127 @@ on wide screens and a folded list at its top on narrower ones.
     scroll-margin-top: calc(var(--navbar-height) + 2.65rem + 1.5rem);
   }
 }
+
+/*
+===============
+UI polish
+Card hover, one focus style, current page in the navigation, article meta
+line, brighter project screenshots.
+===============
+*/
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Blog and playground cards: lift a little instead of scaling. */
+.blog {
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+}
+
+.blog:hover,
+.blog:focus-visible {
+  transform: translateY(-3px);
+  box-shadow:
+    0 10px 24px -12px rgb(0 0 0 / 0.55),
+    0 0 0 1px color-mix(in srgb, var(--clr-dark) 45%, transparent);
+}
+
+.blog-card h3 {
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.25s ease;
+}
+
+.blog:is(:hover, :focus-visible) .blog-card h3 {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: none) {
+  .blog:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog,
+  .blog:hover,
+  .blog:focus-visible {
+    transform: none;
+    transition: none;
+  }
+
+  .rounded-img-child:hover {
+    animation: none;
+  }
+}
+
+/* One focus style everywhere, for keyboard users. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible,
+.job-btn:focus-visible,
+.toggle-btn:focus-visible,
+#toggle:focus-visible {
+  outline: 2px solid var(--clr-dark) !important;
+  outline-offset: 3px;
+}
+
+#main-content:focus-visible {
+  outline: none !important;
+}
+
+/* The page the visitor is on. */
+.page-links a[aria-current="page"] {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.45em;
+}
+
+/* Article head: date, category and reading time under the title. */
+.article-meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: -1.5rem auto 2.5rem;
+  padding: 0 1rem;
+  font-family: var(--ff-ternary);
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--clr-text-quiet);
+}
+
+.article-meta > * {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.article-meta > * + *::before {
+  content: "\25B2";
+  display: inline-block;
+  margin-right: 1.25rem;
+  font-size: 0.5em;
+  vertical-align: 0.35em;
+  color: var(--clr-dark);
+  opacity: 0.7;
+}
+
+/* Project screenshots: recognisable at rest, fully visible on hover. */
+.project-img {
+  opacity: 0.85;
+  filter: brightness(80%) saturate(0.9);
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.project:is(:hover, :focus-within) .project-img {
+  opacity: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-img {
+    transition: none;
+  }
+}

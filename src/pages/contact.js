@@ -166,7 +166,7 @@ const Contact = () => {
           <Title as="h1" title="Contact" />
           <FadeInSection>
             <article className="contact-form shadow-box-dark">
-              <h3>get in touch</h3>
+              <h3 aria-level={2}>get in touch</h3>
               {sendState === 'sent' ? (
                 <div
                   className="form-confirmation"

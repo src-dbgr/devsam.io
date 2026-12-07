@@ -140,6 +140,7 @@ export const GET_BLOG_BY_SLUG = gql`
       documentId
       date
       updatedAt
+      category
     }
   }
 `;

@@ -6,7 +6,16 @@ import { BsCircleFill } from "react-icons/bs";
 import { IoTriangleSharp } from "react-icons/io5";
 import FadeInSection from "../../hooks/FadeInSectionClient";
 
-const Project = ({ image, title, description, github, stack, url, index }) => {
+const Project = ({
+  image,
+  title,
+  description,
+  github,
+  stack,
+  url,
+  index,
+  headingLevel,
+}) => {
   const [active, setActive] = useState(false);
 
   function flipActivation() {
@@ -68,7 +77,7 @@ const Project = ({ image, title, description, github, stack, url, index }) => {
           <span className="project-number">
             {index % 2 === 0 ? <BsCircleFill /> : <IoTriangleSharp />}
           </span>
-          <h3>{title || "Title Prop not set"}</h3>
+          <h3 aria-level={headingLevel}>{title || "Title Prop not set"}</h3>
           <p className="project-desc">{description}</p>
           <div className="project-stack">
             {stack.map((item) => {
@@ -114,6 +123,7 @@ Project.propTypes = {
   title: PropTypes.string.isRequired,
   github: PropTypes.string.isRequired,
   url: PropTypes.string.isRequired,
+  headingLevel: PropTypes.number,
   description: PropTypes.string.isRequired,
   image: PropTypes.object.isRequired,
   stack: PropTypes.arrayOf(PropTypes.object).isRequired,

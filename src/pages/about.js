@@ -35,7 +35,7 @@ const AboutPage = ({ customData }) => {
                 <BsCircleFill id="bs-circle-fill" className="about-component-icon" />
                 <IoTriangleSharp id="io-triangle-sharp" className="about-component-icon" />
               </div>
-              <h3>Who am I?</h3>
+              <h3 aria-level={2}>Who am I?</h3>
               <div className="underline"></div>
               <div className={`about-text ${isExpanded ? 'expanded' : 'colappsed'}`}>
                 <p>{about.info}</p>

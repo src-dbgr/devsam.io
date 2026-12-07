@@ -10,7 +10,14 @@ const Projects = ({ projects, title, titleAs, showLink }) => {
       <div className="section-center projects-center">
         {projects.map((project, index) => {
           // returns for each project a single entry
-          return <Project key={project.orderid} index={index} {...project} />;
+          return (
+            <Project
+              key={project.orderid}
+              index={index}
+              headingLevel={titleAs === "h1" ? 2 : undefined}
+              {...project}
+            />
+          );
         })}
       </div>
       {showLink && (

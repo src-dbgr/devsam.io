@@ -4,7 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import FadeInSection from "../../hooks/FadeInSectionClient";
 
-const Blog = ({ title, desc, slug, date, category, image }) => {
+// headingLevel: 2 where the page title (h1) is the only heading above the
+// cards; the look stays that of the h3.
+const Blog = ({ title, desc, slug, date, category, image, headingLevel }) => {
   return (
     <FadeInSection>
       <Link href={`/blog/${slug}`} className="blog shadow-box-dark">
@@ -20,7 +22,7 @@ const Blog = ({ title, desc, slug, date, category, image }) => {
             />
           </div>
           <div className="blog-card">
-            <h3>{title}</h3>
+            <h3 aria-level={headingLevel}>{title}</h3>
             <p className="blog-description">{desc}</p>
             <div className="blog-footer-parent">
               <div className="blog-footer">
@@ -41,6 +43,7 @@ Blog.propTypes = {
   desc: PropTypes.string.isRequired,
   slug: PropTypes.string.isRequired,
   date: PropTypes.string.isRequired,
+  headingLevel: PropTypes.number,
   category: PropTypes.string.isRequired,
   image: PropTypes.object.isRequired,
 };

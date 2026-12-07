@@ -16,7 +16,7 @@ const BlogPage = ({ blogs }) => {
         <Title as="h1" title="All Blog Articles" />
         <div className="section-center blogs-center">
           {blogs.map((blog) => {
-            return <Blog key={blog.documentId} {...blog} />;
+            return <Blog key={blog.documentId} headingLevel={2} {...blog} />;
           })}
         </div>
       </section>

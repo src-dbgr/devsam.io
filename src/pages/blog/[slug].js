@@ -46,7 +46,8 @@ const markdownComponents = {
 };
 
 const BlogTemplate = ({ blog }) => {
-  const { content, title, desc, date, updatedAt } = blog;
+  const { content, title, desc, date, updatedAt, category, readingMinutes } =
+    blog;
   const bodyRef = useRef(null);
   const chapters = useMemo(() => chaptersOf(content), [content]);
   const withToc = chapters.length >= MIN_CHAPTERS;
@@ -62,6 +63,11 @@ const BlogTemplate = ({ blog }) => {
       />
       <section className="blog-template">
         <Title as="h1" title={title} />
+        <p className="article-meta">
+          <time dateTime={date}>{date}</time>
+          {category && <span>{category}</span>}
+          <span>{readingMinutes} min read</span>
+        </p>
         <FadeInSection>
           <div className="section-center">
             <div className={withToc ? "article-layout" : undefined}>
@@ -103,9 +109,16 @@ export async function getStaticProps({ params }) {
     return { notFound: true };
   }
 
+  // Reading time at about 230 words a minute, without code blocks.
+  const words = (blog.content || "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.round(words / 230));
+
   return {
     props: {
-      blog,
+      blog: { ...blog, readingMinutes },
     },
   };
 }
