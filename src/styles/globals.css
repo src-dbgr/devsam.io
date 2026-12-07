@@ -5656,10 +5656,45 @@ summary:focus-visible,
   outline: none !important;
 }
 
-/* The page the visitor is on. */
-.page-links a[aria-current="page"] {
-  text-decoration: underline 2px;
-  text-underline-offset: 0.45em;
+/* The page the visitor is on: a line with rounded ends, like the lines
+   under headings. A text underline cannot be rounded. */
+.page-links a[aria-current="page"] .page-link-text {
+  position: relative;
+}
+
+.page-links a[aria-current="page"] .page-link-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.27em;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+/* Hover line above the desktop links, rounded the same way. */
+@media screen and (min-width: 768px) {
+  .nav-links a {
+    position: relative;
+  }
+
+  .nav-links a:hover {
+    box-shadow: none;
+  }
+
+  .nav-links a:hover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -3px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--clr-green-major);
+    pointer-events: none;
+  }
 }
 
 /* Article head: date, category and reading time under the title. */

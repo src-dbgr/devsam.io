@@ -19,7 +19,8 @@ const CustomLink = ({ href, children }) => {
       onClick={(e) => handleInternalLinkClick(e, href)}
       onKeyDown={(e) => handleInternalKeyDown(e, href)}
     >
-      {children}
+      {/* The span carries the current-page line; the mobile link is full width. */}
+      <span className="page-link-text">{children}</span>
     </Link>
   );
 };
