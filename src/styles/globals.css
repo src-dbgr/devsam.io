@@ -5249,14 +5249,13 @@ Privacy Policy
 ===============
 Blog article typography
 Only article pages (.blog-content, .blog-template); the rest of the site
-keeps its text style. Light Oswald at a larger size and a narrower card
-keep lines near 70 characters.
+keeps its text style. Light Oswald throughout; links and bold lead-ins
+stand out by colour only, so the text keeps one even weight.
 ===============
 */
 
 .blog-content {
   --article-text: var(--clr-dark);
-  max-width: 40rem;
 }
 
 .dark-theme .blog-content {
@@ -5266,7 +5265,7 @@ keep lines near 70 characters.
 .blog-content p,
 .blog-content li {
   font-family: var(--ff-ternary);
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   line-height: 1.65;
   letter-spacing: 0.01em;
   color: var(--article-text);
@@ -5284,13 +5283,17 @@ keep lines near 70 characters.
 }
 
 .blog-content h3 {
-  font-size: 1.3rem;
+  font-size: 1.45rem;
 }
 
 .blog-content strong,
 .blog-content a.blog-inline-link {
-  font-family: var(--ff-primary);
+  font-family: var(--ff-ternary);
   font-weight: 400;
+}
+
+.blog-content strong {
+  color: var(--clr-dark);
 }
 
 .blog-content a.blog-inline-link {
@@ -5300,12 +5303,12 @@ keep lines near 70 characters.
 
 .blog-content :not(pre) > code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85em;
+  font-size: 0.78em;
   letter-spacing: 0;
-  padding: 0.1em 0.35em;
+  padding: 0.05em 0.3em;
   border-radius: 0.3em;
   color: var(--article-text);
-  background: rgba(127, 127, 127, 0.18);
+  background: rgba(127, 127, 127, 0.13);
   overflow-wrap: anywhere;
 }
 
