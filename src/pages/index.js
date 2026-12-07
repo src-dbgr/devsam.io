@@ -7,9 +7,8 @@ import Projects from "../components/05_projects/Projects";
 import BlogsSection from "../components/06_blog/BlogSection";
 import Seo from "../components/general/Seo";
 import { fetchHomePage } from "../lib/strapi";
-import { fetchCookieStaticProps } from "../lib/staticPropsHelpers";
 
-const index = ({ customData, cookies }) => {
+const index = ({ customData }) => {
   const {
     about,
     aboutStack,
@@ -19,7 +18,7 @@ const index = ({ customData, cookies }) => {
   } = customData;
 
   return (
-    <Layout darkFooter={true} cookies={cookies}>
+    <Layout darkFooter={true}>
       <Seo
         title="Home"
         description="Senior Software Developer. Production-grade distributed systems, architecture, and security."
@@ -34,15 +33,11 @@ const index = ({ customData, cookies }) => {
 };
 
 export async function getStaticProps() {
-  const [customData, { cookies }] = await Promise.all([
-    fetchHomePage(),
-    fetchCookieStaticProps(),
-  ]);
+  const customData = await fetchHomePage();
 
   return {
     props: {
       customData,
-      cookies,
     },
   };
 }

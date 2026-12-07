@@ -3,7 +3,6 @@ import Layout from "../components/general/Layout";
 import Seo from "../components/general/Seo";
 import Title from "../components/general/Title";
 import Link from "next/link";
-import { fetchCookieStaticProps } from "../lib/staticPropsHelpers";
 import playgroundTools from "../data/constants/playgroundTools";
 import { getIconComponent } from "../utils/iconMap";
 import FadeInSection from "../hooks/FadeInSectionClient";
@@ -30,9 +29,9 @@ const ToolCard = ({ title, desc, slug, icon, category }) => (
   </FadeInSection>
 );
 
-const PlaygroundPage = ({ cookies }) => {
+const PlaygroundPage = () => {
   return (
-    <Layout darkFooter={true} cookies={cookies}>
+    <Layout darkFooter={true}>
       <Seo
         title="Playground"
         description="Samuel IT - Interactive tools and visualizations built for learning and exploration."
@@ -48,10 +47,5 @@ const PlaygroundPage = ({ cookies }) => {
     </Layout>
   );
 };
-
-export async function getStaticProps() {
-  const { cookies } = await fetchCookieStaticProps();
-  return { props: { cookies } };
-}
 
 export default PlaygroundPage;

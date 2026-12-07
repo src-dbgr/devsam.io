@@ -3,12 +3,11 @@ import Layout from "../components/general/Layout";
 import Title from "../components/general/Title";
 import Seo from "../components/general/Seo";
 import Link from "next/link";
-import { fetchCookieStaticProps } from "../lib/staticPropsHelpers";
 import NotFoundIllustration from "../components/general/NotFoundIllustration";
 
-const Error = ({ cookies }) => {
+const Error = () => {
   return (
-    <Layout darkFooter={true} cookies={cookies}>
+    <Layout darkFooter={true}>
       <Seo
         title="404"
         description="The requested content could not be found. Check if the entered URL is correct."
@@ -26,16 +25,5 @@ const Error = ({ cookies }) => {
     </Layout>
   );
 };
-
-export async function getStaticProps() {
-  const { cookies } = await fetchCookieStaticProps();
-
-  return {
-    props: {
-      cookies,
-    },
-    revalidate: 10,
-  };
-}
 
 export default Error;

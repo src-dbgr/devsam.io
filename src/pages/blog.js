@@ -4,11 +4,10 @@ import Seo from "../components/general/Seo";
 import Title from "../components/general/Title";
 import Blog from "../components/06_blog/Blog";
 import { fetchBlogs } from "../lib/strapi";
-import { fetchCookieStaticProps } from "../lib/staticPropsHelpers";
 
-const BlogPage = ({ blogs, cookies }) => {
+const BlogPage = ({ blogs }) => {
   return (
-    <Layout darkFooter={true} cookies={cookies}>
+    <Layout darkFooter={true}>
       <Seo
         title="Blog"
         description="Samuel IT - Discover the latest IT blog articles I have published."
@@ -26,15 +25,11 @@ const BlogPage = ({ blogs, cookies }) => {
 };
 
 export async function getStaticProps() {
-  const [blogs, { cookies }] = await Promise.all([
-    fetchBlogs(),
-    fetchCookieStaticProps(),
-  ]);
+  const blogs = await fetchBlogs();
 
   return {
     props: {
       blogs,
-      cookies,
     },
   };
 }

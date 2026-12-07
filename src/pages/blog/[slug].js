@@ -5,7 +5,6 @@ import ReactMarkdown from "react-markdown";
 import Seo from "../../components/general/Seo";
 import Link from "next/link";
 import { fetchBlogBySlug, fetchBlogPaths } from "../../lib/strapi";
-import { fetchCookieStaticProps } from "../../lib/staticPropsHelpers";
 import FadeInSection from "../../hooks/FadeInSectionClient";
 import CopyTextButton from "../../components/06_blog/CopyTextButton";
 
@@ -34,12 +33,12 @@ const markdownComponents = {
   ),
 };
 
-const BlogTemplate = ({ blog, cookies }) => {
+const BlogTemplate = ({ blog }) => {
   const { content, title, desc, date, updatedAt } = blog;
   const bodyRef = useRef(null);
 
   return (
-    <Layout darkFooter={false} cookies={cookies}>
+    <Layout darkFooter={false}>
       <Seo
         title={title}
         description={desc}
@@ -75,10 +74,7 @@ export async function getStaticPaths() {
 }
 
 export async function getStaticProps({ params }) {
-  const [blog, { cookies }] = await Promise.all([
-    fetchBlogBySlug(params.slug),
-    fetchCookieStaticProps(),
-  ]);
+  const blog = await fetchBlogBySlug(params.slug);
 
   if (!blog) {
     return { notFound: true };
@@ -87,7 +83,6 @@ export async function getStaticProps({ params }) {
   return {
     props: {
       blog,
-      cookies,
     },
   };
 }

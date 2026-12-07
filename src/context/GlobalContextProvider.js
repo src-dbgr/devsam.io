@@ -12,7 +12,6 @@ const initialState = {
   navopen: false,
   navlogoscale: false,
   navanimation: true,
-  cookieconsentopen: false,
   navcircanim: true,
 };
 
@@ -61,12 +60,6 @@ function reducer(state, action) {
       return {
         ...state,
         navcircanim: false,
-      };
-    }
-    case "COOKIE_CONSENT": {
-      return {
-        ...state,
-        cookieconsentopen: false,
       };
     }
     default:

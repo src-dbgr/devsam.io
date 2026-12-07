@@ -7,12 +7,11 @@ import { IoTriangleSharp } from "react-icons/io5";
 import { MdFileDownload } from "react-icons/md";
 import Seo from "../components/general/Seo";
 import { fetchAboutPage } from "../lib/strapi";
-import { fetchCookieStaticProps } from "../lib/staticPropsHelpers";
 import FadeInSection from "../hooks/FadeInSectionClient";
 import Technologies from "../components/04_about/04_03_tech/Technologies";
 import Stations from "../components/04_about/04_02_stations/Stations";
 
-const AboutPage = ({ customData, cookies }) => {
+const AboutPage = ({ customData }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const toggleExpand = () => {
@@ -22,7 +21,7 @@ const AboutPage = ({ customData, cookies }) => {
   const { about, stations, categories, techstacks } = customData;
 
   return (
-    <Layout darkFooter={false} cookies={cookies}>
+    <Layout darkFooter={false}>
       <Seo
         title="About"
         description="Senior Software Developer. Production distributed systems, architecture, and security."
@@ -96,15 +95,11 @@ const AboutPage = ({ customData, cookies }) => {
 };
 
 export async function getStaticProps() {
-  const [customData, { cookies }] = await Promise.all([
-    fetchAboutPage(),
-    fetchCookieStaticProps(),
-  ]);
+  const customData = await fetchAboutPage();
 
   return {
     props: {
       customData,
-      cookies,
     },
   };
 }

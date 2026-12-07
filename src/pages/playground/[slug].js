@@ -4,7 +4,6 @@ import Seo from "../../components/general/Seo";
 import Title from "../../components/general/Title";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { fetchCookieStaticProps } from "../../lib/staticPropsHelpers";
 import playgroundTools from "../../data/constants/playgroundTools";
 import FadeInSection from "../../hooks/FadeInSectionClient";
 
@@ -29,10 +28,10 @@ const NotImplemented = ({ title }) => (
   <div>Tool Component for {title} is not yet implemented.</div>
 );
 
-const ToolTemplate = ({ tool, cookies }) => {
+const ToolTemplate = ({ tool }) => {
   if (!tool) {
     return (
-      <Layout darkFooter={false} cookies={cookies}>
+      <Layout darkFooter={false}>
         <Seo title="Tool not Found" />
         <div className="text-center p-10">
           Tool not found. <Link href="/playground">Go to Playground</Link>
@@ -44,7 +43,7 @@ const ToolTemplate = ({ tool, cookies }) => {
   const ToolComponent = TOOL_COMPONENTS[tool.slug];
 
   return (
-    <Layout darkFooter={true} cookies={cookies}>
+    <Layout darkFooter={true}>
       <Seo title={tool.title} description={tool.desc} />
       <section className="backprop-template blog-template">
         <Title as="h1" title={tool.title} />
@@ -78,10 +77,8 @@ export async function getStaticPaths() {
 
 export async function getStaticProps({ params }) {
   const tool = playgroundTools.find((t) => t.slug === params.slug) || null;
-  const { cookies } = await fetchCookieStaticProps();
-
   return {
-    props: { tool, cookies },
+    props: { tool },
   };
 }
 

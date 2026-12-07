@@ -3,11 +3,10 @@ import Layout from "../components/general/Layout";
 import Projects from "../components/05_projects/Projects";
 import Seo from "../components/general/Seo";
 import { fetchProjects } from "../lib/strapi";
-import { fetchCookieStaticProps } from "../lib/staticPropsHelpers";
 
-const ProjectsPage = ({ projects, cookies }) => {
+const ProjectsPage = ({ projects }) => {
   return (
-    <Layout darkFooter={false} cookies={cookies}>
+    <Layout darkFooter={false}>
       <Seo
         title="Projects"
         description="Samuel IT - Production and personal IT projects."
@@ -20,15 +19,11 @@ const ProjectsPage = ({ projects, cookies }) => {
 };
 
 export async function getStaticProps() {
-  const [projects, { cookies }] = await Promise.all([
-    fetchProjects(),
-    fetchCookieStaticProps(),
-  ]);
+  const projects = await fetchProjects();
 
   return {
     props: {
       projects,
-      cookies,
     },
   };
 }

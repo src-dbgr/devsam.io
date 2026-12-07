@@ -277,309 +277,6 @@ Fade In Effect
 
 /*
 =============== 
-Cookie Consent
-===============
-*/
-
-.no-opacity {
-  opacity: 1 !important;
-  flex-direction: column !important;
-}
-
-.cookie-consent {
-  background-color: var(--clr-background-minor);
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  min-height: 80px;
-  padding: 10px;
-  font-weight: 200;
-  font-style: normal;
-  font-size: 10pt;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  box-shadow: var(--default-nav-shadow);
-  opacity: 0.95;
-  z-index: 201;
-}
-
-.empty {
-  height: 0 !important;
-  opacity: 0 !important;
-}
-
-.cookie-consent,
-.cookie-consent .btn {
-  font-family: Arial, Helvetica, sans-serif;
-  border-radius: unset !important;
-}
-
-.enabled-text-required,
-.enabled-text-variable,
-.disabled-text-variable {
-  margin-left: 40px;
-  font-size: 8pt !important;
-}
-
-.enabled-text-variable {
-  display: none;
-}
-
-.disabled-text-variable,
-.enabled-text-required {
-  color: var(--clr-passive);
-}
-
-.cookie-text,
-.customizeCookies {
-  display: flex;
-  text-align: justify;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 95vw;
-  max-width: 1170px;
-  padding: 10px;
-  border: 2px solid var(--clr-passive-surface);
-  min-height: 80px;
-  overflow: hidden;
-}
-
-.cookie-text {
-  min-height: 105px;
-  margin-right: 10px;
-}
-
-.link {
-  color: var(--clr-dark);
-  font-weight: 600;
-}
-
-.link:hover {
-  text-decoration: underline;
-}
-
-.cookie-interactives {
-  display: flex;
-  flex-direction: row;
-}
-
-.cookie-interactives .btn {
-  border-radius: 50px !important;
-}
-
-.cookie-allow-analytics-toggle {
-  display: flex;
-  flex-direction: column;
-  justify-content: left;
-  width: 100%;
-  /* align-items: left; */
-  padding-top: 0;
-}
-
-.cookie-allow-analytics-toggle span {
-  font-size: 9pt;
-}
-
-.row {
-  flex-direction: row !important;
-  width: 95vw !important;
-  justify-content: center;
-  align-items: center;
-  margin-top: 8px !important;
-}
-
-.cookie-buttons {
-  display: flex;
-  flex-direction: column;
-  /* justify-content: bottom; */
-  /* align-items: left; */
-  width: 9rem;
-  margin-top: auto;
-}
-
-.cookie-buttons button {
-  min-width: 4rem;
-  width: 9rem;
-  max-width: 9rem;
-  height: 2rem;
-  margin-top: 0.15rem;
-  margin-bottom: 0.15rem;
-  cursor: pointer;
-  border: 0 !important;
-}
-
-/* The switch - the box around the slider */
-.switch,
-.switch-enabled {
-  position: relative;
-  display: inline-block;
-  width: 35px;
-  height: 19px;
-  margin-top: 0.25rem;
-  margin-bottom: 0.25rem;
-}
-
-/* Hide default HTML checkbox */
-.switch input,
-.switch-enabled input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.switch .slider {
-  cursor: pointer;
-}
-
-.switch-content-wrapper {
-  display: flex;
-  flex-direction: row;
-  /* justify-content: bottom; */
-  /* align-items: left; */
-  border: 1px solid var(--clr-passive-surface);
-  padding-left: 0.25rem;
-  margin-top: 0.25rem;
-  font-size: 8pt !important;
-}
-
-.switch-content-wrapper button {
-  width: 4rem;
-  font-size: 9pt;
-}
-
-.switch-title {
-  margin-top: 0.25rem;
-  margin-left: 85px;
-  width: 100%;
-  text-align: left;
-  overflow: hidden;
-}
-
-/* The slider */
-
-.slider,
-.slider-enabled {
-  position: absolute;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 35px !important;
-  background-color: var(--clr-passive-surface);
-  -webkit-transition: 0.2s;
-  transition: 0.2s;
-}
-
-.slider:before,
-.slider-enabled:before {
-  position: absolute;
-  content: "";
-  border-radius: 0 !important;
-  height: 13px !important;
-  width: 13px !important;
-  left: 3px !important;
-  bottom: 3px !important;
-  background-color: var(--clr-background-major) !important;
-  -webkit-transition: 0.2s;
-  transition: 0.2s;
-}
-
-.analytics-checkbox:checked,
-.slider-enabled::before {
-  background-color: var(--clr-dark) !important;
-  border-radius: 0 !important;
-  width: 13px !important;
-  height: 13px !important;
-  -webkit-transform: translateX(16px);
-  -ms-transform: translateX(16px);
-  transform: translateX(16px);
-}
-
-.enableallslider {
-  background-color: var(--clr-magenta) !important;
-}
-
-.sliderChecked {
-  background-color: var(--clr-green-major) !important;
-}
-
-.sliderChecked::before,
-.enableallslider::before {
-  background-color: var(--clr-dark) !important;
-  -webkit-transform: translateX(16px) !important;
-  -ms-transform: translateX(16px) !important;
-  transform: translateX(16px) !important;
-  height: 13px !important;
-  width: 13px !important;
-  border-radius: 0 !important;
-}
-
-.enableText {
-  display: block !important;
-}
-
-.disableText {
-  display: none !important;
-}
-
-.cookie-info-parent {
-  height: 100vh;
-  width: 100vw;
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  right: 0;
-  background-color: var(--clr-background-major-opaque);
-  z-index: 202;
-}
-
-.cookie-info-child {
-  max-height: 500px;
-  max-width: 500px;
-  position: absolute;
-  margin: auto;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0.5rem;
-  box-shadow: var(--default-btn-shadow);
-  background: var(--clr-background-major);
-}
-
-.cookie-info-box {
-  width: 100%;
-  height: 93.5%;
-  padding: 1.5rem;
-  background: var(--clr-background-minor);
-  overflow-x: hidden;
-  overflow-y: scroll;
-  scrollbar-width: thin;
-}
-
-.cookie-info-box p {
-  font-size: 10pt;
-}
-
-.cookie-info-box-btn {
-  width: 100% !important;
-  height: 2rem;
-  text-align: center;
-  box-shadow: none !important;
-}
-
-.row button {
-  margin: 0.15rem;
-  font-size: 9pt;
-}
-
-/*
-=============== 
 Section Triangle Transitions
 ===============
 */
@@ -759,7 +456,6 @@ html::-webkit-scrollbar-thumb {
 }
 
 body::-webkit-scrollbar,
-.cookie-info-box::-webkit-scrollbar,
 .blog-template pre::-webkit-scrollbar {
   width: 9px;
   height: 9px;
@@ -767,14 +463,12 @@ body::-webkit-scrollbar,
 }
 
 body::-webkit-scrollbar-track,
-.cookie-info-box::-webkit-scrollbar-track,
 .blog-template pre::-webkit-scrollbar-track {
   background: var(--clr-background-minor) !important;
   height: 9px;
 }
 
 body::-webkit-scrollbar-thumb,
-.cookie-info-box::-webkit-scrollbar-thumb,
 .blog-template pre::-webkit-scrollbar-thumb {
   background-color: var(--clr-dark) !important;
   border-top: 0px;
@@ -1190,10 +884,6 @@ Card corners
 .timeline ul li .timeline-node,
 .project-stack span,
 .about-stack span,
-.cookie-info-child,
-.cookie-info-box,
-.cookie-text,
-.customizeCookies,
 .resume-wrapper {
   border-radius: var(--radius);
 }
@@ -1216,10 +906,6 @@ Card corners
   .timeline ul li .timeline-node,
   .project-stack span,
   .about-stack span,
-  .cookie-info-child,
-  .cookie-info-box,
-  .cookie-text,
-  .customizeCookies,
   .resume-wrapper
 ):is(:hover, :focus, :focus-visible, :active) {
   border-radius: var(--radius);
@@ -4522,14 +4208,12 @@ caption {
   width: 10px;
 }
 
-.timeline-link-element a,
-.cookie-info-box a {
+.timeline-link-element a {
   color: var(--clr-dark);
   transition: var(--transition);
 }
 
-.timeline-link-element a:hover,
-.cookie-info-box a:hover {
+.timeline-link-element a:hover {
   color: var(--clr-green-minor);
   text-decoration: underline;
 }
@@ -4862,7 +4546,6 @@ ul li:nth-child(even) .timeline-node {
     line-height: 1;
   }
 
-  .cookie-info-parent h1,
   h2,
   h3,
   h4,
@@ -5047,43 +4730,6 @@ ul li:nth-child(even) .timeline-node {
     font-size: 10pt !important;
   }
 
-  .cookie-consent {
-    flex-direction: column;
-    opacity: 0.95;
-  }
-
-  .cookie-interactives {
-    flex-direction: column;
-  }
-
-  .cookie-allow-analytics-toggle {
-    padding-left: 0;
-  }
-
-  .cookie-buttons button {
-    margin: 0.15rem;
-  }
-
-  .cookie-buttons {
-    margin-top: 8px;
-    min-height: 1rem;
-    width: 95.5vw;
-    flex-direction: row;
-  }
-
-  .cookie-buttons .btn {
-    font-size: 8pt;
-    max-width: 31.5vw;
-    width: calc(95vw / 3);
-    padding: 3px;
-  }
-
-  .cookie-text {
-    margin-right: 0.5rem;
-    padding: 0.5rem;
-    margin-right: 0;
-  }
-
   .blog-content {
     padding: 1.5rem 1.15rem 2rem;
   }
@@ -5187,22 +4833,7 @@ ul li:nth-child(even) .timeline-node {
   }
 }
 
-@media screen and (max-width: 500px) {
-  .cookie-consent {
-    align-items: center;
-    font-size: 9pt;
-    opacity: 1;
-  }
 
-  .cookie-consent button {
-    max-width: 100%;
-  }
-
-  .switch-content-wrapper button,
-  .cookie-buttons button {
-    font-size: 8pt;
-  }
-}
 
 @media screen and (max-width: 400px) {
   ul li:nth-child(even) .timeline-node,

@@ -8,16 +8,14 @@ import {
   GlobalStateContext,
 } from "../../context/GlobalContextProvider";
 import {
-  COOKIE_BANNER_ENABLED,
   hasLaunchSeenClass,
   markLaunchSeen,
 } from "../../lib/bootFlags";
-import CookieConsent from "./CookieConsent";
 import useHydrated from "../../hooks/useHydrated";
 
 const Launch = dynamic(() => import("../01_launch/Launch"), { ssr: false });
 
-const Layout = ({ children, darkFooter, cookies }) => {
+const Layout = ({ children, darkFooter }) => {
   const hasMounted = useHydrated();
 
   const state = useContext(GlobalStateContext);
@@ -70,9 +68,6 @@ const Layout = ({ children, darkFooter, cookies }) => {
       <main id="main-content" tabIndex={-1}>
         {children}
       </main>
-      {COOKIE_BANNER_ENABLED && cookies?.length ? (
-        <CookieConsent cookies={cookies} />
-      ) : null}
       <Footer darkFooter={darkFooter} />
     </div>
   );
