@@ -5719,3 +5719,30 @@ summary:focus-visible,
     transition: none;
   }
 }
+
+/*
+===============
+Heading lines and buttons
+Rounded ends for the line under headings; a subtle border on buttons in
+the site's own colours.
+===============
+*/
+
+.underline,
+.blog-content h2::after {
+  border-radius: 999px;
+}
+
+.btn {
+  border-color: color-mix(in srgb, var(--clr-dark) 55%, var(--clr-background-major));
+}
+
+.btn:hover {
+  border-color: color-mix(in srgb, var(--clr-green-minor) 70%, var(--clr-background-major));
+}
+
+/* A button inside a button-styled link keeps a single border. */
+.btn .btn,
+.btn .btn:hover {
+  border-color: transparent;
+}
