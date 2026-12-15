@@ -92,6 +92,23 @@ export const GLOSSARY = {
     term: "Azure Resource Manager (ARM)",
     text: { en: "The API through which everything in Azure is created and changed: deployments, resource groups, settings.", de: "Die API, über die in Azure alles angelegt und geändert wird: Deployments, Ressourcengruppen, Einstellungen." },
   },
+  "client-assertion": {
+    term: { en: "Client assertion", de: "Client Assertion" },
+    text: { en: "A short JWT an app signs with its own private key to prove its identity at the token endpoint (private_key_jwt, RFC 7523). It replaces a client secret: the key itself never travels.", de: "Ein kurzes JWT, das eine App mit ihrem eigenen privaten Schlüssel signiert, um sich am Token-Endpunkt auszuweisen (private_key_jwt, RFC 7523). Es ersetzt ein Client Secret: Der Schlüssel selbst reist nie mit." },
+    why: { en: "A captured assertion expires within minutes and is only accepted by Entra; a leaked secret works until someone revokes it.", de: "Eine abgefangene Assertion läuft nach Minuten ab und gilt nur bei Entra; ein geleaktes Secret funktioniert, bis jemand es widerruft." },
+  },
+  certificate: {
+    term: { en: "Certificate", de: "Zertifikat" },
+    text: { en: "A public key with a name and a validity period, signed by an issuer. For an app registration you upload only the certificate (public part); the private key stays with the app.", de: "Ein öffentlicher Schlüssel mit Name und Gültigkeitsdauer, von einem Aussteller signiert. In die App-Registrierung lädt man nur das Zertifikat (den öffentlichen Teil) hoch; der private Schlüssel bleibt bei der App." },
+  },
+  "client-secret": {
+    term: { en: "Client secret", de: "Client Secret" },
+    text: { en: "A password for an app, created in its app registration. It is sent with every token request, so anyone who copies it can act as the app until it expires or is revoked.", de: "Ein Passwort für eine App, in ihrer App-Registrierung erzeugt. Es wird bei jeder Token-Anfrage mitgeschickt; wer es kopiert, kann sich als die App ausgeben, bis es abläuft oder widerrufen wird." },
+  },
+  "service-principal": {
+    term: { en: "Service principal", de: "Service Principal" },
+    text: { en: "The identity of an app inside one tenant. Roles and permissions are granted to it, and its object ID appears as oid in the app's tokens.", de: "Die Identität einer App in einem Tenant. Ihm werden Rollen und Berechtigungen erteilt, und seine Objekt-ID erscheint als oid in den Tokens der App." },
+  },
   // Protocols
   oauth: {
     term: "OAuth 2.0",

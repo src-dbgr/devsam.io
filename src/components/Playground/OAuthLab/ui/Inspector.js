@@ -164,7 +164,7 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
           <p className={styles.text}><Rich text={step.detail} /></p>
           {step.reaction && (
             <>
-              <p className={styles.sideTitle}>{t("howReacts", { name: step.kind === "response" ? from.name : to.name })}</p>
+              <p className={styles.sideTitle}>{t("howReacts", { name: step.kind === "internal" ? from.name : to.name })}</p>
               <p className={styles.text}><Rich text={step.reaction} /></p>
             </>
           )}
