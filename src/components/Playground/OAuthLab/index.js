@@ -3,6 +3,7 @@ import { Info } from "lucide-react";
 import { LOCALES, LOCALE_NAMES, LocaleProvider, localize, useLocale, useT } from "../../../i18n";
 import FLOWS from "./flows";
 import FlowPlayer from "./ui/FlowPlayer";
+import Overview from "./ui/Overview";
 import { GlossaryContext, Rich } from "./ui/Popover";
 import { createSigningKey } from "./engine/crypto";
 import { GLOSSARY, normalizeEntry } from "./engine/glossary";
@@ -183,6 +184,14 @@ function Lab() {
     const f = FLOWS.find((x) => x.id === id);
     setState({ flowId: id, opts: defaultsOf(f), step: 0 });
   };
+  const pickFromOverview = (id) => {
+    selectFlow(id);
+    requestAnimationFrame(() => document.getElementById("oauth-flow-title")?.scrollIntoView({ block: "start" }));
+  };
+  const flowTitles = useMemo(
+    () => FLOWS.map((f) => ({ id: f.id, title: localize(f.title, locale) })),
+    [locale]
+  );
   const onOption = useCallback((id, v) => setState((s) => ({ ...s, opts: { ...s.opts, [id]: v }, step: 0 })), []);
   const onStep = useCallback((i) => setState((s) => ({ ...s, step: i })), []);
 
@@ -192,6 +201,8 @@ function Lab() {
         <p className={styles.intro}><Rich text={t("intro")} /></p>
         <LanguageSwitch />
       </div>
+
+      <Overview flows={flowTitles} onPick={pickFromOverview} />
 
       <nav className={styles.flowNav} aria-label={t("flows")}>
         {FLOWS.map((f, i) => {

@@ -1695,3 +1695,131 @@
   border-radius: 50px;
   font-size: 0.92rem;
 }
+
+/* "Start here" chapter */
+.overviewSummary {
+  cursor: pointer;
+  font-family: var(--ff-secondary);
+  font-size: 1.4rem;
+  line-height: 1.3;
+  margin-bottom: 0.75rem;
+}
+
+.overviewSummary .flowNo {
+  font-size: 1.1rem;
+  margin-right: 0.4rem;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+}
+
+.chapter .overviewH {
+  font-family: var(--ff-secondary);
+  font-size: 1.1rem;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: var(--spacing);
+  margin: 1.25rem 0 0.6rem;
+  color: var(--clr-dark);
+}
+
+.roleList,
+.tokenKinds,
+.deprecated {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.roleList li {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.roleIcon {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+
+.roleText {
+  display: block;
+}
+
+.guide {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.guide th,
+.guide td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide th {
+  font-family: var(--ff-secondary);
+  font-weight: normal;
+}
+
+.guideLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font: inherit;
+  font-family: var(--ff-secondary);
+  color: var(--clr-dark);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.guideLink:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 2px;
+}
+
+.deprecated li {
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.deprecated svg {
+  margin-top: 0.3rem;
+  color: var(--bad);
+}
+
+@media (max-width: 900px) {
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.overviewSummary .overviewTitle {
+  display: inline;
+  font-family: var(--ff-secondary);
+  font-size: 1.4rem;
+  line-height: 1.3;
+  margin: 0;
+  color: var(--clr-dark);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: var(--spacing);
+}
