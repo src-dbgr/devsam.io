@@ -63,19 +63,6 @@ const GLOSSARY = {
     term: "__Host-",
     text: { en: "A name prefix for [[cookie|cookies]]. The browser accepts such a cookie only if it is Secure, has Path=/ and no Domain, so it belongs to exactly this one host and no subdomain can overwrite it.", de: "Ein Namenspräfix für [[cookie|Cookies]]. Der Browser nimmt ein solches Cookie nur an, wenn es Secure ist, Path=/ hat und keine Domain, so gehört es genau diesem einen Host, und keine Subdomain kann es überschreiben." },
   },
-  certificate: {
-    term: { en: "Certificate", de: "Zertifikat" },
-    text: { en: "A public key with a name attached. The [[bff|BFF]] keeps the matching private key; Entra knows only the certificate, so it can check signatures but never create them.", de: "Ein öffentlicher Schlüssel mit angehängtem Namen. Das [[bff|BFF]] behält den passenden privaten Schlüssel; Entra kennt nur das Zertifikat, kann also Signaturen prüfen, aber nie erzeugen." },
-  },
-  "client-secret": {
-    term: { en: "Client secret", de: "Client Secret" },
-    text: { en: "A password for an app. It is sent with every token request and can be copied from wherever it is stored.", de: "Ein Passwort für eine App. Es reist bei jeder Token-Anfrage mit und kann kopiert werden, wo immer es gespeichert ist." },
-  },
-  "client-assertion": {
-    term: { en: "Client assertion", de: "Client Assertion" },
-    text: { en: "A short-lived [[jwt|JWT]] an app signs with the private key of its certificate, to prove at the [[token-endpoint|token endpoint]] who it is. The key itself is never sent.", de: "Ein kurzlebiges [[jwt|JWT]], das eine App mit dem privaten Schlüssel ihres Zertifikats signiert, um sich am Token-Endpunkt auszuweisen. Der Schlüssel selbst reist nie mit." },
-    why: { en: "Safer than a client secret: there is no password on the wire that could be copied.", de: "Sicherer als ein Client Secret: Auf der Leitung ist kein Passwort, das man kopieren könnte." },
-  },
   csp: {
     term: "CSP",
     full: "Content Security Policy",

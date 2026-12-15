@@ -214,10 +214,6 @@ const flow = {
   },
 
   glossary: {
-    "client-credentials": {
-      term: { en: "Client credentials grant", de: "Client Credentials Grant" },
-      text: { en: "The OAuth flow without a user: an app proves who it is and gets a token for itself (grant_type=client_credentials).", de: "Der OAuth-Flow ohne Benutzer: Eine App weist sich aus und bekommt ein Token für sich selbst (grant_type=client_credentials)." },
-    },
     thumbprint: {
       term: { en: "Thumbprint", de: "Thumbprint (Fingerabdruck)" },
       text: { en: "A [[hash|hash]] of a certificate: a short, unique name for it. The assertion header carries the [[sha256|SHA-256]] thumbprint as x5t#S256. Older examples use the SHA-1 thumbprint x5t with [[rs256|RS256]]; SHA-1 is outdated.", de: "Ein [[hash|Hash]] eines Zertifikats: ein kurzer, eindeutiger Name dafür. Der Header der Assertion trägt den [[sha256|SHA-256]]-Thumbprint als x5t#S256. Ältere Beispiele verwenden mit [[rs256|RS256]] den SHA-1-Thumbprint x5t; SHA-1 ist veraltet." },
@@ -227,11 +223,6 @@ const flow = {
       term: "private_key_jwt",
       text: { en: "The standard name (OpenID Connect, [[rfc|RFC]] 7523) for an app proving its identity with a client assertion signed by its private key.", de: "Der Standardname (OpenID Connect, [[rfc|RFC]] 7523) dafür, dass sich eine App mit einer Client Assertion ausweist, die mit ihrem privaten Schlüssel signiert ist." },
     },
-    "dot-default": {
-      term: ".default",
-      text: { en: "A [[scope|scope]] suffix meaning \"all permissions already granted to this app for this [[api|API]]\". The client credentials flow always uses <App ID URI>/.default, for exactly one API per request.", de: "Ein [[scope|Scope]]-Zusatz mit der Bedeutung \"alle Berechtigungen, die dieser App für diese [[api|API]] schon gewährt sind\". Der Client-Credentials-Flow verwendet immer <App ID URI>/.default, für genau eine API pro Anfrage." },
-      why: { en: "An app cannot ask for new rights at runtime: there is nobody to agree. It only gets what an admin approved beforehand.", de: "Eine App kann zur Laufzeit keine neuen Rechte verlangen: Es ist niemand da, der zustimmen könnte. Sie bekommt nur, was ein Admin vorher freigegeben hat." },
-    },
     "application-permission": {
       term: { en: "Application permission", de: "Application Permission" },
       text: { en: "A permission an app holds on its own, without a user, such as Expenses.Export. Technically an app role that only apps can be given.", de: "Eine Berechtigung, die eine App für sich selbst hat, ohne Benutzer, etwa Expenses.Export. Technisch eine App-Rolle, die nur Apps bekommen können." },
@@ -239,10 +230,6 @@ const flow = {
     "admin-consent": {
       term: { en: "Admin consent", de: "Admin Consent" },
       text: { en: "An administrator approves a permission for the whole organization. Application permissions always need it, because no user is around to agree.", de: "Ein Admin genehmigt eine Berechtigung für die ganze Organisation. Application Permissions brauchen das immer, weil keine Person da ist, die zustimmen könnte." },
-    },
-    "app-only-token": {
-      term: { en: "App-only token", de: "App-only-Token" },
-      text: { en: "An access token for an app acting as itself: roles but no scp, and no [[claim|claims]] about a person. idtyp=app marks it, if the [[api|API]] asks for that claim.", de: "Ein Access Token für eine App, die in eigenem Namen handelt: roles, aber kein scp und keine Angaben zu einer Person. idtyp=app kennzeichnet es, wenn die [[api|API]] diesen [[claim|Claim]] verlangt." },
     },
     "managed-identity": {
       term: { en: "Managed identity", de: "Managed Identity" },
