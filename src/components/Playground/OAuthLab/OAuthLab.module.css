@@ -7,16 +7,16 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --line: var(--clr-passive);
   --hot: var(--clr-dark);
-  --part-header: rgb(150, 45, 35);
-  --part-payload: rgb(25, 85, 55);
-  --part-sig: rgb(25, 65, 130);
-  --ok: rgb(25, 95, 55);
-  --bad: rgb(150, 35, 35);
+  --part-header: rgb(100, 20, 12);
+  --part-payload: rgb(15, 62, 41);
+  --part-sig: rgb(15, 45, 100);
+  --ok: rgb(15, 70, 40);
+  --bad: rgb(120, 20, 20);
   max-width: 72rem;
   margin: 0 auto;
   padding: 0 0 2rem;
   font-family: var(--ff-primary);
-  color: var(--clr-dark);
+  color: var(--text);
   letter-spacing: var(--spacing);
 }
 
@@ -49,7 +49,7 @@
   text-align: left;
   font-family: var(--ff-primary);
   letter-spacing: var(--spacing);
-  color: var(--clr-dark);
+  color: var(--text);
   background: var(--clr-background-minor);
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -103,7 +103,7 @@
   font-size: 1.5rem;
   line-height: 1.3;
   margin: 0;
-  color: var(--clr-dark);
+  color: var(--heading);
   text-align: left;
   text-transform: none;
   letter-spacing: var(--spacing);
@@ -1588,7 +1588,7 @@
   text-align: left;
   text-transform: none;
   white-space: normal;
-  color: var(--clr-dark);
+  color: var(--text);
   background: var(--clr-background-major);
   border: 1px solid var(--clr-dark);
   border-radius: 10px;
@@ -1728,7 +1728,7 @@
   text-transform: none;
   letter-spacing: var(--spacing);
   margin: 1.25rem 0 0.6rem;
-  color: var(--clr-dark);
+  color: var(--heading);
 }
 
 .roleList,
@@ -1823,7 +1823,7 @@
   font-size: 1.4rem;
   line-height: 1.3;
   margin: 0;
-  color: var(--clr-dark);
+  color: var(--heading);
   text-align: left;
   text-transform: none;
   letter-spacing: var(--spacing);
@@ -1857,4 +1857,72 @@
   color: rgb(200, 168, 228);
   overflow: auto;
   scrollbar-width: thin;
+}
+
+/* Colour roles: body text in a calm neutral, headings and labels in green, and
+   everything clickable keeps the site's green accent (--clr-dark). The popup
+   lives outside .lab (portal), so it gets the same roles. */
+.lab,
+.pop {
+  --text: rgb(28, 30, 29);
+  --heading: rgb(15, 62, 41);
+}
+
+:global(.dark-theme) .lab,
+:global(.dark-theme) .pop {
+  --text: rgb(212, 216, 213);
+  --heading: rgb(112, 202, 157);
+}
+
+.lab .flowTitle,
+.lab .flowNo,
+.lab .sideTitle,
+.lab .introList dt,
+.lab .optionLabel,
+.lab .checkpointTitle,
+.lab .stepTitle,
+.lab .tokenLabel,
+.lab .widgetTitle,
+.lab .laneName,
+.lab .sysName,
+.pop .popTitle,
+.lab .guide th,
+.lab .termEntry dt,
+.lab .progressTitleActive,
+.lab .overviewSummary,
+.lab .setup summary,
+.lab .glossary summary,
+.lab .overview summary,
+.lab .achieved strong,
+.lab .checkpoint strong,
+.pop .popWhy strong,
+.lab .stickyNav .counter {
+  color: var(--heading);
+}
+
+.stepTitle {
+  font-size: 1.35rem;
+}
+
+.sideTitle {
+  font-size: 1rem;
+  letter-spacing: var(--spacing-big);
+}
+
+/* The site colours every <p> green; inside the lab paragraphs take the text colour. */
+.lab p,
+.lab li,
+.lab dd {
+  color: inherit;
+}
+
+/* Status colours win over the text and heading roles above. */
+.lab .stepTitle.error,
+.lab .errorText,
+.lab .bad {
+  color: var(--bad);
+}
+
+.lab .ok {
+  color: var(--ok);
 }
