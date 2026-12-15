@@ -99,7 +99,7 @@ function Checklist({ flow, steps, current }) {
 
 // Back / position / Next. Shown below the overview and again as a slim bar that
 // stays at the bottom of the screen while the player is in view.
-function StepNav({ current, total, go, sticky, title }) {
+function StepNav({ current, total, go, sticky, live, title }) {
   const t = useT(MESSAGES);
   const last = current >= total - 1;
   return (
@@ -107,7 +107,7 @@ function StepNav({ current, total, go, sticky, title }) {
       <button type="button" className={styles.navButton} onClick={() => go(current - 1)} disabled={current === 0}>
         <ChevronLeft size={16} aria-hidden="true" /> {t("back")}
       </button>
-      <span className={styles.counter} aria-live={sticky ? undefined : "polite"}>
+      <span className={styles.counter} aria-live={live ? "polite" : undefined}>
         {t("stepOf", { n: current + 1, total })}
         {sticky && title && <span className={styles.stickyTitle}>{title}</span>}
         {!sticky && title && <span className={styles.srOnly}>: {title}</span>}
@@ -195,7 +195,9 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
               <p className={styles.note}>{t("overviewNote")}</p>
             </div>
             <Diagram parties={parties} steps={steps} current={current} onSelect={go} />
-            <StepNav current={current} total={total} go={go} title={plain(s.label)} />
+            {/* Side by side, the sticky bar below is always in view; a second
+                set of buttons under the diagram would only repeat it. */}
+            {!wide && <StepNav current={current} total={total} go={go} live title={plain(s.label)} />}
             <p className={styles.keyHint}>{t("keyHint")}</p>
           </div>
           <div className={wide ? styles.splitRight : undefined}>
@@ -238,7 +240,7 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
             )}
           </div>
         </div>
-        <StepNav current={current} total={total} go={go} sticky title={plain(s.label)} />
+        <StepNav current={current} total={total} go={go} sticky live={wide} title={plain(s.label)} />
       </div>
     </GlossaryContext.Provider>
   );

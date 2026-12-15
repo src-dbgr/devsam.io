@@ -9,7 +9,7 @@ import styles from "../OAuthLab.module.css";
 
 const center = (i, n) => ((i + 0.5) / n) * 100;
 
-function Segment({ a, b, n, top, dashed, active, label, labelBelow }) {
+function Segment({ a, b, n, top, dashed, active, label, labelBelow, leg }) {
   const x1 = center(a, n);
   const x2 = center(b, n);
   const left = Math.min(x1, x2);
@@ -21,7 +21,7 @@ function Segment({ a, b, n, top, dashed, active, label, labelBelow }) {
       style={{ left: `${left}%`, width: `${width}%`, top }}
     >
       {label && <span className={`${styles.arrowLabel} ${labelBelow ? styles.labelBelow : ""}`}>{label}</span>}
-      {active && <span className={styles.dot} aria-hidden="true" />}
+      {active && <span className={`${styles.dot} ${leg ? styles[`leg${leg}`] : ""}`} aria-hidden="true" />}
     </div>
   );
 }
@@ -47,12 +47,12 @@ function Row({ step, index, parties, status, onSelect }) {
   } else if (twoLegs) {
     body = (
       <>
-        <Segment a={from} b={via} n={n} top="30%" dashed={dashed} active={active} label={plain(step.label)} />
+        <Segment a={from} b={via} n={n} top="30%" dashed={dashed} active={active} label={plain(step.label)} leg={1} />
         <div
           className={`${styles.bounce} ${active ? styles.segmentActive : ""}`}
           style={{ left: `${center(via, n)}%` }}
         />
-        <Segment a={via} b={to} n={n} top="72%" dashed={dashed} active={active} />
+        <Segment a={via} b={to} n={n} top="72%" dashed={dashed} active={active} leg={2} />
       </>
     );
   } else {

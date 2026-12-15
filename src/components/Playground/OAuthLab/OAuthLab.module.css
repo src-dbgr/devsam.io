@@ -175,12 +175,16 @@
 .options {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 1rem 2rem;
   margin-bottom: 1.25rem;
 }
 
+/* Groups keep their own height: a group without help text must not stretch
+   its buttons to the height of a neighbour with help text. */
 .option {
   display: grid;
+  align-content: start;
   gap: 0.4rem;
 }
 
@@ -553,6 +557,39 @@
 
 .left .dot {
   animation-name: travel-back;
+}
+
+/* A message relayed by another system (front channel) travels the first leg,
+   then the second: one dot, never both legs at once. */
+.dot.leg1,
+.dot.leg2 {
+  --from: 0px;
+  --to: calc(100% - 8px);
+  animation-duration: 2.4s;
+  animation-timing-function: linear;
+}
+.left .dot.leg1,
+.left .dot.leg2 {
+  --from: calc(100% - 8px);
+  --to: 0px;
+}
+.dot.leg1 {
+  animation-name: leg-first;
+}
+.dot.leg2 {
+  animation-name: leg-second;
+}
+
+@keyframes leg-first {
+  0% { left: var(--from); opacity: 1; }
+  46% { left: var(--to); opacity: 1; }
+  50%, 100% { left: var(--to); opacity: 0; }
+}
+
+@keyframes leg-second {
+  0%, 50% { left: var(--from); opacity: 0; }
+  54% { left: var(--from); opacity: 1; }
+  100% { left: var(--to); opacity: 1; }
 }
 
 @keyframes travel {
@@ -1956,7 +1993,7 @@
 
   /* Side by side uses the full window width, beyond the site's content column. */
   .labWide {
-    --wide: min(calc(100vw - 3rem), 112rem);
+    --wide: min(calc(100vw - 3rem), 120rem);
     width: var(--wide);
     max-width: none;
     margin-left: calc((100% - var(--wide)) / 2);
@@ -1964,20 +2001,55 @@
 
   .split {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 1.75rem;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 1.75rem;
     align-items: stretch;
   }
 
-  /* Both columns end at the same height: when the step needs more room than
-     the diagram, the diagram rows spread out to match. */
-  .splitLeft {
-    display: flex;
-    flex-direction: column;
+  /* Both columns share the grid rows: the headings sit in row 1, the dark
+     diagram box and the dark step card in row 2, so both boxes start and end
+     at the same height. Navigation and hint follow under the diagram. */
+  .splitLeft,
+  .splitRight {
+    display: contents;
   }
 
+  .splitLeft > *,
+  .splitRight > * {
+    min-width: 0;
+  }
+
+  .splitLeft > * {
+    grid-column: 1;
+  }
+
+  .splitRight > * {
+    grid-column: 2;
+  }
+
+  .splitLeft > :nth-child(1),
+  .splitRight > :nth-child(1) {
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .splitLeft > :nth-child(2),
+  .splitRight > :nth-child(2) {
+    grid-row: 2;
+  }
+
+  .splitLeft > :nth-child(3) {
+    grid-row: 3;
+  }
+
+  .splitLeft > :nth-child(4) {
+    grid-row: 4;
+  }
+
+  /* Diagram box and step card end at the same height: when the step needs
+     more room than the diagram, the diagram rows spread out to match. */
   .splitLeft .diagramWrap {
-    flex: 1;
     display: flex;
   }
 
@@ -1998,9 +2070,12 @@
     flex-direction: column;
   }
 
+  /* Rows spread out to fill the box, but never beyond a comfortable height;
+     any space left stays empty under the last row. */
   .splitLeft .row {
     flex: 1 1 auto;
     display: flex;
+    max-height: 4.75rem;
   }
 
   .splitLeft .rowButton {
@@ -2018,16 +2093,6 @@
   .lab .split pre.wire {
     overflow: visible;
     max-height: none;
-  }
-
-  /* Both columns are fully rendered, without scrolling boxes; the right one
-     shows one tab at a time so it stays within the overview's height. */
-  .splitLeft {
-    min-width: 0;
-  }
-
-  .splitRight {
-    min-width: 0;
   }
 
   .splitRight .inspector {
@@ -2050,6 +2115,23 @@
     display: none;
   }
 
+  /* In the narrower map, long names and roles wrap inside their card. */
+  .split .sysCard > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .split .sysCard {
+    font-size: 0.85rem;
+  }
+
+  .split .chip {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    border-radius: 8px;
+  }
+
   .splitLeft .rowsScroll {
     max-height: none;
     overflow: visible;
@@ -2063,7 +2145,7 @@
     margin-bottom: 0.75rem;
   }
 
-  .splitLeft .controls {
+  .splitLeft .keyHint {
     margin-top: 0.75rem;
   }
 
@@ -2133,4 +2215,9 @@
 .tabPanel .carries {
   display: block;
   margin: 0 0 0.5rem;
+}
+
+/* Side by side: the system map sits under "What happens", in the same tab. */
+.mapInTab {
+  margin: 1.25rem 0 0.5rem;
 }
