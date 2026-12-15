@@ -19,8 +19,8 @@ const ASSERTION_NOTES = {
   iss: "The Exporter's own client ID: the app vouches for itself.",
   sub: "Also the client ID. For a client assertion, iss and sub are both the app that signs it.",
   aud: "Entra's token endpoint for this tenant. The assertion is useless anywhere else.",
-  exp: "A few minutes at most. A captured assertion expires before it is worth much.",
-  jti: "A fresh random ID. Entra remembers it, so the same assertion cannot be sent twice.",
+  exp: "Ten minutes here; a few minutes is typical. A captured assertion expires before it is worth much.",
+  jti: "A fresh unique ID for every assertion. RFC 7523 lets the server reject an ID it has already seen; the short exp limits reuse in any case.",
 };
 const appTokenNotes = (azpacr) => ({
   aud: "The Expenses API's client ID, as for a user token.",
@@ -78,7 +78,7 @@ const flow = {
     libraries: "MSAL confidential client (@azure/msal-node, MSAL.NET, MSAL Java, MSAL Python); Azure Identity (ClientCertificateCredential, ManagedIdentityCredential). Vendor-neutral: any OAuth client that supports private_key_jwt.",
     box: {
       title: "Variant: managed identity",
-      text: "If the job runs in Azure (App Service, Functions, a VM, AKS), it needs no secret or certificate of its own. It asks the platform's local identity endpoint for a token, and Azure creates, stores and rotates the key behind it. Nothing to leak from a config file, nothing to renew by hand.",
+      text: "If the job runs in Azure (App Service, Functions, Container Apps, a VM), it needs no secret or certificate of its own. It asks the platform's local identity endpoint for a token, and Azure creates, stores and rotates the key behind it. Nothing to leak from a config file, nothing to renew by hand.",
     },
   },
 
@@ -111,6 +111,15 @@ const flow = {
       },
     },
     {
+      id: "refused",
+      title: "Refused",
+      checkpoint: {
+        have: "No token. The job stops here, and so does the export.",
+        secured: ["Without a valid credential, Entra issues nothing: not to a misconfigured job, and not to an impostor."],
+        missing: "",
+      },
+    },
+    {
       id: "call",
       title: "Call the API",
       checkpoint: {
@@ -132,7 +141,7 @@ const flow = {
 
   checklist: [
     { id: "nokey", label: "The credential itself never crosses the wire" },
-    { id: "replay", label: "A captured proof cannot be reused" },
+    { id: "replay", label: "A captured proof expires in minutes and only works at Entra" },
     { id: "client", label: "Only the holder of the credential gets tokens" },
     { id: "consent", label: "Rights come only from admin consent" },
     { id: "valid", label: "The API only accepts genuine tokens meant for it" },
@@ -144,7 +153,7 @@ const flow = {
     achieved: "The Expenses Exporter got a token for itself, without any user. The API knows: this is the Exporter, not a person, and it may export.",
     protects: [
       "Impostor apps: only the holder of the private key (or secret) gets tokens",
-      "Replayed assertions (aud, jti, short exp), with a certificate",
+      "Captured assertions used elsewhere or later (aud, short exp), with a certificate",
       "Apps granting themselves rights: application permissions need admin consent",
       "User tokens passed off as app tokens (roles without scp, idtyp)",
     ],
@@ -155,7 +164,7 @@ const flow = {
     "client-credentials": ["Client credentials grant", "The OAuth flow without a user: an app authenticates as itself and gets a token for itself (grant_type=client_credentials)."],
     "client-assertion": ["Client assertion", "A short JWT the app signs with its own private key to prove who it is. Entra checks the signature against the app's registered certificate. The key itself is never sent."],
     "private-key-jwt": ["private_key_jwt", "The standard name (OpenID Connect, RFC 7523) for authenticating a client with a client assertion signed by its private key."],
-    "client-secret": ["Client secret", "A password for an app. It is sent with every token request and can be copied from wherever it is stored. Entra limits its lifetime to two years at most."],
+    "client-secret": ["Client secret", "A password for an app. It is sent with every token request and can be copied from wherever it is stored. The portal allows two years at most; tenant policies can enforce less."],
     "dot-default": [".default", "Scope suffix meaning \"all permissions already granted to this app for this resource\". Client credentials always use <App ID URI>/.default, for exactly one resource per request."],
     "application-permission": ["Application permission", "A permission an app holds on its own, without a user, such as Expenses.Export. Technically an app role whose allowed member type is Applications."],
     "admin-consent": ["Admin consent", "An administrator approves a permission for the whole organization. Application permissions always need it: no user is around to consent."],
@@ -191,8 +200,8 @@ const flow = {
     };
     // kid: undefined drops the key ID signJwt would add: Entra finds the certificate by x5t#S256.
     const assertion = useCert ? await signJwt(assertionHeader, assertionPayload, { ...signer, kid: undefined }) : null;
-    // Shaped like an Entra secret: three characters, a digit, a letter, a tilde, random rest.
-    const sentSecret = `${randomString(3).slice(0, 3)}8Q~${randomString(27)}`;
+    // Shaped like an Entra secret: 40 characters with "8Q~" after the first three.
+    const sentSecret = `${randomString(3).slice(0, 3)}8Q~${randomString(26).slice(0, 34)}`;
 
     const at = await appAccessToken(entraKey, {
       aud: api.clientId,
@@ -291,7 +300,7 @@ const flow = {
         title: failing
           ? "Entra cannot verify the assertion with any certificate registered for the Exporter, and stops."
           : "Entra checks the assertion against the registered certificate and collects the app's permissions.",
-        detail: `Entra looks up the app by client_id, picks the certificate by its thumbprint and verifies the signature with its public key. It checks aud (its own token endpoint), nbf and exp, and that this jti has not been used before. ${failing ? "The job signed with a key whose certificate is not registered, so the check fails. An impostor signing with its own key fails the same way: the client ID and the thumbprint are public, the private key is not." : `Then it collects the application permissions admin consent granted on the Expenses API: ${api.appRole}.`}`,
+        detail: `Entra looks up the app by client_id, picks the certificate by its thumbprint and verifies the signature with its public key. It checks aud (its own token endpoint), nbf and exp. ${failing ? "The job signed with a key whose certificate is not registered, so the check fails. An impostor signing with its own key fails the same way: the client ID and the thumbprint are public, the private key is not." : `Then it collects the application permissions admin consent granted on the Expenses API: ${api.appRole}.`}`,
         widget: "verify",
         verifyToken: assertion,
         key: registered,
@@ -304,7 +313,7 @@ const flow = {
           ? "Entra does not recognise the secret and stops."
           : "Entra compares the secret with the ones registered for the app and collects its permissions.",
         detail: failing
-          ? "The secret matches none registered for the Exporter: it was replaced, or it expired. Secrets do expire (two years at most), which is a common cause of a 2 a.m. outage."
+          ? "The secret matches none registered for the Exporter: someone replaced it in the app registration but not in the job. (An expired secret fails similarly, with AADSTS7000222; expiring secrets are a classic cause of a 2 a.m. outage.)"
           : `The secret matches. Then Entra collects the application permissions admin consent granted on the Expenses API: ${api.appRole}. Note what is missing: nothing ties this request to a moment or to Entra. A copied secret would work just as well tomorrow, from anywhere.`,
         secures: failing ? undefined : ["client", "consent"],
       };
@@ -323,7 +332,7 @@ const flow = {
         ? "AADSTS700027: Client assertion contains an invalid signature. [Reason - The key was not found.]"
         : `AADSTS7000215: Invalid client secret provided. Ensure the secret being sent in the request is the client secret value, not the client secret ID, for a secret added to app '${EXPORTER.clientId}'.`;
       add({
-        phase: "tokens",
+        phase: "refused",
         from: "entra",
         to: "daemon",
         kind: "response",
