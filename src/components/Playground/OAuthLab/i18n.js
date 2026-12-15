@@ -19,6 +19,9 @@ export const MESSAGES = {
     noCrypto: "This tool needs the Web Crypto API, which your browser does not offer on this page.",
     keyError: "Could not create the signing keys in your browser.",
     glossary: "Glossary",
+    glossarySearch: "Search terms",
+    glossaryCount: "{n} of {total} terms",
+    glossaryNone: "No term matches.",
     sources: "Sources.",
     disclaimer:
       "A simulation: nothing on this page talks to Microsoft or GitHub. {company} is a made-up company; IDs, keys and tokens are generated in your browser. Microsoft Entra ID, Microsoft Graph and GitHub are trademarks of their respective owners; this page is not affiliated with or endorsed by them.",
@@ -125,6 +128,9 @@ export const MESSAGES = {
     noCrypto: "Dieses Tool braucht die Web-Crypto-API, die dein Browser auf dieser Seite nicht anbietet.",
     keyError: "Die Signaturschlüssel konnten in deinem Browser nicht erzeugt werden.",
     glossary: "Glossar",
+    glossarySearch: "Begriffe durchsuchen",
+    glossaryCount: "{n} von {total} Begriffen",
+    glossaryNone: "Kein Begriff passt.",
     sources: "Quellen.",
     disclaimer:
       "Eine Simulation: Nichts auf dieser Seite spricht mit Microsoft oder GitHub. {company} ist eine erfundene Firma; IDs, Schlüssel und Tokens entstehen in deinem Browser. Microsoft Entra ID, Microsoft Graph und GitHub sind Marken ihrer jeweiligen Inhaber; diese Seite steht in keiner Verbindung zu ihnen und wird nicht von ihnen unterstützt.",

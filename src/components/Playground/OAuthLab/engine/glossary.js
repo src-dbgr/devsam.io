@@ -101,6 +101,19 @@ export const GLOSSARY = {
     term: { en: "Certificate", de: "Zertifikat" },
     text: { en: "A public key with a name and a validity period, signed by an issuer. For an app registration you upload only the certificate (public part); the private key stays with the app.", de: "Ein öffentlicher Schlüssel mit Name und Gültigkeitsdauer, von einem Aussteller signiert. In die App-Registrierung lädt man nur das Zertifikat (den öffentlichen Teil) hoch; der private Schlüssel bleibt bei der App." },
   },
+  "client-credentials": {
+    term: { en: "Client credentials grant", de: "Client Credentials Grant" },
+    text: { en: "The OAuth grant without a user ([[rfc|RFC]] 6749 §4.4): an app proves who it is, with a [[client-assertion|client assertion]] or a [[client-secret|client secret]], and gets a token for itself (grant_type=client_credentials).", de: "Der OAuth-Grant ohne Benutzer ([[rfc|RFC]] 6749 §4.4): Eine App weist sich aus, mit einer [[client-assertion|Client Assertion]] oder einem [[client-secret|Client Secret]], und bekommt ein Token für sich selbst (grant_type=client_credentials)." },
+  },
+  "dot-default": {
+    term: ".default",
+    text: { en: "A [[scope|scope]] ending that means \"all permissions this app was granted in advance for this resource\". Apps without a user always ask for <App ID URI>/.default, for exactly one resource per request, for example https://management.azure.com/.default.", de: "Eine [[scope|Scope]]-Endung mit der Bedeutung \"alle Berechtigungen, die dieser App für diese Ressource im Voraus gewährt wurden\". Apps ohne Benutzer verlangen immer <App ID URI>/.default, für genau eine Ressource pro Anfrage, zum Beispiel https://management.azure.com/.default." },
+    why: { en: "An app cannot ask for new rights at runtime: there is nobody to agree. It only gets what an admin approved beforehand.", de: "Eine App kann zur Laufzeit keine neuen Rechte verlangen: Es ist niemand da, der zustimmen könnte. Sie bekommt nur, was ein Admin vorher freigegeben hat." },
+  },
+  "app-only-token": {
+    term: { en: "App-only token", de: "App-only-Token" },
+    text: { en: "An access token for an app acting as itself: roles but no scp, and no [[claim|claims]] about a person. What it may do comes only from what was granted to the app. idtyp=app marks it, if the [[api|API]] asks for that claim.", de: "Ein Access Token für eine App, die in eigenem Namen handelt: roles, aber kein scp und keine Angaben zu einer Person. Was sie darf, ergibt sich allein aus dem, was der App gewährt wurde. idtyp=app kennzeichnet es, wenn die [[api|API]] diesen [[claim|Claim]] verlangt." },
+  },
   "client-secret": {
     term: { en: "Client secret", de: "Client Secret" },
     text: { en: "A password for an app, created in its app registration. It is sent with every token request, so anyone who copies it can act as the app until it expires or is revoked.", de: "Ein Passwort für eine App, in ihrer App-Registrierung erzeugt. Es wird bei jeder Token-Anfrage mitgeschickt; wer es kopiert, kann sich als die App ausgeben, bis es abläuft oder widerrufen wird." },

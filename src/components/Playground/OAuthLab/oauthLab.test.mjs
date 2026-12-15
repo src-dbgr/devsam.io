@@ -146,3 +146,37 @@ test("flows do not redefine terms of the shared glossary", () => {
   }
   assert.deepEqual(clashes, []);
 });
+
+test("every glossary term is defined once, across the shared glossary and all flows", async () => {
+  // Flows import without file extensions (as Next.js resolves them); add ".js" here.
+  const { registerHooks } = await import("node:module");
+  registerHooks({
+    resolve(spec, ctx, next) {
+      try {
+        return next(spec, ctx);
+      } catch (e) {
+        if (spec.startsWith(".") && !spec.endsWith(".js")) return next(`${spec}.js`, ctx);
+        throw e;
+      }
+    },
+  });
+  const { default: FLOWS } = await import("./flows/index.js");
+  const sources = [["shared", GLOSSARY], ...FLOWS.map((f) => [f.id, f.glossary || {}])];
+  const ids = new Map();
+  const terms = new Map();
+  for (const [src, glossary] of sources) {
+    for (const [id, raw] of Object.entries(glossary)) {
+      ids.set(id, [...(ids.get(id) || []), src]);
+      const term = Array.isArray(raw) ? raw[0] : raw.term;
+      for (const lang of ["en", "de"]) {
+        const shown = String(tr(term, lang)).toLowerCase().replace(/\s*\(.*\)/, "").trim();
+        terms.set(`${lang}:${shown}`, [...(terms.get(`${lang}:${shown}`) || []), `${src}/${id}`]);
+      }
+    }
+  }
+  const twice = [
+    ...[...ids].filter(([, s]) => s.length > 1).map(([id, s]) => `id ${id} in ${s.join(", ")}`),
+    ...[...terms].filter(([, s]) => new Set(s).size > 1).map(([t, s]) => `term ${t} as ${[...new Set(s)].join(", ")}`),
+  ];
+  assert.deepEqual(twice, []);
+});

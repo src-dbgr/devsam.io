@@ -289,18 +289,6 @@ const flow = {
       text: { en: "A rule on an app registration with three values: issuer, subject and audience. A token that matches all three exactly counts as the app's credential, instead of a secret or certificate.", de: "Eine Regel in einer App-Registrierung mit drei Werten: Issuer, Subject und Audience. Ein Token, das alle drei exakt trifft, gilt als Ausweis der App, anstelle eines Secrets oder Zertifikats." },
       why: { en: "There is nothing secret to store: the rule only says whom to trust.", de: "Es gibt nichts Geheimes zu speichern: Die Regel sagt nur, wem vertraut wird." },
     },
-    "client-credentials": {
-      term: { en: "Client credentials grant", de: "Client Credentials Grant" },
-      text: { en: "The OAuth flow without a user: an app proves who it is and gets a token for itself (grant_type=client_credentials).", de: "Der OAuth-Ablauf ohne Person: Eine App weist sich aus und bekommt ein Token für sich selbst (grant_type=client_credentials)." },
-    },
-    "default-scope": {
-      term: ".default",
-      text: { en: "A [[scope|scope]] that means \"all permissions this app was granted in advance for this resource\". Apps without a user always ask for <resource>/.default.", de: "Ein [[scope|Scope]], der bedeutet: \"alle Berechtigungen, die dieser App für diese Ressource im Voraus gegeben wurden\". Apps ohne Person verlangen immer <Ressource>/.default." },
-    },
-    "app-only-token": {
-      term: { en: "App-only token", de: "App-Token (app-only)" },
-      text: { en: "An access token for an app, with no person in it. What it may do comes from what was granted to the app.", de: "Ein Access Token für eine App, ohne Person darin. Was sie darf, ergibt sich aus dem, was der App gegeben wurde." },
-    },
     "azure-rbac": {
       term: "Azure RBAC",
       full: "Azure role-based access control",
@@ -517,12 +505,12 @@ const flow = {
       fields: [
         { name: "client_id", text: { en: `The [[client-id|client ID]] of ${DEPLOY_APP.name}: which app wants a token.`, de: `Die [[client-id|Client-ID]] von ${DEPLOY_APP.name}: welche App ein Token will.` } },
         { name: "grant_type=client_credentials", text: { en: "\"I am an app and want a token for myself\", without a person.", de: "\"Ich bin eine App und will ein Token für mich selbst\", ohne Person." } },
-        { name: "scope=https://management.azure.com/.default", text: { en: "A token for Azure Resource Manager, with all permissions granted to expenses-deploy in advance ([[default-scope|.default]]). Exactly one resource per request.", de: "Ein Token für Azure Resource Manager, mit allen Berechtigungen, die expenses-deploy im Voraus gegeben wurden ([[default-scope|.default]]). Genau eine Ressource pro Anfrage." } },
+        { name: "scope=https://management.azure.com/.default", text: { en: "A token for Azure Resource Manager, with all permissions granted to expenses-deploy in advance ([[dot-default|.default]]). Exactly one resource per request.", de: "Ein Token für Azure Resource Manager, mit allen Berechtigungen, die expenses-deploy im Voraus gegeben wurden ([[dot-default|.default]]). Genau eine Ressource pro Anfrage." } },
         { name: "client_assertion_type", text: { en: "Says that the [[workload|pipeline job]] proves itself as expenses-deploy with a signed [[jwt|JWT]] (jwt-bearer), not with a secret.", de: "Sagt, dass sich der [[workload|Pipeline-Job]] als expenses-deploy mit einem signierten [[jwt|JWT]] ausweist (jwt-bearer), nicht mit einem Secret." } },
         { name: "client_assertion", text: { en: "The proof itself: GitHub's token, unchanged. Entra checks it against the [[federated-credential|federated credential]].", de: "Der Nachweis selbst: das Token von GitHub, unverändert. Entra prüft es gegen den [[federated-credential|Federated Credential]]." } },
       ],
       achieved: { en: "Entra has a request for expenses-deploy, backed by GitHub's proof instead of a secret.", de: "Entra hat eine Anfrage für expenses-deploy, gestützt auf den Nachweis von GitHub statt auf ein Secret." },
-      terms: ["client-credentials", "client-assertion", "default-scope", "token-endpoint"],
+      terms: ["client-credentials", "client-assertion", "dot-default", "token-endpoint"],
       secures: ["nosecret"],
     });
     add({
