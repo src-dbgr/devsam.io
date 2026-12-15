@@ -1,0 +1,22 @@
+import authCodePkce from "./authCodePkce";
+
+// Order tells the story: sign in, stay signed in, call further APIs, the safer
+// architecture, then machines without a user and devices without a browser.
+// A flow module default-exports an object; see authCodePkce.js as the reference:
+//   id, title, subtitle, tagline, status   cards and headings
+//   options[]                               switches shown above the map (values in the URL)
+//   parties(opts) -> ids                    systems on the map (ids from PARTIES in engine/world)
+//   layout?                                 positions on the 1000 x 560 map (default in ui/SystemMap)
+//   intro {what, when, today, crypto, libraries}, setup[[name, text]]
+//   phases[{id, title, checkpoint {have, secured[], missing}}], checklist[{id, label}]
+//   summary {achieved, protects[], doesNot}, glossary? {id: [term, text]} for flow-specific terms
+//   async build(ctx, opts) -> steps[]       ctx.keys.entra signs Entra tokens; create other keys
+//                                           (GitHub, client certificates) inside build
+// A step: { phase, from, to, via?, kind: request|response|internal|user, channel?: front|back,
+//   label, carries?, title, detail, reaction?, wire?, wireNote?, tokens?[{label, kind: jwt|opaque,
+//   value, audience?, notes?, highlight?, key?, issuer?}], widget?: pkce|pkce-verify|jwks|verify,
+//   key?, issuer?, verifyToken?, holds? {party: [items]}, achieved, terms?[], secures?[],
+//   outcome?: success|error, end? }
+const FLOWS = [authCodePkce];
+
+export default FLOWS;
