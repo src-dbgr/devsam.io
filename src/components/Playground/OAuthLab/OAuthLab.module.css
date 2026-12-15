@@ -255,7 +255,6 @@
   border-radius: 3px;
   background: var(--line);
   opacity: 0.45;
-  cursor: pointer;
 }
 
 .tickDone {
@@ -1110,6 +1109,8 @@
 }
 
 .sources a {
+  display: inline-block;
+  padding: 0.15rem 0;
   color: var(--clr-dark);
   text-decoration: underline;
 }
@@ -1502,11 +1503,10 @@
   margin: 1.25rem auto 0;
   max-width: 40rem;
   padding: 0.4rem 0.5rem;
-  background: var(--clr-background-minor-opaque);
+  background: var(--clr-background-major);
   border: 1px solid var(--clr-dark);
   border-radius: 50px;
   box-shadow: var(--default-btn-shadow);
-  backdrop-filter: blur(6px);
 }
 
 .stickyNav .navButton {

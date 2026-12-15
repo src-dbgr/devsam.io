@@ -64,7 +64,10 @@ function Row({ step, index, parties, status, onSelect }) {
   const fromName = party(step.from)?.name;
   const toName = party(step.to)?.name;
   const label = plain(step.label);
-  const a11y =
+  // The name starts with the visible text (number, label, "via browser"), so
+  // speech input users can say what they see; the route follows.
+  const visible = `${index + 1} ${label}${step.channel === "front" ? ` ${t("viaBrowser")}` : ""}`;
+  const route =
     step.kind === "internal"
       ? `${t("stepN", { n: index + 1 })}: ${fromName} ${t("processes")}: ${label}`
       : `${t("stepN", { n: index + 1 })}: ${fromName} ${t("to")} ${toName}${step.via ? ` ${t("via")} ${party(step.via).name}` : ""}: ${label}`;
@@ -76,11 +79,11 @@ function Row({ step, index, parties, status, onSelect }) {
         className={styles.rowButton}
         onClick={() => onSelect(index)}
         aria-current={active ? "step" : undefined}
-        aria-label={a11y}
+        aria-label={`${visible}. ${route}`}
       >
-        <span className={styles.stepNo} aria-hidden="true">{index + 1}</span>
+        <span className={styles.stepNo} aria-hidden="true">{index + 1}</span>{" "}
         <span className={styles.rowCanvas} aria-hidden="true">
-          {body}
+          {body}{" "}
           {step.channel === "front" && <span className={styles.channelTag}>{t("viaBrowser")}</span>}
         </span>
       </button>

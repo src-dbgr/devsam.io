@@ -35,33 +35,36 @@ function Options({ flow, values, onChange }) {
   );
 }
 
-function Progress({ flow, steps, current, onSelect }) {
+// Phases with one mark per step. Purely visual: the overview rows and the step
+// bar do the navigating, so these marks are not separate tiny click targets.
+function Progress({ flow, steps, current }) {
   const t = useT(MESSAGES);
   const groups = flow.phases
     .map((ph) => ({ ph, idx: steps.map((s, i) => (s.phase === ph.id ? i : -1)).filter((i) => i >= 0) }))
     .filter((g) => g.idx.length);
+  const phase = flow.phases.find((p) => p.id === steps[current]?.phase);
   return (
-    <nav className={styles.progress} aria-label={t("phasesAndSteps")}>
+    <div
+      className={styles.progress}
+      role="img"
+      aria-label={`${t("phasesAndSteps")}: ${phase?.title || ""}, ${t("stepOf", { n: current + 1, total: steps.length })}`}
+    >
       {groups.map(({ ph, idx }) => (
-        <div key={ph.id} className={styles.progressPhase} style={{ flexGrow: idx.length }}>
+        <div key={ph.id} className={styles.progressPhase} style={{ flexGrow: idx.length }} aria-hidden="true">
           <span className={`${styles.progressTitle} ${idx.includes(current) ? styles.progressTitleActive : ""}`}>
             {ph.title}
           </span>
           <span className={styles.progressTicks}>
             {idx.map((i) => (
-              <button
+              <span
                 key={i}
-                type="button"
                 className={`${styles.tick} ${i < current ? styles.tickDone : ""} ${i === current ? styles.tickCurrent : ""} ${steps[i].outcome === "error" ? styles.tickError : ""}`}
-                onClick={() => onSelect(i)}
-                aria-label={t("goToStep", { n: i + 1 })}
-                aria-current={i === current ? "step" : undefined}
               />
             ))}
           </span>
         </div>
       ))}
-    </nav>
+    </div>
   );
 }
 
@@ -163,7 +166,7 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
       {/* Arrow keys move through the steps while focus is inside the player. */}
       <div className={styles.player} onKeyDown={onKey}>
         <Options flow={flow} values={values} onChange={onOption} />
-        <Progress flow={flow} steps={steps} current={current} onSelect={go} />
+        <Progress flow={flow} steps={steps} current={current} />
         <div className={styles.overviewHead}>
           <p className={styles.sideTitle}>{t("overviewTitle")}</p>
           <p className={styles.note}>{t("overviewNote")}</p>
