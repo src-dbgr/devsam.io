@@ -6,14 +6,14 @@ import { glossaryEntry } from "../engine/glossary";
 import JwtViewer, { OpaqueValue, SignatureCheck } from "./JwtViewer";
 import styles from "../OAuthLab.module.css";
 
-function PkceWidget({ pkce, server }) {
+function PkceWidget({ pkce, server, holder = "the browser" }) {
   const [hash, setHash] = useState(null);
   const compute = async () => setHash(await sha256B64url(pkce.verifier));
   return (
     <div className={styles.widget}>
       <p className={styles.widgetTitle}>{server ? "Do what Entra does: hash the verifier" : "Check it yourself"}</p>
       <dl className={styles.kv}>
-        <dt>code_verifier (secret, stays in the browser{server ? " until now" : ""})</dt>
+        <dt>code_verifier (secret, stays in {holder}{server ? " until now" : ""})</dt>
         <dd className={styles.mono}>{pkce.verifier}</dd>
         <dt>code_challenge = BASE64URL(SHA-256(code_verifier)){server ? ", stored by Entra at step 4" : ""}</dt>
         <dd className={styles.mono}>{pkce.challenge}</dd>
@@ -159,8 +159,8 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
               {step.wireNote && <p className={styles.note}>{step.wireNote}</p>}
             </>
           )}
-          {step.widget === "pkce" && <PkceWidget pkce={step.pkce} />}
-          {step.widget === "pkce-verify" && <PkceWidget pkce={step.pkce} server />}
+          {step.widget === "pkce" && <PkceWidget pkce={step.pkce} holder={step.pkceHolder} />}
+          {step.widget === "pkce-verify" && <PkceWidget pkce={step.pkce} holder={step.pkceHolder} server />}
           {step.widget === "jwks" && <JwksWidget jwk={(step.key || entraKey).jwk} />}
           {step.widget === "verify" && !step.tokens?.length && (
             <SignatureCheck token={step.verifyToken} publicKey={(step.key || entraKey).publicKey} issuer={step.issuer} />

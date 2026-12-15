@@ -62,6 +62,12 @@ function Intro({ flow }) {
           </div>
         ))}
       </dl>
+      {flow.compare && (
+        <div className={styles.checkpoint}>
+          <p className={styles.checkpointTitle}>{flow.compare.title}</p>
+          <ul>{flow.compare.items.map((c) => <li key={c}>{c}</li>)}</ul>
+        </div>
+      )}
       {flow.setup && (
         <details className={styles.setup}>
           <summary>Configured beforehand by an admin in Entra ID</summary>
