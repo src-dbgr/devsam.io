@@ -33,11 +33,11 @@ function makeUserCode() {
 const makeDeviceCode = () => `DAQABIQEAAAD${randomString(96)}`;
 
 const ACCESS_TOKEN_NOTES = {
-  aud: { en: "The Expenses API's client ID. The API rejects tokens with any other audience.", de: "Die Client-ID der Expenses API. Die API lehnt Tokens mit jedem anderen Empfänger ab." },
+  aud: { en: "The Expenses API's client ID. The [[api|API]] rejects tokens with any other audience.", de: "Die Client-ID der Expenses API. Die [[api|API]] lehnt Tokens mit jedem anderen Empfänger ab." },
   azp: { en: "The client ID of the Expenses CLI. Whoever started the device flow with this client ID receives this token.", de: "Die Client-ID des Expenses CLI. Wer den Device-Ablauf mit dieser Client-ID gestartet hat, erhält dieses Token." },
-  azpacr: { en: "0: the CLI is a public client and proved nothing about itself. Holding the device_code was enough.", de: "0: Das CLI ist ein Public Client und hat nichts über sich bewiesen. Den device_code zu haben, genügte." },
-  scp: { en: "The delegated permission: call the API as Mia.", de: "Die delegierte Berechtigung: die API als Mia aufrufen." },
-  roles: { en: "Mia is in the approvers group, so the API will let her approve, and whoever holds this token too.", de: "Mia ist in der Approver-Gruppe, also lässt die API sie genehmigen, und ebenso jeden, der dieses Token hält." },
+  azpacr: { en: "0: the [[cli|CLI]] is a public client and proved nothing about itself. Holding the device_code was enough.", de: "0: Das [[cli|CLI]] ist ein Public Client und hat nichts über sich bewiesen. Den device_code zu haben, genügte." },
+  scp: { en: "The delegated permission: call the [[api|API]] as Mia.", de: "Die delegierte Berechtigung: die [[api|API]] als Mia aufrufen." },
+  roles: { en: "Mia is in the approvers group, so the [[api|API]] will let her approve, and whoever holds this token too.", de: "Mia ist in der Approver-Gruppe, also lässt die [[api|API]] sie genehmigen, und ebenso jeden, der dieses Token hält." },
 };
 
 const SCENARIOS = {
@@ -97,16 +97,16 @@ const flow = {
       de: "Für Geräte ohne brauchbaren Browser oder Tastatur. Das Gerät holt bei Entra einen kurzen Code und zeigt ihn an. Die Person öffnet auf dem Handy oder Laptop eine Webseite, tippt den Code ein und meldet sich dort an. Währenddessen fragt das Gerät immer wieder bei Entra nach, ob die Anmeldung fertig ist ([[polling|Polling]]), und holt dann die Tokens ab.",
     },
     when: {
-      en: "A terminal on a server reached over [[ssh|SSH]], a smart TV, a small device without a screen keyboard, a [[cli|CLI]]. Anywhere the sign-in page cannot open on the device itself. If a browser is available, use authorization code + PKCE instead.",
-      de: "Ein Terminal auf einem Server, den man über [[ssh|SSH]] erreicht, ein Smart-TV, ein kleines Gerät ohne Bildschirmtastatur, ein [[cli|CLI]]. Überall dort, wo sich die Anmeldeseite auf dem Gerät selbst nicht öffnen lässt. Gibt es einen Browser, nimmt man besser Authorization Code + PKCE.",
+      en: "A terminal on a server reached over [[ssh|SSH]], a smart TV, a small device without a screen keyboard, a [[cli|CLI]]. Anywhere the sign-in page cannot open on the device itself. If a browser is available, use authorization code + [[pkce|PKCE]] instead.",
+      de: "Ein Terminal auf einem Server, den man über [[ssh|SSH]] erreicht, ein Smart-TV, ein kleines Gerät ohne Bildschirmtastatur, ein [[cli|CLI]]. Überall dort, wo sich die Anmeldeseite auf dem Gerät selbst nicht öffnen lässt. Gibt es einen Browser, nimmt man besser Authorization Code + [[pkce|PKCE]].",
     },
     today: {
-      en: "az login --use-device-code, the GitHub CLI and many TV apps (\"go to … and enter this code\"). Watch out: [[device-code-phishing|device code phishing]] is a popular attack, and many companies block this flow with [[conditional-access|Conditional Access]] except where they really need it.",
-      de: "az login --use-device-code, das GitHub CLI und viele TV-Apps (\"Gehe zu … und gib diesen Code ein\"). Achtung: [[device-code-phishing|Device-Code-Phishing]] ist eine beliebte Angriffsmasche, und viele Firmen sperren diesen Ablauf mit [[conditional-access|Conditional Access]], ausser dort, wo sie ihn wirklich brauchen.",
+      en: "az login --use-device-code, the GitHub [[cli|CLI]] and many TV apps (\"go to … and enter this code\"). Watch out: [[device-code-phishing|device code phishing]] is a popular attack, and many companies block this flow with [[conditional-access|Conditional Access]] except where they really need it.",
+      de: "az login --use-device-code, das GitHub [[cli|CLI]] und viele TV-Apps (\"Gehe zu … und gib diesen Code ein\"). Achtung: [[device-code-phishing|Device-Code-Phishing]] ist eine beliebte Angriffsmasche, und viele Firmen sperren diesen Ablauf mit [[conditional-access|Conditional Access]], ausser dort, wo sie ihn wirklich brauchen.",
     },
     crypto: {
-      en: "No [[pkce|PKCE]] and no client secret: the CLI is a [[public-client|public client]]. The long device_code is the only proof that the CLI is the one that started the flow. Tokens are [[jwt|JWTs]] signed with [[rs256|RS256]]; every connection uses [[tls|TLS]].",
-      de: "Kein [[pkce|PKCE]] und kein Client Secret: Das CLI ist ein [[public-client|Public Client]]. Der lange device_code ist der einzige Beweis, dass es dasselbe CLI ist, das den Ablauf gestartet hat. Tokens sind [[jwt|JWTs]], signiert mit [[rs256|RS256]]; jede Verbindung läuft über [[tls|TLS]].",
+      en: "No [[pkce|PKCE]] and no client secret: the [[cli|CLI]] is a [[public-client|public client]]. The long device_code is the only proof that the CLI is the one that started the flow. Tokens are [[jwt|JWTs]] signed with [[rs256|RS256]]; every connection uses [[tls|TLS]].",
+      de: "Kein [[pkce|PKCE]] und kein Client Secret: Das [[cli|CLI]] ist ein [[public-client|Public Client]]. Der lange device_code ist der einzige Beweis, dass es dasselbe CLI ist, das den Ablauf gestartet hat. Tokens sind [[jwt|JWTs]], signiert mit [[rs256|RS256]]; jede Verbindung läuft über [[tls|TLS]].",
     },
     libraries: {
       en: "[[msal|MSAL]]: acquire_token_by_device_flow (Python), AcquireTokenWithDeviceCode (.NET), acquireTokenByDeviceCode (Node.js). The flow is defined in [[rfc|RFC]] 8628.",
@@ -120,8 +120,8 @@ const flow = {
       de: `[[app-registration|App-Registrierung]] für das Kommandozeilen-Tool, [[client-id|Client-ID]] ${CLI.clientId.slice(0, 8)}…, Berechtigung Expenses.ReadWrite. \"[[public-client-flows|Allow public client flows]]\" ist eingeschaltet: Entra akzeptiert den Device-Ablauf nur für Apps, die das erlauben.`,
     }],
     ["Expenses API", {
-      en: "The same API as in the other flows. It does not care which flow produced a token, as long as the token is valid and meant for it.",
-      de: "Dieselbe API wie in den anderen Abläufen. Es ist ihr egal, mit welchem Ablauf ein Token entstand, solange es gültig und für sie bestimmt ist.",
+      en: "The same [[api|API]] as in the other flows. It does not care which flow produced a token, as long as the token is valid and meant for it.",
+      de: "Dieselbe [[api|API]] wie in den anderen Abläufen. Es ist ihr egal, mit welchem Ablauf ein Token entstand, solange es gültig und für sie bestimmt ist.",
     }],
     [{ en: "Conditional Access (optional)", de: "Conditional Access (optional)" }, {
       en: "A [[conditional-access|Conditional Access]] policy with the condition \"Authentication flows\" can block the device code flow for everyone except the people and apps that need it.",
@@ -134,8 +134,8 @@ const flow = {
       term: { en: "Device authorization grant", de: "Device Authorization Grant" },
       full: { en: "Device code flow", de: "Device-Code-Ablauf" },
       text: {
-        en: "The OAuth flow for devices without a browser (RFC 8628). The device gets a code to show, the person signs in on another device, and the first device collects the tokens by polling.",
-        de: "Der OAuth-Ablauf für Geräte ohne Browser (RFC 8628). Das Gerät erhält einen Code zum Anzeigen, die Person meldet sich auf einem anderen Gerät an, und das erste Gerät holt die Tokens per Polling ab.",
+        en: "The OAuth flow for devices without a browser ([[rfc|RFC]] 8628). The device gets a code to show, the person signs in on another device, and the first device collects the tokens by polling.",
+        de: "Der OAuth-Ablauf für Geräte ohne Browser ([[rfc|RFC]] 8628). Das Gerät erhält einen Code zum Anzeigen, die Person meldet sich auf einem anderen Gerät an, und das erste Gerät holt die Tokens per Polling ab.",
       },
     },
     "user-code": {
@@ -152,7 +152,7 @@ const flow = {
     polling: {
       term: "Polling",
       text: {
-        en: "Asking again and again at fixed intervals whether something is ready. Here the device asks Entra's token endpoint every few seconds until the sign-in is done, declined or expired.",
+        en: "Asking again and again at fixed intervals whether something is ready. Here the device asks Entra's [[token-endpoint|token endpoint]] every few seconds until the sign-in is done, declined or expired.",
         de: "Immer wieder in festen Abständen nachfragen, ob etwas bereit ist. Hier fragt das Gerät alle paar Sekunden am Token-Endpunkt von Entra nach, bis die Anmeldung fertig, abgelehnt oder abgelaufen ist.",
       },
     },
@@ -166,43 +166,19 @@ const flow = {
     "device-code-phishing": {
       term: { en: "Device code phishing", de: "Device-Code-Phishing" },
       text: {
-        en: "An attacker starts the flow and talks someone into entering the user_code. The victim signs in on the real Entra page, with MFA, and the attacker's device receives the tokens.",
-        de: "Ein Angreifer startet den Ablauf und bringt jemanden dazu, den user_code einzugeben. Das Opfer meldet sich auf der echten Seite von Entra an, mit MFA, und das Gerät des Angreifers erhält die Tokens.",
+        en: "An attacker starts the flow and talks someone into entering the user_code. The victim signs in on the real Entra page, with [[mfa|MFA]], and the attacker's device receives the tokens.",
+        de: "Ein Angreifer startet den Ablauf und bringt jemanden dazu, den user_code einzugeben. Das Opfer meldet sich auf der echten Seite von Entra an, mit [[mfa|MFA]], und das Gerät des Angreifers erhält die Tokens.",
       },
       why: {
-        en: "There is no fake page to spot, and MFA does not help. Only enter a code that a device in front of you is showing.",
-        de: "Es gibt keine gefälschte Seite, die man erkennen könnte, und MFA hilft nicht. Gib nur einen Code ein, den dir ein Gerät vor dir anzeigt.",
-      },
-    },
-    ssh: {
-      term: "SSH",
-      full: "Secure Shell",
-      text: {
-        en: "A way to work in the terminal of another computer over an encrypted connection. There is only text there, no browser window.",
-        de: "Ein Weg, über eine verschlüsselte Verbindung im Terminal eines anderen Computers zu arbeiten. Dort gibt es nur Text, kein Browserfenster.",
-      },
-    },
-    msal: {
-      term: "MSAL",
-      full: "Microsoft Authentication Library",
-      text: {
-        en: "Microsoft's sign-in library for many languages. It runs the OAuth flows against Entra ID, so apps do not have to build the requests themselves.",
-        de: "Die Anmelde-Bibliothek von Microsoft für viele Sprachen. Sie führt die OAuth-Abläufe mit Entra ID durch, damit Apps die Anfragen nicht selbst bauen müssen.",
-      },
-    },
-    rfc: {
-      term: "RFC",
-      full: "Request for Comments",
-      text: {
-        en: "The numbered documents in which internet standards are published. OAuth 2.0 is RFC 6749; the device code flow is RFC 8628.",
-        de: "Die nummerierten Dokumente, in denen Internet-Standards veröffentlicht werden. OAuth 2.0 ist RFC 6749; der Device-Code-Ablauf ist RFC 8628.",
+        en: "There is no fake page to spot, and [[mfa|MFA]] does not help. Only enter a code that a device in front of you is showing.",
+        de: "Es gibt keine gefälschte Seite, die man erkennen könnte, und [[mfa|MFA]] hilft nicht. Gib nur einen Code ein, den dir ein Gerät vor dir anzeigt.",
       },
     },
     "http-400": {
       term: "400 Bad Request",
       text: {
-        en: "An HTTP status code: the server could not fulfil the request as it was sent. In OAuth the body then says why, in the field error.",
-        de: "Ein HTTP-Statuscode: Der Server konnte die Anfrage so nicht erfüllen. Bei OAuth steht im Feld error, warum.",
+        en: "An [[http|HTTP]] status code: the server could not fulfil the request as it was sent. In OAuth the body then says why, in the field error.",
+        de: "Ein [[http|HTTP]]-Statuscode: Der Server konnte die Anfrage so nicht erfüllen. Bei OAuth steht im Feld error, warum.",
       },
     },
   },
@@ -248,17 +224,17 @@ const flow = {
         },
         secured: [{ en: "Tokens only ever go to whoever holds the secret device_code.", de: "Tokens gehen immer nur an den, der den geheimen device_code hält." }],
         missing: {
-          en: "The API call. And one gap remains: nothing proves that the person who entered the code started the flow herself.",
-          de: "Der API-Aufruf. Und eine Lücke bleibt: Nichts beweist, dass die Person, die den Code eingegeben hat, den Ablauf selbst gestartet hat.",
+          en: "The [[api|API]] call. And one gap remains: nothing proves that the person who entered the code started the flow herself.",
+          de: "Der [[api|API]]-Aufruf. Und eine Lücke bleibt: Nichts beweist, dass die Person, die den Code eingegeben hat, den Ablauf selbst gestartet hat.",
         },
       },
     },
     {
       id: "call",
-      title: { en: "Call the API", de: "API aufrufen" },
+      title: { en: "Call the [[api|API]]", de: "[[api|API]] aufrufen" },
       checkpoint: {
-        have: { en: "The API answered a request made with Mia's token.", de: "Die API hat eine Anfrage mit Mias Token beantwortet." },
-        secured: [{ en: "The token is genuine, unexpired and issued for this API.", de: "Das Token ist echt, nicht abgelaufen und für diese API ausgestellt." }],
+        have: { en: "The [[api|API]] answered a request made with Mia's token.", de: "Die [[api|API]] hat eine Anfrage mit Mias Token beantwortet." },
+        secured: [{ en: "The token is genuine, unexpired and issued for this [[api|API]].", de: "Das Token ist echt, nicht abgelaufen und für diese [[api|API]] ausgestellt." }],
         missing: "",
       },
     },
@@ -292,7 +268,7 @@ const flow = {
     const scenario = SCENARIOS[o.scenario] || SCENARIOS.success;
     const phishing = scenario === SCENARIOS.phishing;
     const dev = phishing ? "phisher" : "cli";
-    const devName = phishing ? { en: "The attacker", de: "Der Angreifer" } : { en: "The CLI", de: "Das CLI" };
+    const devName = phishing ? { en: "The attacker", de: "Der Angreifer" } : { en: "The [[cli|CLI]]", de: "Das [[cli|CLI]]" };
     // Picks the CLI or attacker wording for both languages.
     const pick = (cli, att) => (phishing ? att : cli);
     const mia = users.mia;
@@ -320,7 +296,7 @@ const flow = {
         body: formBody({ client_id: CLI.clientId, scope: enc(SCOPES) }),
       });
     const devicecodeFields = [
-      { name: "/8f2c…/oauth2/v2.0/devicecode", text: { en: "Entra's device authorization endpoint for this [[tenant]].", de: "Der Device-Endpunkt von Entra für diesen [[tenant|Tenant]]." } },
+      { name: "/8f2c…/oauth2/v2.0/devicecode", text: { en: "Entra's device authorization [[endpoint|endpoint]] for this [[tenant]].", de: "Der Device-Endpunkt von Entra für diesen [[tenant|Tenant]]." } },
       { name: "client_id", text: { en: `Which app is asking: the [[client-id|client ID]] of the ${CLI.name}. Not a secret.`, de: `Welche App fragt: die [[client-id|Client-ID]] des ${CLI.name}. Kein Geheimnis.` } },
       { name: "scope", text: { en: "The permissions requested: call the Expenses API as the user, plus offline_access for a refresh token. See [[scope]].", de: "Die verlangten Berechtigungen: die Expenses API als die Person aufrufen, dazu offline_access für ein Refresh Token. Siehe [[scope|Scope]]." } },
     ];
@@ -334,8 +310,8 @@ const flow = {
       });
     const pollFields = [
       { name: "/8f2c…/oauth2/v2.0/token", text: { en: "Entra's [[token-endpoint|token endpoint]], the same one every flow uses to hand out tokens.", de: "Der [[token-endpoint|Token-Endpunkt]] von Entra, derselbe, über den jeder Ablauf Tokens ausgibt." } },
-      { name: "grant_type", text: { en: "urn:ietf:params:oauth:grant-type:device_code: \"I am collecting the tokens for a device code.\" (%3A is the URL encoding of a colon.)", de: "urn:ietf:params:oauth:grant-type:device_code: \"Ich hole die Tokens für einen Device Code ab.\" (%3A ist die URL-Codierung eines Doppelpunkts.)" } },
-      { name: "client_id", text: { en: "The same app as in the first request.", de: "Dieselbe App wie in der ersten Anfrage." } },
+      { name: "grant_type", text: { en: "urn:ietf:params:oauth:grant-type:device_code: \"I am collecting the tokens for a device code.\" (%3A is the [[url|URL]] encoding of a colon.)", de: "urn:ietf:params:oauth:grant-type:device_code: \"Ich hole die Tokens für einen Device Code ab.\" (%3A ist die [[url|URL]]-Codierung eines Doppelpunkts.)" } },
+      { name: "client_id", text: { en: `The same client ID as in the first request, that of the ${CLI.name}.`, de: `Dieselbe Client-ID wie in der ersten Anfrage, die des ${CLI.name}.` } },
       { name: "device_code", text: { en: "The secret pickup ticket. It alone links this request to the sign-in on the phone.", de: "Der geheime Abholschein. Er allein verbindet diese Anfrage mit der Anmeldung auf dem Handy." } },
     ];
     const errorResponse = (error, description) =>
@@ -376,8 +352,8 @@ const flow = {
         label: { en: `runs ${CLI.command}`, de: `startet ${CLI.command}` },
         title: { en: `Mia types "${CLI.command}" into a terminal on a remote server.`, de: `Mia tippt "${CLI.command}" in ein Terminal auf einem entfernten Server.` },
         detail: {
-          en: "She is connected over [[ssh|SSH]]. On that server there is no browser that could show Entra's sign-in page or receive a [[redirect]], so authorization code + PKCE is not an option.",
-          de: "Sie ist über [[ssh|SSH]] verbunden. Auf diesem Server gibt es keinen Browser, der die Anmeldeseite von Entra zeigen oder einen [[redirect|Redirect]] empfangen könnte, also kommt Authorization Code + PKCE nicht in Frage.",
+          en: "She is connected over [[ssh|SSH]]. On that server there is no browser that could show Entra's sign-in page or receive a [[redirect]], so authorization code + [[pkce|PKCE]] is not an option.",
+          de: "Sie ist über [[ssh|SSH]] verbunden. Auf diesem Server gibt es keinen Browser, der die Anmeldeseite von Entra zeigen oder einen [[redirect|Redirect]] empfangen könnte, also kommt Authorization Code + [[pkce|PKCE]] nicht in Frage.",
         },
         achieved: { en: "Starting point: a tool without a browser wants to act for Mia.", de: "Ausgangslage: Ein Tool ohne Browser will für Mia handeln." },
         terms: ["resource-owner", "cli", "ssh"],
@@ -390,19 +366,19 @@ const flow = {
         channel: "back",
         label: "POST /devicecode",
         carries: "client_id, scope",
-        title: { en: "The CLI asks Entra for a code.", de: "Das CLI fragt Entra nach einem Code." },
+        title: { en: "The [[cli|CLI]] asks Entra for a code.", de: "Das [[cli|CLI]] fragt Entra nach einem Code." },
         detail: {
-          en: "A direct HTTPS request to the device authorization endpoint. It names only the app (client_id) and the permissions it wants (scope). There is no secret: the CLI is a [[public-client|public client]].",
-          de: "Eine direkte HTTPS-Anfrage an den Device-Endpunkt. Sie nennt nur die App (client_id) und die gewünschten Berechtigungen (scope). Ein Geheimnis gibt es nicht: Das CLI ist ein [[public-client|Public Client]].",
+          en: "A direct [[http|HTTPS]] request to the device authorization [[endpoint|endpoint]]. It names only the [[cli|CLI]] (client_id) and the permissions it wants (scope). There is no secret: the CLI is a [[public-client|public client]].",
+          de: "Eine direkte [[http|HTTPS]]-Anfrage an den Device-Endpunkt. Sie nennt nur das [[cli|CLI]] (client_id) und die gewünschten Berechtigungen (scope). Ein Geheimnis gibt es nicht: Das CLI ist ein [[public-client|Public Client]].",
         },
         wire: devicecodeRequest(),
         wireNote: lineBreaks,
         fields: devicecodeFields,
         reaction: {
-          en: "Entra checks that the app exists and may ask for these scopes. Whether the app allows public client flows is checked when the code is redeemed at the token endpoint.",
-          de: "Entra prüft, ob die App existiert und diese Scopes verlangen darf. Ob die App Public-Client-Abläufe erlaubt, prüft Entra beim Einlösen am Token-Endpunkt.",
+          en: "Entra checks that the [[cli|CLI]] is registered and may ask for these [[scope|scopes]]. Whether its app registration allows public client flows is checked when the code is redeemed at the [[token-endpoint|token endpoint]].",
+          de: "Entra prüft, ob das [[cli|CLI]] registriert ist und diese [[scope|Scopes]] verlangen darf. Ob seine App-Registrierung Public-Client-Abläufe erlaubt, prüft Entra beim Einlösen am Token-Endpunkt.",
         },
-        achieved: { en: "Entra knows which app wants which permissions, for whoever will sign in.", de: "Entra weiss, welche App welche Berechtigungen will, für wen auch immer sich anmelden wird." },
+        achieved: { en: "Entra knows that the [[cli|CLI]] wants these permissions, for whoever will sign in.", de: "Entra weiss, dass das [[cli|CLI]] diese Berechtigungen will, für wen auch immer sich anmelden wird." },
         terms: ["device-flow", "public-client", "public-client-flows", "scope"],
       });
     }
@@ -446,7 +422,7 @@ const flow = {
         { name: "message", text: { en: "A ready-made sentence for the device to display, with address and code.", de: "Ein fertiger Satz, den das Gerät anzeigen kann, mit Adresse und Code." } },
       ],
       achieved: pick(
-        { en: "The CLI holds a secret pickup ticket (device_code) and a short code for the human (user_code).", de: "Das CLI hält einen geheimen Abholschein (device_code) und einen kurzen Code für den Menschen (user_code)." },
+        { en: "The [[cli|CLI]] holds a secret pickup ticket (device_code) and a short code for the human (user_code).", de: "Das [[cli|CLI]] hält einen geheimen Abholschein (device_code) und einen kurzen Code für den Menschen (user_code)." },
         { en: "The attacker holds the secret device_code and a short code to pass on.", de: "Der Angreifer hält den geheimen device_code und einen kurzen Code zum Weitergeben." }
       ),
       terms: ["user-code"],
@@ -483,10 +459,10 @@ const flow = {
         label: { en: "shows URL and code", de: "zeigt URL und Code" },
         holds: { user: ["user_code"] },
         carries: "user_code, verification_uri",
-        title: { en: "The CLI prints Entra's message: which address to open and which code to type.", de: "Das CLI gibt die Meldung von Entra aus: welche Adresse zu öffnen und welcher Code einzugeben ist." },
+        title: { en: "The [[cli|CLI]] prints Entra's message: which address to open and which code to type.", de: "Das [[cli|CLI]] gibt die Meldung von Entra aus: welche Adresse zu öffnen und welcher Code einzugeben ist." },
         detail: {
-          en: "Only the user_code is shown. The device_code never leaves the CLI. Mia reads the code from the terminal she is sitting at, so she knows exactly which sign-in it belongs to.",
-          de: "Nur der user_code wird angezeigt. Der device_code verlässt das CLI nie. Mia liest den Code vom Terminal ab, vor dem sie sitzt, und weiss also genau, zu welcher Anmeldung er gehört.",
+          en: "Only the user_code is shown. The device_code never leaves the [[cli|CLI]]. Mia reads the code from the terminal she is sitting at, so she knows exactly which sign-in it belongs to.",
+          de: "Nur der user_code wird angezeigt. Der device_code verlässt das [[cli|CLI]] nie. Mia liest den Code vom Terminal ab, vor dem sie sitzt, und weiss also genau, zu welcher Anmeldung er gehört.",
         },
         wire: `$ ${CLI.command}\n${message}`,
         wireNote: { en: "What Mia sees in her terminal.", de: "Was Mia in ihrem Terminal sieht." },
@@ -504,7 +480,7 @@ const flow = {
       label: { en: "POST /token (poll 1)", de: "POST /token (Abfrage 1)" },
       carries: "device_code",
       title: {
-        en: `${devName.en} starts asking the token endpoint whether the sign-in is done.`,
+        en: `${devName.en} starts asking the [[token-endpoint|token endpoint]] whether the sign-in is done.`,
         de: `${devName.de} beginnt, am Token-Endpunkt nachzufragen, ob die Anmeldung fertig ist.`,
       },
       detail: {
@@ -526,8 +502,8 @@ const flow = {
       label: "400 authorization_pending",
       title: { en: "Entra answers: not yet.", de: "Entra antwortet: noch nicht." },
       detail: {
-        en: "A [[http-400|400]] answer with authorization_pending, error code [[aadsts|AADSTS70016]] (sign-in still pending): nobody has entered the code yet, keep waiting. RFC 8628 also defines slow_down: the device asks too often and must add 5 seconds to its interval.",
-        de: "Eine [[http-400|400]]-Antwort mit authorization_pending, Fehlercode [[aadsts|AADSTS70016]] (Anmeldung noch ausstehend): Noch hat niemand den Code eingegeben, weiter warten. RFC 8628 kennt ausserdem slow_down: Das Gerät fragt zu oft und muss sein Intervall um 5 Sekunden verlängern.",
+        en: "A [[http-400|400]] answer with authorization_pending, error code [[aadsts|AADSTS70016]] (sign-in still pending): nobody has entered the code yet, keep waiting. [[rfc|RFC]] 8628 also defines slow_down: the device asks too often and must add 5 seconds to its interval.",
+        de: "Eine [[http-400|400]]-Antwort mit authorization_pending, Fehlercode [[aadsts|AADSTS70016]] (Anmeldung noch ausstehend): Noch hat niemand den Code eingegeben, weiter warten. [[rfc|RFC]] 8628 kennt ausserdem slow_down: Das Gerät fragt zu oft und muss sein Intervall um 5 Sekunden verlängern.",
       },
       wire: errorResponse("authorization_pending", "AADSTS70016: OAuth 2.0 device flow error. Authorization is pending. Continue polling."),
       achieved: {
@@ -544,7 +520,7 @@ const flow = {
         to: "cli",
         kind: "internal",
         label: { en: "keeps polling for 15 min", de: "fragt 15 Min. lang nach" },
-        title: { en: "Nobody enters the code. The CLI keeps polling and gets authorization_pending every time.", de: "Niemand gibt den Code ein. Das CLI fragt weiter nach und erhält jedes Mal authorization_pending." },
+        title: { en: "Nobody enters the code. The [[cli|CLI]] keeps polling and gets authorization_pending every time.", de: "Niemand gibt den Code ein. Das [[cli|CLI]] fragt weiter nach und erhält jedes Mal authorization_pending." },
         detail: {
           en: "Maybe Mia went to lunch. The codes are only valid for 15 minutes (expires_in), so this cannot go on forever.",
           de: "Vielleicht ist Mia zum Mittagessen gegangen. Die Codes gelten nur 15 Minuten (expires_in), also geht das nicht ewig so weiter.",
@@ -559,7 +535,7 @@ const flow = {
         channel: "back",
         label: { en: "POST /token (last poll)", de: "POST /token (letzte Abfrage)" },
         carries: "device_code",
-        title: { en: "After 15 minutes the CLI polls one last time.", de: "Nach 15 Minuten fragt das CLI ein letztes Mal nach." },
+        title: { en: "After 15 minutes the [[cli|CLI]] polls one last time.", de: "Nach 15 Minuten fragt das [[cli|CLI]] ein letztes Mal nach." },
         detail: { en: "Same request as before.", de: "Dieselbe Anfrage wie zuvor." },
         wire: pollRequest(),
         wireNote: lineBreaks,
@@ -572,7 +548,7 @@ const flow = {
         kind: "response",
         channel: "back",
         label: "400 expired_token",
-        title: { en: "Entra answers expired_token: the codes are dead. The CLI stops and must start over.", de: "Entra antwortet expired_token: Die Codes sind verfallen. Das CLI hört auf und muss von vorn beginnen." },
+        title: { en: "Entra answers expired_token: the codes are dead. The [[cli|CLI]] stops and must start over.", de: "Entra antwortet expired_token: Die Codes sind verfallen. Das [[cli|CLI]] hört auf und muss von vorn beginnen." },
         detail: {
           en: "Error code [[aadsts|AADSTS70019]] (code expired). Both the device_code and the user_code are now worthless. The short lifetime also limits phishing: an attacker's code must be used within 15 minutes.",
           de: "Fehlercode [[aadsts|AADSTS70019]] (Code abgelaufen). Der device_code und der user_code sind jetzt wertlos. Die kurze Lebensdauer begrenzt auch Phishing: Der Code eines Angreifers muss innert 15 Minuten benutzt werden.",
@@ -592,7 +568,7 @@ const flow = {
       kind: "user",
       label: { en: "opens microsoft.com/devicelogin", de: "öffnet microsoft.com/devicelogin" },
       title: pick(
-        { en: "Mia picks up her phone and opens the address the CLI showed.", de: "Mia nimmt ihr Handy und öffnet die Adresse, die das CLI angezeigt hat." },
+        { en: "Mia picks up her phone and opens the address the [[cli|CLI]] showed.", de: "Mia nimmt ihr Handy und öffnet die Adresse, die das [[cli|CLI]] angezeigt hat." },
         { en: "Mia opens the link from the mail on her phone.", de: "Mia öffnet den Link aus der Mail auf ihrem Handy." }
       ),
       detail: {
@@ -611,8 +587,8 @@ const flow = {
       carries: "user_code",
       title: { en: `Mia types ${userCode} on the phone.`, de: `Mia tippt ${userCode} auf dem Handy ein.` },
       detail: {
-        en: "Entra looks up which waiting device flow this user_code belongs to, and with it which app started the flow and which permissions it asked for.",
-        de: "Entra sucht, zu welchem wartenden Device-Ablauf dieser user_code gehört, und damit, welche App den Ablauf gestartet hat und welche Berechtigungen sie will.",
+        en: `Entra looks up which waiting device flow this user_code belongs to, and with it the client ID that started the flow (that of the ${CLI.name}) and the permissions it asked for.`,
+        de: `Entra sucht, zu welchem wartenden Device-Ablauf dieser user_code gehört, und damit, mit welcher Client-ID der Ablauf gestartet wurde (der des ${CLI.name}) und welche Berechtigungen verlangt wurden.`,
       },
       wire: request({ method: "POST", url: "/common/oauth2/deviceauth", host, headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `otc=${userCode}` }),
       wireNote: { en: "Simplified. The real page uses several internal requests.", de: "Vereinfacht. Die echte Seite verwendet mehrere interne Anfragen." },
@@ -621,7 +597,7 @@ const flow = {
         de: "Entra findet den wartenden Ablauf. Ein vertippter user_code ergäbe gleich hier auf der Eingabeseite einen Fehler, und Mia könnte es nochmals versuchen.",
       },
       achieved: pick(
-        { en: "Mia's phone is now tied to the CLI's flow.", de: "Mias Handy ist jetzt mit dem Ablauf des CLI verbunden." },
+        { en: "Mia's phone is now tied to the [[cli|CLI]]'s flow.", de: "Mias Handy ist jetzt mit dem Ablauf des [[cli|CLI]] verbunden." },
         { en: "Mia's phone is now tied to the attacker's flow.", de: "Mias Handy ist jetzt mit dem Ablauf des Angreifers verbunden." }
       ),
     });
@@ -655,8 +631,8 @@ const flow = {
       title: { en: `Entra asks: are you trying to sign in to ${CLI.name}?`, de: `Entra fragt: Versuchen Sie, sich bei ${CLI.name} anzumelden?` },
       detail: pick(
         {
-          en: "Entra names the app that started the flow. Mia started it herself a minute ago in her terminal, so she continues.",
-          de: "Entra nennt die App, die den Ablauf gestartet hat. Mia hat ihn vor einer Minute selbst im Terminal gestartet, also macht sie weiter.",
+          en: `Entra names the ${CLI.name} as the one that started the flow. Mia started it herself a minute ago in her terminal, so she continues.`,
+          de: `Entra nennt das ${CLI.name} als das Programm, das den Ablauf gestartet hat. Mia hat ihn vor einer Minute selbst im Terminal gestartet, also macht sie weiter.`,
         },
         {
           en: "This is the moment to stop: no device in front of Mia is showing her this code. But the question sounds reasonable, the page is genuine, and she does use the expense system, so she continues.",
@@ -668,7 +644,7 @@ const flow = {
         en: "Simplified. Depending on the account and session, Entra may ask this before or after the sign-in.",
         de: "Vereinfacht. Je nach Konto und Sitzung stellt Entra diese Frage vor oder nach der Anmeldung.",
       },
-      achieved: { en: "Mia sees which app is asking for her account.", de: "Mia sieht, welche App ihr Konto haben will." },
+      achieved: { en: `Mia sees that the ${CLI.name} wants access to her account.`, de: `Mia sieht, dass das ${CLI.name} Zugriff auf ihr Konto will.` },
       terms: phishing ? ["device-code-phishing"] : undefined,
       outcome: phishing ? "error" : undefined,
     });
@@ -696,7 +672,7 @@ const flow = {
         channel: "back",
         label: { en: "POST /token (poll 3)", de: "POST /token (Abfrage 3)" },
         carries: "device_code",
-        title: { en: "The CLI polls again.", de: "Das CLI fragt wieder nach." },
+        title: { en: "The [[cli|CLI]] polls again.", de: "Das [[cli|CLI]] fragt wieder nach." },
         detail: { en: "It does not know yet what happened on the phone.", de: "Es weiss noch nicht, was auf dem Handy passiert ist." },
         wire: pollRequest(),
         wireNote: lineBreaks,
@@ -709,10 +685,10 @@ const flow = {
         kind: "response",
         channel: "back",
         label: "400 authorization_declined",
-        title: { en: "Entra answers authorization_declined. The CLI stops polling and reports that the sign-in was cancelled.", de: "Entra antwortet authorization_declined. Das CLI hört auf nachzufragen und meldet, dass die Anmeldung abgebrochen wurde." },
+        title: { en: "Entra answers authorization_declined. The [[cli|CLI]] stops polling and reports that the sign-in was cancelled.", de: "Entra antwortet authorization_declined. Das [[cli|CLI]] hört auf nachzufragen und meldet, dass die Anmeldung abgebrochen wurde." },
         detail: {
-          en: "authorization_declined means: the person said no. The device_code is now worthless. RFC 8628 calls this error access_denied; Entra uses authorization_declined.",
-          de: "authorization_declined heisst: Die Person hat abgelehnt. Der device_code ist jetzt wertlos. RFC 8628 nennt diesen Fehler access_denied; Entra verwendet authorization_declined.",
+          en: "authorization_declined means: the person said no. The device_code is now worthless. [[rfc|RFC]] 8628 calls this error access_denied; Entra uses authorization_declined.",
+          de: "authorization_declined heisst: Die Person hat abgelehnt. Der device_code ist jetzt wertlos. [[rfc|RFC]] 8628 nennt diesen Fehler access_denied; Entra verwendet authorization_declined.",
         },
         wire: errorResponse("authorization_declined", "The end user denied the authorization request."),
         wireNote: { en: "error_description simplified.", de: "error_description vereinfacht." },
@@ -731,7 +707,7 @@ const flow = {
       kind: "user",
       label: { en: "credentials + MFA", de: "Anmeldedaten + MFA" },
       carries: { en: "password or passkey", de: "Passwort oder Passkey" },
-      title: { en: "Mia signs in on her phone, with MFA.", de: "Mia meldet sich auf ihrem Handy an, mit MFA." },
+      title: { en: "Mia signs in on her phone, with [[mfa|MFA]].", de: "Mia meldet sich auf ihrem Handy an, mit [[mfa|MFA]]." },
       detail: pick(
         {
           en: "Password, passkey or authenticator app, as Entra's rules demand ([[mfa|MFA]], [[conditional-access|Conditional Access]]). Often the phone already has a session at Entra and this is just a tap.",
@@ -776,14 +752,14 @@ const flow = {
         via: "phone",
         kind: "response",
         label: { en: "error AADSTS53003", de: "Fehler AADSTS53003" },
-        title: { en: "Mia sees an error on her phone. The CLI never gets tokens.", de: "Mia sieht auf dem Handy einen Fehler. Das CLI erhält nie Tokens." },
+        title: { en: "Mia sees an error on her phone. The [[cli|CLI]] never gets tokens.", de: "Mia sieht auf dem Handy einen Fehler. Das [[cli|CLI]] erhält nie Tokens." },
         detail: {
-          en: "[[aadsts|AADSTS53003]] (blocked by Conditional Access). The rule blocks the flow for every attacker too, which is why companies use it. Exceptions go to the few people and devices that really need the device code flow. The CLI's polling ends with an error or when the code expires. If such a session was allowed earlier and the rule came later, a later refresh of that session fails with [[aadsts|AADSTS530036]] (refresh refused by the same rule).",
-          de: "[[aadsts|AADSTS53003]] (durch Conditional Access gesperrt). Die Regel sperrt den Ablauf auch für jeden Angreifer, darum setzen Firmen sie ein. Ausnahmen gibt es nur für die wenigen Personen und Geräte, die den Device-Code-Ablauf wirklich brauchen. Die Abfragen des CLI enden mit einem Fehler oder wenn der Code verfällt. Wurde eine solche Sitzung früher erlaubt und kam die Regel später, scheitert eine spätere Erneuerung dieser Sitzung mit [[aadsts|AADSTS530036]] (Erneuerung von derselben Regel abgelehnt).",
+          en: "[[aadsts|AADSTS53003]] (blocked by Conditional Access). The rule blocks the flow for every attacker too, which is why companies use it. Exceptions go to the few people and devices that really need the device code flow. The [[cli|CLI]]'s polling ends with an error or when the code expires. If such a session was allowed earlier and the rule came later, a later refresh of that session fails with [[aadsts|AADSTS530036]] (refresh refused by the same rule).",
+          de: "[[aadsts|AADSTS53003]] (durch Conditional Access gesperrt). Die Regel sperrt den Ablauf auch für jeden Angreifer, darum setzen Firmen sie ein. Ausnahmen gibt es nur für die wenigen Personen und Geräte, die den Device-Code-Ablauf wirklich brauchen. Die Abfragen des [[cli|CLI]] enden mit einem Fehler oder wenn der Code verfällt. Wurde eine solche Sitzung früher erlaubt und kam die Regel später, scheitert eine spätere Erneuerung dieser Sitzung mit [[aadsts|AADSTS530036]] (Erneuerung von derselben Regel abgelehnt).",
         },
         wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: "AADSTS53003: Access has been blocked by Conditional Access policies." }),
         wireNote: { en: "Error text simplified.", de: "Fehlertext vereinfacht." },
-        achieved: { en: "The device code flow is closed for this tenant, for Mia and for any attacker.", de: "Der Device-Code-Ablauf ist für diesen Tenant geschlossen, für Mia und für jeden Angreifer." },
+        achieved: { en: "The device code flow is closed for this [[tenant|tenant]], for Mia and for any attacker.", de: "Der Device-Code-Ablauf ist für diesen [[tenant|Tenant]] geschlossen, für Mia und für jeden Angreifer." },
         terms: ["aadsts"],
         outcome: "error",
         end: true,
@@ -804,7 +780,7 @@ const flow = {
         de: "Ab jetzt erhält die nächste Abfrage mit diesem device_code Tokens für Mia. Entra hat keine Ahnung, welches Gerät den device_code hält; es kennt nur den Code.",
       },
       achieved: pick(
-        { en: "The CLI's device_code is now worth tokens for Mia.", de: "Der device_code des CLI ist jetzt Tokens für Mia wert." },
+        { en: "The [[cli|CLI]]'s device_code is now worth tokens for Mia.", de: "Der device_code des [[cli|CLI]] ist jetzt Tokens für Mia wert." },
         { en: "The attacker's device_code is now worth tokens for Mia.", de: "Der device_code des Angreifers ist jetzt Tokens für Mia wert." }
       ),
       secures: ["authn"],
@@ -822,7 +798,7 @@ const flow = {
         { en: "Mia's phone says she signed in to Expenses CLI. She closes it and forgets about it.", de: "Mias Handy meldet, sie habe sich bei Expenses CLI angemeldet. Sie schliesst es und denkt nicht mehr daran." }
       ),
       detail: pick(
-        { en: "The phone has done its job. Nothing reaches the CLI from here: it has to collect the tokens itself.", de: "Das Handy hat seine Arbeit getan. Von hier kommt nichts beim CLI an: Es muss die Tokens selbst abholen." },
+        { en: "The phone has done its job. Nothing reaches the [[cli|CLI]] from here: it has to collect the tokens itself.", de: "Das Handy hat seine Arbeit getan. Von hier kommt nichts beim [[cli|CLI]] an: Es muss die Tokens selbst abholen." },
         { en: "Nothing on her side looks wrong.", de: "Auf ihrer Seite sieht nichts falsch aus." }
       ),
       achieved: pick(
@@ -888,7 +864,7 @@ const flow = {
         { name: "refresh_token", text: { en: "Comes because offline_access was requested. Lets the holder get new access tokens without another sign-in.", de: "Kommt, weil offline_access verlangt wurde. Damit holt der Besitzer neue Access Tokens ohne erneute Anmeldung." } },
       ],
       achieved: pick(
-        { en: "The CLI holds tokens for Mia.", de: "Das CLI hält Tokens für Mia." },
+        { en: "The [[cli|CLI]] holds tokens for Mia.", de: "Das [[cli|CLI]] hält Tokens für Mia." },
         { en: "The attacker holds Mia's tokens.", de: "Der Angreifer hält Mias Tokens." }
       ),
       terms: ["access-token", "refresh-token", "jwt"],
@@ -911,15 +887,15 @@ const flow = {
       holds: { api: ["access token"] },
       carries: "access_token",
       title: pick(
-        { en: "The CLI calls the Expenses API as Mia.", de: "Das CLI ruft die Expenses API als Mia auf." },
+        { en: "The [[cli|CLI]] calls the Expenses API as Mia.", de: "Das [[cli|CLI]] ruft die Expenses API als Mia auf." },
         { en: "The attacker calls the Expenses API as Mia.", de: "Der Angreifer ruft die Expenses API als Mia auf." }
       ),
       detail: {
-        en: "The API checks the token as in every other flow ([[validation]]): [[signature]], [[issuer]], [[audience]], lifetime, scope. It cannot see how the token was obtained.",
-        de: "Die API prüft das Token wie in jedem anderen Ablauf ([[validation|Token-Prüfung]]): [[signature|Signatur]], [[issuer|Aussteller]], [[audience|Empfänger]], Laufzeit, Scope. Wie das Token zustande kam, sieht sie nicht.",
+        en: "The [[api|API]] checks the token as in every other flow ([[validation]]): [[signature]], [[issuer]], [[audience]], lifetime, [[scope|scope]]. It cannot see how the token was obtained.",
+        de: "Die [[api|API]] prüft das Token wie in jedem anderen Ablauf ([[validation|Token-Prüfung]]): [[signature|Signatur]], [[issuer|Aussteller]], [[audience|Empfänger]], Laufzeit, [[scope|Scope]]. Wie das Token zustande kam, sieht sie nicht.",
       },
       wire: request({ url: "/reports", host: "api.expenses.example.com", headers: { Authorization: `Bearer ${short(at.token, 40)}` } }),
-      achieved: { en: "The API has a request with a valid token for Mia.", de: "Die API hat eine Anfrage mit einem gültigen Token für Mia." },
+      achieved: { en: "The [[api|API]] has a request with a valid token for Mia.", de: "Die [[api|API]] hat eine Anfrage mit einem gültigen Token für Mia." },
       terms: ["bearer", "validation"],
       secures: ["valid"],
       widget: "verify",
@@ -933,22 +909,22 @@ const flow = {
       channel: "back",
       label: "200 OK",
       title: pick(
-        { en: "The API returns Mia's reports to the terminal.", de: "Die API liefert Mias Spesenberichte ans Terminal." },
-        { en: "The API returns Mia's reports to the attacker. Every check passed.", de: "Die API liefert Mias Spesenberichte an den Angreifer. Jede Prüfung war erfolgreich." }
+        { en: "The [[api|API]] returns Mia's reports to the terminal.", de: "Die [[api|API]] liefert Mias Spesenberichte ans Terminal." },
+        { en: "The [[api|API]] returns Mia's reports to the attacker. Every check passed.", de: "Die [[api|API]] liefert Mias Spesenberichte an den Angreifer. Jede Prüfung war erfolgreich." }
       ),
       detail: pick(
         {
-          en: "From now on the CLI uses the access token, and the refresh token when it expires.",
-          de: "Ab jetzt verwendet das CLI das Access Token und, wenn es abläuft, das Refresh Token.",
+          en: "From now on the [[cli|CLI]] uses the access token, and the refresh token when it expires.",
+          de: "Ab jetzt verwendet das [[cli|CLI]] das Access Token und, wenn es abläuft, das Refresh Token.",
         },
         {
-          en: "Nothing failed: a genuine page, a real sign-in with MFA, a valid token. The only defence is not to offer this flow where it is not needed ([[conditional-access|Conditional Access]]) and to teach people: only enter a code that a device in front of you is showing.",
-          de: "Nichts ist schiefgegangen: eine echte Seite, eine echte Anmeldung mit MFA, ein gültiges Token. Die einzige Abwehr: diesen Ablauf nicht anbieten, wo er nicht nötig ist ([[conditional-access|Conditional Access]]), und den Leuten beibringen: Gib nur einen Code ein, den dir ein Gerät vor dir anzeigt.",
+          en: "Nothing failed: a genuine page, a real sign-in with [[mfa|MFA]], a valid token. The only defence is not to offer this flow where it is not needed ([[conditional-access|Conditional Access]]) and to teach people: only enter a code that a device in front of you is showing.",
+          de: "Nichts ist schiefgegangen: eine echte Seite, eine echte Anmeldung mit [[mfa|MFA]], ein gültiges Token. Die einzige Abwehr: diesen Ablauf nicht anbieten, wo er nicht nötig ist ([[conditional-access|Conditional Access]]), und den Leuten beibringen: Gib nur einen Code ein, den dir ein Gerät vor dir anzeigt.",
         }
       ),
       wire: response({ status: "200 OK", headers: { "Content-Type": "application/json" }, body: json([{ id: 4711, title: "Conference travel", amount: 1280, status: "pending" }]) }),
       achieved: pick(
-        { en: "Mia works with the API from a terminal without a browser.", de: "Mia arbeitet von einem Terminal ohne Browser aus mit der API." },
+        { en: "Mia works with the [[api|API]] from a terminal without a browser.", de: "Mia arbeitet von einem Terminal ohne Browser aus mit der [[api|API]]." },
         { en: "The attacker reads Mia's data, with Mia's own sign-in.", de: "Der Angreifer liest Mias Daten, mit Mias eigener Anmeldung." }
       ),
       outcome: phishing ? undefined : "success",

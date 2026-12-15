@@ -47,12 +47,12 @@ function Progress({ flow, steps, current }) {
     <div
       className={styles.progress}
       role="img"
-      aria-label={`${t("phasesAndSteps")}: ${phase?.title || ""}, ${t("stepOf", { n: current + 1, total: steps.length })}`}
+      aria-label={`${t("phasesAndSteps")}: ${plain(phase?.title || "")}, ${t("stepOf", { n: current + 1, total: steps.length })}`}
     >
       {groups.map(({ ph, idx }) => (
         <div key={ph.id} className={styles.progressPhase} style={{ flexGrow: idx.length }} aria-hidden="true">
           <span className={`${styles.progressTitle} ${idx.includes(current) ? styles.progressTitleActive : ""}`}>
-            {ph.title}
+            {plain(ph.title)}
           </span>
           <span className={styles.progressTicks}>
             {idx.map((i) => (
@@ -125,13 +125,15 @@ function StepNav({ current, total, go, sticky, title }) {
   );
 }
 
-export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step, onStep }) {
+export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step, onStep, wide }) {
   const t = useT(MESSAGES);
   const { locale } = useLocale();
   // Steps and the option values that built them are kept together, so the
   // systems on screen always match the steps while a new build is running.
   const [built, setBuilt] = useState(null);
   const [failed, setFailed] = useState(false);
+  // Selected tab in the side-by-side view; kept while stepping.
+  const [tab, setTab] = useState("what");
 
   useEffect(() => {
     let alive = true;
@@ -159,7 +161,7 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
 
   const onKey = (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
-    if (e.target.closest("button[aria-pressed], pre, input, [role=dialog]")) return;
+    if (e.target.closest("button[aria-pressed], [role=tab], pre, input, [role=dialog]")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
   };
@@ -184,29 +186,58 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
       <div className={styles.player} onKeyDown={onKey}>
         <Options flow={flow} values={values} onChange={onOption} />
         <Progress flow={flow} steps={steps} current={current} />
-        <div className={styles.overviewHead}>
-          <p className={styles.sideTitle}>{t("overviewTitle")}</p>
-          <p className={styles.note}>{t("overviewNote")}</p>
+        {/* Side by side (wide screens, on request): the overview on the left, the
+            step in detail as tabs on the right, both columns of equal height. */}
+        <div className={wide ? styles.split : undefined}>
+          <div className={wide ? styles.splitLeft : undefined}>
+            <div className={styles.overviewHead}>
+              <p className={styles.sideTitle}>{t("overviewTitle")}</p>
+              <p className={styles.note}>{t("overviewNote")}</p>
+            </div>
+            <Diagram parties={parties} steps={steps} current={current} onSelect={go} />
+            <StepNav current={current} total={total} go={go} title={plain(s.label)} />
+            <p className={styles.keyHint}>{t("keyHint")}</p>
+          </div>
+          <div className={wide ? styles.splitRight : undefined}>
+            <p className={`${styles.sideTitle} ${styles.detailHead}`}>{t("stepInDetail", { n: current + 1 })}</p>
+            {wide ? (
+              <Inspector
+                key={current}
+                step={s}
+                index={current}
+                total={total}
+                phase={phase}
+                isPhaseEnd={isPhaseEnd}
+                flow={flow}
+                steps={steps}
+                ctx={ctx}
+                tabbed
+                tab={tab}
+                onTab={setTab}
+                mapSlot={<SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />}
+                checklistSlot={<Checklist flow={flow} steps={steps} current={current} />}
+              />
+            ) : (
+              <>
+                <div className={styles.stage}>
+                  <SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />
+                  <Checklist flow={flow} steps={steps} current={current} />
+                </div>
+                <Inspector
+                  key={current}
+                  step={s}
+                  index={current}
+                  total={total}
+                  phase={phase}
+                  isPhaseEnd={isPhaseEnd}
+                  flow={flow}
+                  steps={steps}
+                  ctx={ctx}
+                />
+              </>
+            )}
+          </div>
         </div>
-        <Diagram parties={parties} steps={steps} current={current} onSelect={go} />
-        <StepNav current={current} total={total} go={go} title={plain(s.label)} />
-        <p className={styles.keyHint}>{t("keyHint")}</p>
-        <p className={`${styles.sideTitle} ${styles.detailHead}`}>{t("stepInDetail", { n: current + 1 })}</p>
-        <div className={styles.stage}>
-          <SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />
-          <Checklist flow={flow} steps={steps} current={current} />
-        </div>
-        <Inspector
-          key={current}
-          step={s}
-          index={current}
-          total={total}
-          phase={phase}
-          isPhaseEnd={isPhaseEnd}
-          flow={flow}
-          steps={steps}
-          ctx={ctx}
-        />
         <StepNav current={current} total={total} go={go} sticky title={plain(s.label)} />
       </div>
     </GlossaryContext.Provider>

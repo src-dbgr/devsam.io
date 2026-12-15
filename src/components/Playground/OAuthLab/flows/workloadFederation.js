@@ -82,11 +82,11 @@ const GITHUB_NOTES = {
 };
 
 const ARM_NOTES = {
-  aud: { en: "Azure Resource Manager. This token is useless at any other API.", de: "Azure Resource Manager. Bei jeder anderen API ist dieses Token wertlos." },
-  iss: { en: "The Example Corp tenant. Azure Resource Manager expects v1.0 tokens, so Entra issues this format (sts.windows.net) instead of v2.0.", de: "Der Example-Corp-Tenant. Azure Resource Manager erwartet v1.0-Tokens, darum stellt Entra dieses Format aus (sts.windows.net) statt v2.0." },
-  idp: { en: "Who authenticated the app: here the tenant itself. In an app-only token it equals iss.", de: "Wer die App authentifiziert hat: hier der Tenant selbst. In einem App-Token ist das gleich wie iss." },
-  appid: { en: "Client ID of expenses-deploy, the app the federated credential belongs to.", de: "Client-ID von expenses-deploy, der App, zu der der Federated Credential gehört." },
-  appidacr: { en: "2: the app proved itself with a signed assertion (here GitHub's token), not with a secret. Microsoft documents 2 for client certificates; federated assertions show 2 in practice too.", de: "2: Die App hat sich mit einer signierten Assertion ausgewiesen (hier dem Token von GitHub), nicht mit einem Geheimnis. Microsoft dokumentiert 2 für Client-Zertifikate; föderierte Assertions zeigen in der Praxis ebenfalls 2." },
+  aud: { en: "Azure Resource Manager. This token is useless at any other [[api|API]].", de: "Azure Resource Manager. Bei jeder anderen [[api|API]] ist dieses Token wertlos." },
+  iss: { en: "The Example Corp [[tenant|tenant]]. Azure Resource Manager expects v1.0 tokens, so Entra issues this format (sts.windows.net) instead of v2.0.", de: "Der Example-Corp-Tenant. Azure Resource Manager erwartet v1.0-Tokens, darum stellt Entra dieses Format aus (sts.windows.net) statt v2.0." },
+  idp: { en: "Who authenticated expenses-deploy: here the [[tenant|tenant]] itself. In an app-only token it equals iss.", de: "Wer expenses-deploy authentifiziert hat: hier der [[tenant|Tenant]] selbst. In einem App-Token ist das gleich wie iss." },
+  appid: { en: "Client ID of expenses-deploy, the app registration the federated credential belongs to.", de: "Client-ID von expenses-deploy, der App-Registrierung, zu der der Federated Credential gehört." },
+  appidacr: { en: "2: the [[workload|pipeline job]] proved itself as expenses-deploy with a signed assertion (here GitHub's token), not with a secret. Microsoft documents 2 for client certificates; federated assertions show 2 in practice too.", de: "2: Der [[workload|Pipeline-Job]] hat sich als expenses-deploy mit einer signierten Assertion ausgewiesen (hier dem Token von GitHub), nicht mit einem Geheimnis. Microsoft dokumentiert 2 für Client-Zertifikate; föderierte Assertions zeigen in der Praxis ebenfalls 2." },
   oid: { en: "The service principal of expenses-deploy. Azure role assignments are made to this ID.", de: "Der Service Principal von expenses-deploy. Azure-Rollen werden dieser ID zugewiesen." },
   sub: { en: "Same as oid in an app-only token: there is no user.", de: "In einem App-Token gleich wie oid: Es gibt keine Person." },
   ver: { en: "1.0: the format Azure Resource Manager expects.", de: "1.0: das Format, das Azure Resource Manager erwartet." },
@@ -141,16 +141,16 @@ const flow = {
       de: "[[workload|Workloads]], die schon anderswo eine Identität bekommen: GitHub Actions, GitLab, Azure DevOps, Kubernetes Service Accounts, andere Clouds. Überall dort, wo man sonst ein Client Secret oder Zertifikat in der [[ci|CI]] speichern würde.",
     },
     today: {
-      en: "The standard way to deploy from [[github-actions|GitHub Actions]] to Azure (azure/login with client-id, no secret). AWS and Google Cloud offer the same pattern for GitHub tokens.",
-      de: "Der Standardweg, um aus [[github-actions|GitHub Actions]] nach Azure zu deployen (azure/login mit client-id, ohne Secret). AWS und Google Cloud bieten dasselbe Muster für GitHub-Tokens.",
+      en: "The standard way to deploy from [[github-actions|GitHub Actions]] to Azure (azure/login with client-id, no secret). [[aws|AWS]] and Google Cloud offer the same pattern for GitHub tokens.",
+      de: "Der Standardweg, um aus [[github-actions|GitHub Actions]] nach Azure zu deployen (azure/login mit client-id, ohne Secret). [[aws|AWS]] und Google Cloud bieten dasselbe Muster für GitHub-Tokens.",
     },
     crypto: {
       en: "Two issuers, two [[key-pair|key pairs]]: GitHub signs its token with [[rs256|RS256]] and publishes its public keys as a [[jwks|JWKS]]; Entra signs its access token with its own keys. Both key pairs on this page were generated in your browser.",
       de: "Zwei Aussteller, zwei [[key-pair|Schlüsselpaare]]: GitHub signiert sein Token mit [[rs256|RS256]] und veröffentlicht die öffentlichen Schlüssel als [[jwks|JWKS]]; Entra signiert sein Access Token mit eigenen Schlüsseln. Beide Schlüsselpaare auf dieser Seite wurden in deinem Browser erzeugt.",
     },
     libraries: {
-      en: "GitHub Actions: azure/login. Azure CLI: az login --service-principal --federated-token. SDKs: WorkloadIdentityCredential or ClientAssertionCredential in Azure.Identity (.NET, Java, Python, JavaScript).",
-      de: "GitHub Actions: azure/login. Azure CLI: az login --service-principal --federated-token. SDKs: WorkloadIdentityCredential oder ClientAssertionCredential in Azure.Identity (.NET, Java, Python, JavaScript).",
+      en: "GitHub Actions: azure/login. Azure [[cli|CLI]]: az login --service-principal --federated-token. [[sdk|SDKs]]: WorkloadIdentityCredential or ClientAssertionCredential in Azure.Identity (.NET, Java, Python, JavaScript).",
+      de: "GitHub Actions: azure/login. Azure [[cli|CLI]]: az login --service-principal --federated-token. [[sdk|SDKs]]: WorkloadIdentityCredential oder ClientAssertionCredential in Azure.Identity (.NET, Java, Python, JavaScript).",
     },
   },
 
@@ -260,14 +260,9 @@ const flow = {
   },
 
   glossary: {
-    ci: {
-      term: "CI",
-      full: "Continuous integration",
-      text: { en: "Automatic build, test and deployment on every change, run by a service such as GitHub Actions.", de: "Automatisches Bauen, Testen und Deployen bei jeder Änderung, ausgeführt von einem Dienst wie GitHub Actions." },
-    },
     "github-actions": {
       term: "GitHub Actions",
-      text: { en: "GitHub's CI service. A workflow file in the repository says what to run on which event (a push, a pull request).", de: "Der CI-Dienst von GitHub. Eine Workflow-Datei im Repository sagt, was bei welchem Ereignis (Push, Pull Request) laufen soll." },
+      text: { en: "GitHub's [[ci|CI]] service. A workflow file in the repository says what to run on which event (a push, a pull request).", de: "Der [[ci|CI]]-Dienst von GitHub. Eine Workflow-Datei im Repository sagt, was bei welchem Ereignis (Push, Pull Request) laufen soll." },
     },
     runner: {
       term: { en: "Runner (CI runner)", de: "Runner (CI-Runner)" },
@@ -294,17 +289,9 @@ const flow = {
       term: { en: "Client credentials grant", de: "Client Credentials Grant" },
       text: { en: "The OAuth flow without a user: an app proves who it is and gets a token for itself (grant_type=client_credentials).", de: "Der OAuth-Ablauf ohne Person: Eine App weist sich aus und bekommt ein Token für sich selbst (grant_type=client_credentials)." },
     },
-    "client-assertion": {
-      term: { en: "Client assertion", de: "Client Assertion" },
-      text: { en: "A signed JWT that a client sends instead of a password to prove who it is. Here the assertion is GitHub's token itself.", de: "Ein signiertes JWT, das ein Client statt eines Passworts schickt, um zu beweisen, wer er ist. Hier ist die Assertion das Token von GitHub selbst." },
-    },
     "default-scope": {
       term: ".default",
-      text: { en: "A scope that means \"all permissions this app was granted in advance for this resource\". Apps without a user always ask for <resource>/.default.", de: "Ein Scope, der bedeutet: \"alle Berechtigungen, die dieser App für diese Ressource im Voraus gegeben wurden\". Apps ohne Person verlangen immer <Ressource>/.default." },
-    },
-    "service-principal": {
-      term: { en: "Service principal", de: "Service Principal" },
-      text: { en: "The app's identity inside a tenant. Roles and permissions are given to it, and its object ID appears as oid in app tokens.", de: "Die Identität der App in einem Tenant. Rollen und Berechtigungen werden ihr gegeben, und ihre Objekt-ID erscheint in App-Tokens als oid." },
+      text: { en: "A [[scope|scope]] that means \"all permissions this app was granted in advance for this resource\". Apps without a user always ask for <resource>/.default.", de: "Ein [[scope|Scope]], der bedeutet: \"alle Berechtigungen, die dieser App für diese Ressource im Voraus gegeben wurden\". Apps ohne Person verlangen immer <Ressource>/.default." },
     },
     "app-only-token": {
       term: { en: "App-only token", de: "App-Token (app-only)" },
@@ -412,7 +399,7 @@ const flow = {
       to: "runner",
       kind: "internal",
       label: { en: "job starts, may request a token", de: "Job startet, darf ein Token verlangen" },
-      holds: { runner: [{ en: "request URL", de: "Anfrage-URL" }, { en: "request token", de: "Anfrage-Token" }] },
+      holds: { runner: [{ en: "request [[url|URL]]", de: "Anfrage-URL" }, { en: "request token", de: "Anfrage-Token" }] },
       title: { en: `GitHub starts the deploy job for ${run.short.en} on a fresh runner.`, de: `GitHub startet den Deploy-Job für ${run.short.de} auf einem frischen Runner.` },
       detail: {
         en: "The [[workload|workload]] here is a [[github-actions|GitHub Actions]] job. Because the workflow grants id-token: write, GitHub hands the job two values: the address of its token service and a request token that only this job can use. There is no Azure secret in the repository or its settings.",
@@ -464,7 +451,7 @@ const flow = {
         host: "pipelines.actions.githubusercontent.com",
         headers: { Authorization: `Bearer ${short(requestToken, 20)}`, Accept: "application/json" },
       }),
-      wireNote: { en: "Simplified: the runner reads the full address from ACTIONS_ID_TOKEN_REQUEST_URL and appends &audience=…. %3A and %2F are URL encoding for : and /.", de: "Vereinfacht: Der Runner liest die volle Adresse aus ACTIONS_ID_TOKEN_REQUEST_URL und hängt &audience=… an. %3A und %2F sind die URL-Codierung für : und /." } ,
+      wireNote: { en: "Simplified: the runner reads the full address from ACTIONS_ID_TOKEN_REQUEST_URL and appends &audience=…. %3A and %2F are [[url|URL]] encoding for : and /.", de: "Vereinfacht: Der Runner liest die volle Adresse aus ACTIONS_ID_TOKEN_REQUEST_URL und hängt &audience=… an. %3A und %2F sind die [[url|URL]]-Codierung für : und /." } ,
       fields: [
         { name: "/…/idtoken", text: { en: "GitHub's token service for this one job. The address comes from the environment variable ACTIONS_ID_TOKEN_REQUEST_URL.", de: "Der Token-Dienst von GitHub für genau diesen Job. Die Adresse kommt aus der Umgebungsvariable ACTIONS_ID_TOKEN_REQUEST_URL." } },
         { name: "audience=api://AzureADTokenExchange", text: { en: "Who the token is for. GitHub writes it into aud. Entra accepts only tokens with exactly this audience for an exchange.", de: "Für wen das Token ist. GitHub schreibt den Wert in aud. Entra akzeptiert für einen Tausch nur Tokens mit genau diesem Empfänger." } },
@@ -485,8 +472,8 @@ const flow = {
       carries: { en: "signed JWT", de: "signiertes JWT" },
       title: { en: "GitHub returns a signed token that describes this run.", de: "GitHub gibt ein signiertes Token zurück, das diesen Lauf beschreibt." },
       detail: {
-        en: `The token says: repository ${REPO}, ${run.from.en}, workflow deploy, this commit and this run. The claim sub packs the deciding facts into one string. It is a [[jwt|JWT]] [[signature|signed]] with GitHub's own key, not Entra's, and it expires within minutes.`,
-        de: `Das Token sagt: Repository ${REPO}, ${run.from.de}, Workflow deploy, dieser Commit und dieser Lauf. Der Claim sub fasst die entscheidenden Fakten in einer Zeichenkette zusammen. Es ist ein [[jwt|JWT]], [[signature|signiert]] mit dem eigenen Schlüssel von GitHub, nicht mit dem von Entra, und es läuft nach wenigen Minuten ab.`,
+        en: `The token says: repository ${REPO}, ${run.from.en}, workflow deploy, this commit and this run. The [[claim|claim]] sub packs the deciding facts into one string. It is a [[jwt|JWT]] [[signature|signed]] with GitHub's own key, not Entra's, and it expires within minutes.`,
+        de: `Das Token sagt: Repository ${REPO}, ${run.from.de}, Workflow deploy, dieser Commit und dieser Lauf. Der [[claim|Claim]] sub fasst die entscheidenden Fakten in einer Zeichenkette zusammen. Es ist ein [[jwt|JWT]], [[signature|signiert]] mit dem eigenen Schlüssel von GitHub, nicht mit dem von Entra, und es läuft nach wenigen Minuten ab.`,
       },
       wire: response({ status: "200 OK", headers: { "Content-Type": "application/json" }, body: json({ value: short(ghToken, 40) }) }),
       wireNote: { en: "Token shortened here; open it in full below.", de: "Token hier gekürzt; unten in voller Länge." },
@@ -506,8 +493,8 @@ const flow = {
       carries: { en: "client_assertion = GitHub token", de: "client_assertion = GitHub-Token" },
       title: { en: "The runner asks Entra for a token and presents GitHub's token instead of a secret.", de: "Der Runner verlangt bei Entra ein Token und zeigt das Token von GitHub statt eines Secrets." },
       detail: {
-        en: "This is the [[client-credentials|client credentials grant]], sent to Entra's [[token-endpoint|token endpoint]]. The only difference to the classic case: the [[client-assertion|client assertion]] is not signed by the app's own certificate but by GitHub. The [[scope]] names Azure Resource Manager.",
-        de: "Das ist der [[client-credentials|Client Credentials Grant]], geschickt an den [[token-endpoint|Token-Endpunkt]] von Entra. Der einzige Unterschied zum klassischen Fall: Die [[client-assertion|Client Assertion]] ist nicht mit dem eigenen Zertifikat der App signiert, sondern von GitHub. Der [[scope|Scope]] nennt Azure Resource Manager.",
+        en: "This is the [[client-credentials|client credentials grant]], sent to Entra's [[token-endpoint|token endpoint]]. The only difference to the classic case: the [[client-assertion|client assertion]] is not signed with a certificate of expenses-deploy but by GitHub. The [[scope]] names Azure Resource Manager.",
+        de: "Das ist der [[client-credentials|Client Credentials Grant]], geschickt an den [[token-endpoint|Token-Endpunkt]] von Entra. Der einzige Unterschied zum klassischen Fall: Die [[client-assertion|Client Assertion]] ist nicht mit einem Zertifikat von expenses-deploy signiert, sondern von GitHub. Der [[scope|Scope]] nennt Azure Resource Manager.",
       },
       wire: request({
         method: "POST",
@@ -526,8 +513,8 @@ const flow = {
       fields: [
         { name: "client_id", text: { en: `The [[client-id|client ID]] of ${DEPLOY_APP.name}: which app wants a token.`, de: `Die [[client-id|Client-ID]] von ${DEPLOY_APP.name}: welche App ein Token will.` } },
         { name: "grant_type=client_credentials", text: { en: "\"I am an app and want a token for myself\", without a person.", de: "\"Ich bin eine App und will ein Token für mich selbst\", ohne Person." } },
-        { name: "scope=https://management.azure.com/.default", text: { en: "A token for Azure Resource Manager, with all permissions granted to the app in advance ([[default-scope|.default]]). Exactly one resource per request.", de: "Ein Token für Azure Resource Manager, mit allen Berechtigungen, die der App im Voraus gegeben wurden ([[default-scope|.default]]). Genau eine Ressource pro Anfrage." } },
-        { name: "client_assertion_type", text: { en: "Says that the app proves itself with a signed JWT (jwt-bearer), not with a secret.", de: "Sagt, dass sich die App mit einem signierten JWT ausweist (jwt-bearer), nicht mit einem Secret." } },
+        { name: "scope=https://management.azure.com/.default", text: { en: "A token for Azure Resource Manager, with all permissions granted to expenses-deploy in advance ([[default-scope|.default]]). Exactly one resource per request.", de: "Ein Token für Azure Resource Manager, mit allen Berechtigungen, die expenses-deploy im Voraus gegeben wurden ([[default-scope|.default]]). Genau eine Ressource pro Anfrage." } },
+        { name: "client_assertion_type", text: { en: "Says that the [[workload|pipeline job]] proves itself as expenses-deploy with a signed [[jwt|JWT]] (jwt-bearer), not with a secret.", de: "Sagt, dass sich der [[workload|Pipeline-Job]] als expenses-deploy mit einem signierten [[jwt|JWT]] ausweist (jwt-bearer), nicht mit einem Secret." } },
         { name: "client_assertion", text: { en: "The proof itself: GitHub's token, unchanged. Entra checks it against the [[federated-credential|federated credential]].", de: "Der Nachweis selbst: das Token von GitHub, unverändert. Entra prüft es gegen den [[federated-credential|Federated Credential]]." } },
       ],
       achieved: { en: "Entra has a request for expenses-deploy, backed by GitHub's proof instead of a secret.", de: "Entra hat eine Anfrage für expenses-deploy, gestützt auf den Nachweis von GitHub statt auf ein Secret." },
@@ -570,7 +557,7 @@ const flow = {
       wireNote: { en: "The modulus n is shortened. This key was generated in your browser and signed the GitHub token on this page.", de: "Der Modulus n ist gekürzt. Dieser Schlüssel wurde in deinem Browser erzeugt und hat das GitHub-Token auf dieser Seite signiert." },
       fields: [
         { name: "kid", text: { en: "Name of the key. The GitHub token's header names the same kid, so Entra knows which key to use.", de: "Name des Schlüssels. Der Header des GitHub-Tokens nennt dieselbe kid, so weiss Entra, welchen Schlüssel es nehmen muss." } },
-        { name: "n, e", text: { en: "The public key itself (RSA modulus and exponent). It can check signatures, but not create them.", de: "Der öffentliche Schlüssel selbst (RSA-Modulus und Exponent). Er kann Signaturen prüfen, aber keine erzeugen." } },
+        { name: "n, e", text: { en: "The public key itself ([[rsa|RSA]] modulus and exponent). It can check signatures, but not create them.", de: "Der öffentliche Schlüssel selbst ([[rsa|RSA]]-Modulus und Exponent). Er kann Signaturen prüfen, aber keine erzeugen." } },
       ],
       achieved: { en: "Entra can check GitHub's signature.", de: "Entra kann die Signatur von GitHub prüfen." },
       terms: ["key-pair"],
@@ -583,8 +570,8 @@ const flow = {
       label: { en: "check GitHub's signature", de: "Signatur von GitHub prüfen" },
       title: { en: "Entra checks the signature with GitHub's key, and the token's lifetime.", de: "Entra prüft die Signatur mit dem Schlüssel von GitHub, dazu die Gültigkeit des Tokens." },
       detail: {
-        en: "The kid in the token header names the key in GitHub's JWKS. Then exp and nbf: a GitHub token older than a few minutes is refused. This is [[validation|token validation]], done by Entra for a token it did not issue.",
-        de: "Die kid im Token-Header nennt den Schlüssel in der JWKS von GitHub. Dann exp und nbf: Ein GitHub-Token, das älter als ein paar Minuten ist, wird abgelehnt. Das ist [[validation|Token-Validierung]], hier durch Entra für ein Token, das es nicht selbst ausgestellt hat.",
+        en: "The kid in the token header names the key in GitHub's [[jwks|JWKS]]. Then exp and nbf: a GitHub token older than a few minutes is refused. This is [[validation|token validation]], done by Entra for a token it did not issue.",
+        de: "Die kid im Token-Header nennt den Schlüssel in der [[jwks|JWKS]] von GitHub. Dann exp und nbf: Ein GitHub-Token, das älter als ein paar Minuten ist, wird abgelehnt. Das ist [[validation|Token-Validierung]], hier durch Entra für ein Token, das es nicht selbst ausgestellt hat.",
       },
       widget: "verify",
       verifyToken: ghToken,
@@ -644,8 +631,8 @@ const flow = {
         channel: "back",
         label: { en: "400 AADSTS70021", de: "400 AADSTS70021" },
         title: {
-          en: "Entra refuses with AADSTS70021 (no matching federated credential). The run gets no Azure token and the deploy step fails.",
-          de: "Entra lehnt mit AADSTS70021 ab (kein passender Federated Credential). Der Lauf bekommt kein Azure-Token, und der Deploy-Schritt schlägt fehl.",
+          en: "Entra refuses with [[aadsts|AADSTS70021]] (no matching federated credential). The run gets no Azure token and the deploy step fails.",
+          de: "Entra lehnt mit [[aadsts|AADSTS70021]] ab (kein passender Federated Credential). Der Lauf bekommt kein Azure-Token, und der Deploy-Schritt schlägt fehl.",
         },
         detail: run.event === "pull_request"
           ? {
@@ -665,7 +652,7 @@ const flow = {
           }),
         }),
         fields: [
-          { name: "400 Bad Request", text: { en: "HTTP status: the request was refused, here because the proof does not fit any rule.", de: "HTTP-Status: Die Anfrage wurde abgelehnt, hier weil der Nachweis zu keiner Regel passt." } },
+          { name: "400 Bad Request", text: { en: "[[http|HTTP]] status: the request was refused, here because the proof does not fit any rule.", de: "[[http|HTTP]]-Status: Die Anfrage wurde abgelehnt, hier weil der Nachweis zu keiner Regel passt." } },
           { name: "AADSTS70021", text: { en: "Entra's code for \"no matching federated credential\". The message lists issuer, subject and audience of the token, so you can compare them with the credential.", de: "Der Code von Entra für \"kein passender Federated Credential\". Die Meldung nennt Issuer, Subject und Audience des Tokens, damit man sie mit dem Credential vergleichen kann." } },
         ],
         achieved: { en: `A run for ${run.short.en} cannot deploy, although its GitHub token is perfectly valid.`, de: `Ein Lauf für ${run.short.de} kann nicht deployen, obwohl sein GitHub-Token völlig gültig ist.` },
@@ -746,8 +733,8 @@ const flow = {
       holds: { arm: [{ en: "caller: expenses-deploy", de: "Aufrufer: expenses-deploy" }] },
       title: { en: "Azure Resource Manager checks the Entra token and looks up the role assignment.", de: "Azure Resource Manager prüft das Entra-Token und schaut die Rollenzuweisung nach." },
       detail: {
-        en: `First the token: [[signature]] with Entra's key (kept from Entra's JWKS, shown here), [[issuer]], [[audience]] and lifetime. Then the permission: the token carries no Azure roles. Azure looks up what the service principal (oid) is assigned ([[azure-rbac|Azure RBAC]]). expenses-deploy is Contributor on ${RESOURCE_GROUP}, so it may deploy there and nowhere else.`,
-        de: `Zuerst das Token: [[signature|Signatur]] mit dem Schlüssel von Entra (aus der JWKS von Entra zwischengespeichert, hier gezeigt), [[issuer|Aussteller]], [[audience|Empfänger]] und Gültigkeit. Dann die Berechtigung: Das Token enthält keine Azure-Rollen. Azure schaut nach, was dem Service Principal (oid) zugewiesen ist ([[azure-rbac|Azure RBAC]]). expenses-deploy ist Contributor auf ${RESOURCE_GROUP}, darf also dort deployen und nirgends sonst.`,
+        en: `First the token: [[signature]] with Entra's key (kept from Entra's [[jwks|JWKS]], shown here), [[issuer]], [[audience]] and lifetime. Then the permission: the token carries no Azure roles. Azure looks up what the service principal (oid) is assigned ([[azure-rbac|Azure RBAC]]). expenses-deploy is Contributor on ${RESOURCE_GROUP}, so it may deploy there and nowhere else.`,
+        de: `Zuerst das Token: [[signature|Signatur]] mit dem Schlüssel von Entra (aus der [[jwks|JWKS]] von Entra zwischengespeichert, hier gezeigt), [[issuer|Aussteller]], [[audience|Empfänger]] und Gültigkeit. Dann die Berechtigung: Das Token enthält keine Azure-Rollen. Azure schaut nach, was dem Service Principal (oid) zugewiesen ist ([[azure-rbac|Azure RBAC]]). expenses-deploy ist Contributor auf ${RESOURCE_GROUP}, darf also dort deployen und nirgends sonst.`,
       },
       widget: "verify",
       verifyToken: armToken,
@@ -779,7 +766,7 @@ const flow = {
         body: json({ name: `expenses-api-${CI.runNumber}`, properties: { provisioningState: "Accepted" } }),
       }),
       fields: [
-        { name: "201 Created", text: { en: "HTTP status: the deployment was created.", de: "HTTP-Status: Das Deployment wurde angelegt." } },
+        { name: "201 Created", text: { en: "[[http|HTTP]] status: the deployment was created.", de: "[[http|HTTP]]-Status: Das Deployment wurde angelegt." } },
         { name: "provisioningState: Accepted", text: { en: "Azure has accepted the deployment and now builds the resources in the background.", de: "Azure hat das Deployment angenommen und baut die Ressourcen jetzt im Hintergrund." } },
       ],
       achieved: { en: "Deployed with Azure rights, without a single stored secret.", de: "Mit Azure-Rechten deployt, ohne ein einziges gespeichertes Secret." },

@@ -13,16 +13,16 @@ export const GLOSSARY = {
   },
   "user-agent": {
     term: { en: "User agent", de: "User Agent" },
-    text: { en: "The browser. It carries the user back and forth between the app and the identity provider (redirects) and can see everything that is in a URL.", de: "Der Browser. Er trägt die Benutzerin zwischen App und Identity Provider hin und her (Redirects) und sieht alles, was in einer URL steht." },
+    text: { en: "The browser. It carries the user back and forth between the app and the identity provider (redirects) and can see everything that is in a [[url|URL]].", de: "Der Browser. Er trägt die Benutzerin zwischen App und Identity Provider hin und her (Redirects) und sieht alles, was in einer [[url|URL]] steht." },
   },
   "public-client": {
     term: { en: "Public client", de: "Public Client" },
     text: { en: "An app that cannot keep a secret, because its code runs on the user's device and anyone can read it: single-page apps, mobile apps, command-line tools.", de: "Eine App, die kein Geheimnis bewahren kann, weil ihr Code auf dem Gerät der Benutzerin läuft und jeder ihn lesen kann: Single-Page-Apps, Mobile Apps, Kommandozeilen-Tools." },
-    why: { en: "It cannot prove which app it is. PKCE at least ensures that only whoever started a sign-in can redeem its code.", de: "Sie kann nicht beweisen, welche App sie ist. PKCE stellt wenigstens sicher, dass nur einlösen kann, wer eine Anmeldung gestartet hat." },
+    why: { en: "It cannot prove which app it is. [[pkce|PKCE]] at least ensures that only whoever started a sign-in can redeem its code.", de: "Sie kann nicht beweisen, welche App sie ist. [[pkce|PKCE]] stellt wenigstens sicher, dass nur einlösen kann, wer eine Anmeldung gestartet hat." },
   },
   "confidential-client": {
     term: { en: "Confidential client", de: "Confidential Client" },
-    text: { en: "An app that runs on a server the user cannot look into, so it can keep a secret or a private key safe: a web backend, a BFF, a background job.", de: "Eine App, die auf einem Server läuft, in den die Benutzerin nicht hineinsieht. Sie kann ein Geheimnis oder einen privaten Schlüssel sicher aufbewahren: ein Web-Backend, ein BFF, ein Hintergrundjob." },
+    text: { en: "An app that runs on a server the user cannot look into, so it can keep a secret or a private key safe: a web [[backend|backend]], a [[bff|BFF]], a background job.", de: "Eine App, die auf einem Server läuft, in den die Benutzerin nicht hineinsieht. Sie kann ein Geheimnis oder einen privaten Schlüssel sicher aufbewahren: ein Web-Backend, ein [[bff|BFF]], ein Hintergrundjob." },
   },
   "authorization-server": {
     term: { en: "Authorization server", de: "Authorization Server" },
@@ -31,12 +31,12 @@ export const GLOSSARY = {
   idp: {
     term: { en: "Identity provider (IdP)", de: "Identity Provider (IdP)" },
     full: "Identity provider",
-    text: { en: "The system that knows the users and signs them in: it holds accounts, passwords or passkeys, MFA and groups. In OpenID Connect it is called the OpenID Provider. Here: Microsoft Entra ID.", de: "Das System, das die Benutzer kennt und sie anmeldet: Es verwaltet Konten, Passwörter oder Passkeys, MFA und Gruppen. In OpenID Connect heisst es OpenID Provider. Hier: Microsoft Entra ID." },
+    text: { en: "The system that knows the users and signs them in: it holds accounts, passwords or passkeys, [[mfa|MFA]] and groups. In OpenID Connect it is called the OpenID Provider. Here: Microsoft Entra ID.", de: "Das System, das die Benutzer kennt und sie anmeldet: Es verwaltet Konten, Passwörter oder Passkeys, [[mfa|MFA]] und Gruppen. In OpenID Connect heisst es OpenID Provider. Hier: Microsoft Entra ID." },
     why: { en: "Apps do not have to store passwords themselves; they trust the IdP's signed statement instead.", de: "Apps müssen selbst keine Passwörter speichern; sie vertrauen stattdessen der signierten Aussage des IdP." },
   },
   "resource-server": {
     term: { en: "Resource server", de: "Resource Server" },
-    text: { en: "An API that protects data and only answers requests that carry a valid access token. Here: the Expenses API.", de: "Eine API, die Daten schützt und nur Anfragen mit einem gültigen Access Token beantwortet. Hier: die Expenses API." },
+    text: { en: "An [[api|API]] that protects data and only answers requests that carry a valid access token. Here: the Expenses API.", de: "Eine [[api|API]], die Daten schützt und nur Anfragen mit einem gültigen Access Token beantwortet. Hier: die Expenses API." },
   },
   daemon: {
     term: { en: "Daemon", de: "Daemon" },
@@ -49,11 +49,11 @@ export const GLOSSARY = {
   },
   "app-registration": {
     term: { en: "App registration", de: "App-Registrierung" },
-    text: { en: "The entry that makes an app known to Entra ID: its client ID, its redirect URIs, which permissions it needs and, for APIs, which permissions and roles it offers.", de: "Der Eintrag, mit dem eine App Entra ID bekannt gemacht wird: Client-ID, Redirect-URIs, benötigte Berechtigungen und, bei APIs, welche Berechtigungen und Rollen sie anbietet." },
+    text: { en: "The entry that makes an app known to Entra ID: its client ID, its redirect URIs, which permissions it needs and, for [[api|APIs]], which permissions and roles it offers.", de: "Der Eintrag, mit dem eine App Entra ID bekannt gemacht wird: Client-ID, Redirect-URIs, benötigte Berechtigungen und, bei [[api|APIs]], welche Berechtigungen und Rollen sie anbietet." },
   },
   "client-id": {
     term: { en: "Client ID", de: "Client-ID" },
-    text: { en: "The public ID of an app registration, a GUID like c1a5e7d2-…. It is not a secret: it only says which app is asking.", de: "Die öffentliche ID einer App-Registrierung, eine GUID wie c1a5e7d2-…. Sie ist kein Geheimnis, sie sagt nur, welche App anfragt." },
+    text: { en: "The public ID of an app registration, a [[guid|GUID]] like c1a5e7d2-…. It is not a secret: it only says which app is asking.", de: "Die öffentliche ID einer App-Registrierung, eine [[guid|GUID]] wie c1a5e7d2-…. Sie ist kein Geheimnis, sie sagt nur, welche App anfragt." },
   },
   group: {
     term: { en: "Security group", de: "Sicherheitsgruppe" },
@@ -63,22 +63,22 @@ export const GLOSSARY = {
   spa: {
     term: "SPA",
     full: "Single-page application",
-    text: { en: "A web app that runs entirely as JavaScript in the browser and talks to its API directly. Here: Example Expenses. As a public client it cannot keep a secret.", de: "Eine Web-App, die ganz als JavaScript im Browser läuft und direkt mit ihrer API spricht. Hier: Example Expenses. Als Public Client kann sie kein Geheimnis bewahren." },
+    text: { en: "A web app that runs entirely as JavaScript in the browser and talks to its [[api|API]] directly. Here: Example Expenses. As a public client it cannot keep a secret.", de: "Eine Web-App, die ganz als JavaScript im Browser läuft und direkt mit ihrer [[api|API]] spricht. Hier: Example Expenses. Als Public Client kann sie kein Geheimnis bewahren." },
   },
   bff: {
     term: "BFF",
     full: "Backend for Frontend",
-    text: { en: "A small server that belongs to one web app. It runs the sign-in and keeps the tokens on the server; the browser only gets a session cookie.", de: "Ein kleiner Server, der zu genau einer Web-App gehört. Er führt die Anmeldung durch und behält die Tokens auf dem Server; der Browser bekommt nur ein Sitzungs-Cookie." },
+    text: { en: "A small server that belongs to one web app. It runs the sign-in and keeps the tokens on the server; the browser only gets a session [[cookie|cookie]].", de: "Ein kleiner Server, der zu genau einer Web-App gehört. Er führt die Anmeldung durch und behält die Tokens auf dem Server; der Browser bekommt nur ein Sitzungs-Cookie." },
     why: { en: "Malicious script in the browser finds no token to steal.", de: "Bösartiges Script im Browser findet kein Token zum Stehlen." },
   },
   cli: {
     term: "CLI",
     full: { en: "Command-line interface", de: "Kommandozeilen-Programm" },
-    text: { en: "A program you use by typing commands in a terminal, such as az or gh. Often it runs where no browser can open, for example on a server over SSH.", de: "Ein Programm, das man über Befehle im Terminal bedient, etwa az oder gh. Oft läuft es dort, wo sich kein Browser öffnen lässt, zum Beispiel auf einem Server über SSH." },
+    text: { en: "A program you use by typing commands in a terminal, such as az or gh. Often it runs where no browser can open, for example on a server over [[ssh|SSH]].", de: "Ein Programm, das man über Befehle im Terminal bedient, etwa az oder gh. Oft läuft es dort, wo sich kein Browser öffnen lässt, zum Beispiel auf einem Server über [[ssh|SSH]]." },
   },
   workload: {
     term: "Workload",
-    text: { en: "Software that runs without a person: a CI pipeline, a container, a cloud function. In Entra it gets an identity of its own (workload identity).", de: "Software, die ohne Person läuft: eine CI-Pipeline, ein Container, eine Cloud-Funktion. In Entra bekommt sie eine eigene Identität (Workload Identity)." },
+    text: { en: "Software that runs without a person: a [[ci|CI]] pipeline, a container, a cloud function. In Entra it gets an identity of its own (workload identity).", de: "Software, die ohne Person läuft: eine [[ci|CI]]-Pipeline, ein Container, eine Cloud-Funktion. In Entra bekommt sie eine eigene Identität (Workload Identity)." },
   },
   "external-issuer": {
     term: { en: "External issuer", de: "Externer Aussteller" },
@@ -86,15 +86,15 @@ export const GLOSSARY = {
   },
   "microsoft-graph": {
     term: "Microsoft Graph",
-    text: { en: "Microsoft's API for Microsoft 365 data: users, mail, calendars, files. It is a resource server like any other and accepts only tokens issued for it.", de: "Die API von Microsoft für Microsoft-365-Daten: Benutzer, Mail, Kalender, Dateien. Sie ist ein Resource Server wie jeder andere und akzeptiert nur Tokens, die für sie ausgestellt wurden." },
+    text: { en: "Microsoft's [[api|API]] for Microsoft 365 data: users, mail, calendars, files. It is a resource server like any other and accepts only tokens issued for it.", de: "Die [[api|API]] von Microsoft für Microsoft-365-Daten: Benutzer, Mail, Kalender, Dateien. Sie ist ein Resource Server wie jeder andere und akzeptiert nur Tokens, die für sie ausgestellt wurden." },
   },
   arm: {
     term: "Azure Resource Manager (ARM)",
-    text: { en: "The API through which everything in Azure is created and changed: deployments, resource groups, settings.", de: "Die API, über die in Azure alles angelegt und geändert wird: Deployments, Ressourcengruppen, Einstellungen." },
+    text: { en: "The [[api|API]] through which everything in Azure is created and changed: deployments, resource groups, settings.", de: "Die [[api|API]], über die in Azure alles angelegt und geändert wird: Deployments, Ressourcengruppen, Einstellungen." },
   },
   "client-assertion": {
     term: { en: "Client assertion", de: "Client Assertion" },
-    text: { en: "A short JWT an app signs with its own private key to prove its identity at the token endpoint (private_key_jwt, RFC 7523). It replaces a client secret: the key itself never travels.", de: "Ein kurzes JWT, das eine App mit ihrem eigenen privaten Schlüssel signiert, um sich am Token-Endpunkt auszuweisen (private_key_jwt, RFC 7523). Es ersetzt ein Client Secret: Der Schlüssel selbst reist nie mit." },
+    text: { en: "A short [[jwt|JWT]] an app signs with its own private key to prove its identity at the token endpoint (private_key_jwt, [[rfc|RFC]] 7523). It replaces a client secret: the key itself never travels.", de: "Ein kurzes [[jwt|JWT]], das eine App mit ihrem eigenen privaten Schlüssel signiert, um sich am Token-Endpunkt auszuweisen (private_key_jwt, [[rfc|RFC]] 7523). Es ersetzt ein Client Secret: Der Schlüssel selbst reist nie mit." },
     why: { en: "A captured assertion expires within minutes and is only accepted by Entra; a leaked secret works until someone revokes it.", de: "Eine abgefangene Assertion läuft nach Minuten ab und gilt nur bei Entra; ein geleaktes Secret funktioniert, bis jemand es widerruft." },
   },
   certificate: {
@@ -107,12 +107,132 @@ export const GLOSSARY = {
   },
   "service-principal": {
     term: { en: "Service principal", de: "Service Principal" },
-    text: { en: "The identity of an app inside one tenant. Roles and permissions are granted to it, and its object ID appears as oid in the app's tokens.", de: "Die Identität einer App in einem Tenant. Ihm werden Rollen und Berechtigungen erteilt, und seine Objekt-ID erscheint als oid in den Tokens der App." },
+    text: { en: "The identity of an app inside one [[tenant|tenant]]. Roles and permissions are granted to it, and its object ID appears as oid in the app's tokens.", de: "Die Identität einer App in einem [[tenant|Tenant]]. Ihm werden Rollen und Berechtigungen erteilt, und seine Objekt-ID erscheint als oid in den Tokens der App." },
+  },
+  // Everyday web and IT terms, for readers from outside the field
+  api: {
+    term: "API",
+    full: "Application Programming Interface",
+    text: { en: "An interface through which programs talk to each other, here over [[http|HTTP]]: an app sends a request to an address such as /reports and gets data back.", de: "Eine Schnittstelle, über die Programme miteinander sprechen, hier über [[http|HTTP]]: Eine App schickt eine Anfrage an eine Adresse wie /reports und erhält Daten zurück." },
+  },
+  url: {
+    term: "URL",
+    full: "Uniform Resource Locator",
+    text: { en: "A web address such as https://expenses.example.com/reports. Everything after the ? are parameters, everything after the # a fragment that browsers never send to the server.", de: "Eine Webadresse wie https://expenses.example.com/reports. Alles nach dem ? sind Parameter, alles nach dem # ein Fragment, das Browser nie an den Server schicken." },
+  },
+  uri: {
+    term: "URI",
+    full: "Uniform Resource Identifier",
+    text: { en: "The general name for addresses and identifiers like [[url|URLs]]. A redirect URI is a URL; api://… is a URI that only identifies, it cannot be opened.", de: "Der Oberbegriff für Adressen und Kennungen wie [[url|URLs]]. Eine Redirect-URI ist eine URL; api://… ist eine URI, die nur benennt und sich nicht öffnen lässt." },
+  },
+  http: {
+    term: "HTTP / HTTPS",
+    full: "Hypertext Transfer Protocol (Secure)",
+    text: { en: "The protocol of the web: a request (method, address, headers, body) and an answer (status code, headers, body). HTTPS is the same, encrypted with [[tls|TLS]].", de: "Das Protokoll des Webs: eine Anfrage (Methode, Adresse, Header, Inhalt) und eine Antwort (Statuscode, Header, Inhalt). HTTPS ist dasselbe, mit [[tls|TLS]] verschlüsselt." },
+  },
+  "http-method": {
+    term: { en: "HTTP methods (GET, POST, PUT)", de: "HTTP-Methoden (GET, POST, PUT)" },
+    text: { en: "The verb of an [[http|HTTP]] request. GET reads something, POST sends data (for example a form or a token request), PUT creates or replaces something at an address.", de: "Das Verb einer [[http|HTTP]]-Anfrage. GET liest etwas, POST schickt Daten (etwa ein Formular oder eine Token-Anfrage), PUT legt etwas an einer Adresse an oder ersetzt es." },
+  },
+  "http-header": {
+    term: { en: "HTTP header", de: "HTTP-Header" },
+    text: { en: "A named line of extra information in an [[http|HTTP]] request or answer, such as Authorization (the token), Content-Type (the format) or Set-Cookie.", de: "Eine benannte Zeile mit Zusatzinformation in einer [[http|HTTP]]-Anfrage oder -Antwort, etwa Authorization (das Token), Content-Type (das Format) oder Set-Cookie." },
+  },
+  endpoint: {
+    term: { en: "Endpoint", de: "Endpunkt" },
+    text: { en: "A fixed address of a service that accepts a certain kind of request, for example Entra's /authorize for sign-in and /token for tokens.", de: "Eine feste Adresse eines Dienstes, die eine bestimmte Art von Anfrage annimmt, etwa /authorize von Entra für die Anmeldung und /token für Tokens." },
+  },
+  json: {
+    term: "JSON",
+    full: "JavaScript Object Notation",
+    text: { en: "A simple text format for data: names and values in curly braces, such as {\"name\": \"Mia\"}. Token payloads and most [[api|API]] answers use it.", de: "Ein einfaches Textformat für Daten: Namen und Werte in geschweiften Klammern, etwa {\"name\": \"Mia\"}. Token-Inhalte und die meisten [[api|API]]-Antworten verwenden es." },
+  },
+  backend: {
+    term: "Backend",
+    text: { en: "The part of an application that runs on a server, out of the user's reach. The frontend is the part in the browser or on the device.", de: "Der Teil einer Anwendung, der auf einem Server läuft, ausserhalb der Reichweite der Benutzer. Das Frontend ist der Teil im Browser oder auf dem Gerät." },
+  },
+  cookie: {
+    term: "Cookie",
+    text: { en: "A small piece of data a website stores in the browser; the browser sends it back with every request to that site. Used here for sessions.", de: "Ein kleines Datenstück, das eine Website im Browser ablegt; der Browser schickt es bei jeder Anfrage an diese Website mit. Hier für Sitzungen verwendet." },
+    why: { en: "In the [[bff|BFF]] flow the session cookie carries only a random session ID, no token.", de: "Im [[bff|BFF]]-Ablauf trägt das Sitzungs-Cookie nur eine zufällige Sitzungs-ID, kein Token." },
+  },
+  token: {
+    term: "Token",
+    text: { en: "A digital pass: a string that stands for a sign-in or a permission. Whoever presents it is let in, which is why access tokens are short-lived and signed.", de: "Ein digitaler Ausweis: eine Zeichenkette, die für eine Anmeldung oder eine Berechtigung steht. Wer es vorzeigt, wird eingelassen; darum sind Access Tokens kurzlebig und signiert." },
+  },
+  rfc: {
+    term: "RFC",
+    full: "Request for Comments",
+    text: { en: "The numbered documents in which the IETF publishes internet standards and best practices. OAuth 2.0 is RFC 6749, [[pkce|PKCE]] is RFC 7636, device code is RFC 8628.", de: "Die nummerierten Dokumente, in denen die IETF Internet-Standards und bewährte Praktiken veröffentlicht. OAuth 2.0 ist RFC 6749, [[pkce|PKCE]] ist RFC 7636, Device Code ist RFC 8628." },
+  },
+  msal: {
+    term: "MSAL",
+    full: "Microsoft Authentication Library",
+    text: { en: "Microsoft's sign-in library for apps (JavaScript, .NET, Java, Python and more). It runs the OAuth flows, stores tokens and renews them.", de: "Die Anmelde-Bibliothek von Microsoft für Apps (JavaScript, .NET, Java, Python und mehr). Sie führt die OAuth-Abläufe aus, speichert Tokens und erneuert sie." },
+  },
+  sdk: {
+    term: "SDK",
+    full: "Software Development Kit",
+    text: { en: "A ready-made library and tools from a vendor that make it easier to use its service from your own code.", de: "Eine fertige Bibliothek mit Werkzeugen eines Anbieters, die es erleichtert, seinen Dienst aus eigenem Code zu nutzen." },
+  },
+  guid: {
+    term: "GUID",
+    full: "Globally Unique Identifier",
+    text: {
+      en: "A long ID number that a program generates at random, written as 32 characters (digits and the letters a to f) in five groups, such as 8f2c6d1e-4b7a-4e0f-9c3d-2a5b7e1f6c90. There are so many possible values that two programs never produce the same one by chance, so no central list is needed. Microsoft says GUID; the standard name is UUID.",
+      de: "Eine lange ID-Nummer, die ein Programm zufällig erzeugt, geschrieben als 32 Zeichen (Ziffern und die Buchstaben a bis f) in fünf Gruppen, etwa 8f2c6d1e-4b7a-4e0f-9c3d-2a5b7e1f6c90. Es gibt so viele mögliche Werte, dass zwei Programme nie zufällig dieselbe erzeugen; eine zentrale Liste braucht es deshalb nicht. Microsoft sagt GUID, der Standardname ist UUID.",
+    },
+    why: {
+      en: "Entra gives every tenant, app, user, group and role such an ID. Names can change or repeat; the GUID stays the same, so tokens and configuration refer to the GUID. That is why the tenant ID appears in the sign-in address and client_id is a GUID.",
+      de: "Entra gibt jedem Tenant, jeder App, jedem Benutzer, jeder Gruppe und jeder Rolle eine solche ID. Namen können sich ändern oder doppelt vorkommen, die GUID bleibt gleich; Tokens und Konfiguration verweisen deshalb auf die GUID. Darum steht die Tenant-ID in der Anmeldeadresse, und client_id ist eine GUID.",
+    },
+  },
+  rsa: {
+    term: "RSA",
+    text: { en: "The best-known public-key method, named after Rivest, Shamir and Adleman. A private key signs, the matching public key checks.", de: "Das bekannteste Public-Key-Verfahren, benannt nach Rivest, Shamir und Adleman. Ein privater Schlüssel signiert, der passende öffentliche prüft." },
+  },
+  ps256: {
+    term: "PS256",
+    text: { en: "[[rsa|RSA]] signature over a [[sha256|SHA-256]] [[hash|hash]], using the newer PSS scheme instead of the older one in [[rs256|RS256]]. Microsoft recommends it for client assertions.", de: "[[rsa|RSA]]-Signatur über einen [[sha256|SHA-256]]-Hash, mit dem neueren PSS-Verfahren statt des älteren aus [[rs256|RS256]]. Microsoft empfiehlt sie für Client Assertions." },
+  },
+  ssh: {
+    term: "SSH",
+    full: "Secure Shell",
+    text: { en: "An encrypted way to work on a remote computer through a terminal. There is no browser there; device code is one way to sign in anyway.", de: "Ein verschlüsselter Weg, über ein Terminal auf einem entfernten Rechner zu arbeiten. Dort gibt es keinen Browser; Device Code ist ein Weg, sich trotzdem anzumelden." },
+  },
+  ci: {
+    term: "CI/CD",
+    full: "Continuous Integration / Continuous Delivery",
+    text: { en: "Automated pipelines that build, test and deploy code on every change, for example GitHub Actions.", de: "Automatische Abläufe (Pipelines), die Code bei jeder Änderung bauen, testen und ausliefern, etwa GitHub Actions." },
+  },
+  vm: {
+    term: "VM",
+    full: "Virtual Machine",
+    text: { en: "A computer simulated in software, for example a server rented in the cloud.", de: "Ein in Software nachgebildeter Rechner, etwa ein in der Cloud gemieteter Server." },
+  },
+  csv: {
+    term: "CSV",
+    full: "Comma-Separated Values",
+    text: { en: "A simple table format: one line per row, values separated by commas. Spreadsheets open it.", de: "Ein einfaches Tabellenformat: eine Zeile pro Datensatz, Werte durch Kommas getrennt. Tabellenprogramme öffnen es." },
+  },
+  iot: {
+    term: "IoT",
+    full: "Internet of Things",
+    text: { en: "Networked devices without a keyboard or a usable browser: sensors, smart TVs, household appliances.", de: "Vernetzte Geräte ohne Tastatur oder brauchbaren Browser: Sensoren, Smart-TVs, Haushaltsgeräte." },
+  },
+  "azure-ad": {
+    term: "Azure AD",
+    text: { en: "The former name of Microsoft Entra ID (until 2023). Many error codes and documents still use it.", de: "Der frühere Name von Microsoft Entra ID (bis 2023). Viele Fehlercodes und Dokumente verwenden ihn noch." },
+  },
+  aws: {
+    term: "AWS",
+    full: "Amazon Web Services",
+    text: { en: "Amazon's cloud platform, comparable to Microsoft Azure.", de: "Die Cloud-Plattform von Amazon, vergleichbar mit Microsoft Azure." },
   },
   // Protocols
   oauth: {
     term: "OAuth 2.0",
-    text: { en: "A standard for delegating access: an app gets a token to call an API for a user, without ever seeing the user's password.", de: "Ein Standard zum Delegieren von Zugriff: Eine App bekommt ein Token, um für eine Benutzerin eine API aufzurufen, ohne je ihr Passwort zu sehen." },
+    text: { en: "A standard for delegating access: an app gets a token to call an [[api|API]] for a user, without ever seeing the user's password.", de: "Ein Standard zum Delegieren von Zugriff: Eine App bekommt ein Token, um für eine Benutzerin eine [[api|API]] aufzurufen, ohne je ihr Passwort zu sehen." },
   },
   oidc: {
     term: "OpenID Connect (OIDC)",
@@ -129,25 +249,25 @@ export const GLOSSARY = {
   },
   redirect: {
     term: { en: "Redirect", de: "Redirect" },
-    text: { en: "An HTTP answer (302) that tells the browser to load another address. OAuth uses redirects to move the user between the app and the identity provider.", de: "Eine HTTP-Antwort (302), die den Browser anweist, eine andere Adresse zu laden. OAuth nutzt Redirects, um die Benutzerin zwischen App und Identity Provider hin und her zu schicken." },
+    text: { en: "An [[http|HTTP]] answer (302) that tells the browser to load another address. OAuth uses redirects to move the user between the app and the identity provider.", de: "Eine [[http|HTTP]]-Antwort (302), die den Browser anweist, eine andere Adresse zu laden. OAuth nutzt Redirects, um die Benutzerin zwischen App und Identity Provider hin und her zu schicken." },
   },
   pkce: {
     term: "PKCE",
     full: "Proof Key for Code Exchange",
-    text: { en: "Pronounced \"pixie\". The app invents a random secret (code_verifier) and sends only its hash (code_challenge) at the start. To redeem the code it must later show the secret itself. Entra hashes it and compares.", de: "Ausgesprochen \"Pixie\". Die App erfindet ein zufälliges Geheimnis (code_verifier) und schickt zu Beginn nur dessen Hash (code_challenge). Um den Code einzulösen, muss sie später das Geheimnis selbst zeigen. Entra hasht es und vergleicht." },
-    why: { en: "Someone who steals the code cannot use it: they never saw the secret, and the hash cannot be turned back into it.", de: "Wer den Code stiehlt, kann ihn nicht nutzen: Er hat das Geheimnis nie gesehen, und aus dem Hash lässt es sich nicht zurückrechnen." },
+    text: { en: "Pronounced \"pixie\". The app invents a random secret (code_verifier) and sends only its [[hash|hash]] (code_challenge) at the start. To redeem the code it must later show the secret itself. Entra hashes it and compares.", de: "Ausgesprochen \"Pixie\". Die App erfindet ein zufälliges Geheimnis (code_verifier) und schickt zu Beginn nur dessen [[hash|Hash]] (code_challenge). Um den Code einzulösen, muss sie später das Geheimnis selbst zeigen. Entra hasht es und vergleicht." },
+    why: { en: "Someone who steals the code cannot use it: they never saw the secret, and the [[hash|hash]] cannot be turned back into it.", de: "Wer den Code stiehlt, kann ihn nicht nutzen: Er hat das Geheimnis nie gesehen, und aus dem [[hash|Hash]] lässt es sich nicht zurückrechnen." },
   },
   "code-verifier": {
     term: "code_verifier",
-    text: { en: "The PKCE secret: 43 to 128 random characters the app creates and keeps to itself until it redeems the code.", de: "Das PKCE-Geheimnis: 43 bis 128 zufällige Zeichen, die die App erzeugt und für sich behält, bis sie den Code einlöst." },
+    text: { en: "The [[pkce|PKCE]] secret: 43 to 128 random characters the app creates and keeps to itself until it redeems the code.", de: "Das [[pkce|PKCE]]-Geheimnis: 43 bis 128 zufällige Zeichen, die die App erzeugt und für sich behält, bis sie den Code einlöst." },
   },
   "code-challenge": {
     term: "code_challenge",
-    text: { en: "The SHA-256 hash of the code_verifier, base64url-encoded. It travels openly at the start; it reveals nothing about the secret.", de: "Der SHA-256-Hash des code_verifier, base64url-codiert. Er reist zu Beginn offen mit und verrät nichts über das Geheimnis." },
+    text: { en: "The [[sha256|SHA-256]] [[hash|hash]] of the code_verifier, base64url-encoded. It travels openly at the start; it reveals nothing about the secret.", de: "Der [[sha256|SHA-256]]-Hash des code_verifier, base64url-codiert. Er reist zu Beginn offen mit und verrät nichts über das Geheimnis." },
   },
   state: {
     term: "state",
-    text: { en: "A random value the app sends with the request and expects back unchanged. If it does not match, the answer belongs to a request someone else started (CSRF).", de: "Ein Zufallswert, den die App mitschickt und unverändert zurückerwartet. Passt er nicht, gehört die Antwort zu einer Anfrage, die jemand anderes gestartet hat (CSRF)." },
+    text: { en: "A random value the app sends with the request and expects back unchanged. If it does not match, the answer belongs to a request someone else started ([[csrf|CSRF]]).", de: "Ein Zufallswert, den die App mitschickt und unverändert zurückerwartet. Passt er nicht, gehört die Antwort zu einer Anfrage, die jemand anderes gestartet hat ([[csrf|CSRF]])." },
   },
   nonce: {
     term: "nonce",
@@ -156,7 +276,7 @@ export const GLOSSARY = {
   },
   sso: {
     term: { en: "Single sign-on (SSO)", de: "Single Sign-on (SSO)" },
-    text: { en: "The sign-in session lives at Entra, as a cookie on login.microsoftonline.com. Every app that sends the user there gets them signed in without a new password prompt.", de: "Die Anmeldesitzung liegt bei Entra, als Cookie auf login.microsoftonline.com. Jede App, die die Benutzerin dorthin schickt, bekommt sie ohne neue Passwortabfrage angemeldet." },
+    text: { en: "The sign-in session lives at Entra, as a [[cookie|cookie]] on login.microsoftonline.com. Every app that sends the user there gets them signed in without a new password prompt.", de: "Die Anmeldesitzung liegt bei Entra, als [[cookie|Cookie]] auf login.microsoftonline.com. Jede App, die die Benutzerin dorthin schickt, bekommt sie ohne neue Passwortabfrage angemeldet." },
   },
   mfa: {
     term: "MFA",
@@ -169,34 +289,34 @@ export const GLOSSARY = {
   },
   consent: {
     term: { en: "Consent", de: "Consent (Einwilligung)" },
-    text: { en: "The approval that an app may use a permission. Users can consent to harmless scopes themselves; for the whole organization an admin consents.", de: "Die Zustimmung, dass eine App eine Berechtigung nutzen darf. Harmlose Scopes können Benutzer selbst erlauben; für die ganze Organisation stimmt ein Admin zu." },
+    text: { en: "The approval that an app may use a permission. Users can consent to harmless [[scope|scopes]] themselves; for the whole organization an admin consents.", de: "Die Zustimmung, dass eine App eine Berechtigung nutzen darf. Harmlose [[scope|Scopes]] können Benutzer selbst erlauben; für die ganze Organisation stimmt ein Admin zu." },
   },
   "enterprise-app": {
     term: { en: "Enterprise application", de: "Enterprise Application" },
-    text: { en: "The app's instance inside one tenant (its service principal). Here admins assign users and groups, roles, and switch on \"assignment required\".", de: "Die Instanz der App in einem Tenant (ihr Service Principal). Hier weisen Admins Benutzer, Gruppen und Rollen zu und schalten \"Zuweisung erforderlich\" ein." },
+    text: { en: "The app's instance inside one [[tenant|tenant]] (its service principal). Here admins assign users and groups, roles, and switch on \"assignment required\".", de: "Die Instanz der App in einem [[tenant|Tenant]] (ihr Service Principal). Hier weisen Admins Benutzer, Gruppen und Rollen zu und schalten \"Zuweisung erforderlich\" ein." },
   },
   "authorization-code": {
     term: { en: "Authorization code", de: "Authorization Code" },
-    text: { en: "A one-time voucher that comes back through the browser after sign-in. On its own it is worthless; the app must redeem it at the token endpoint, with PKCE.", de: "Ein Einmal-Gutschein, der nach der Anmeldung über den Browser zurückkommt. Für sich allein ist er wertlos; die App muss ihn am Token-Endpunkt einlösen, mit PKCE." },
+    text: { en: "A one-time voucher that comes back through the browser after sign-in. On its own it is worthless; the app must redeem it at the token endpoint, with [[pkce|PKCE]].", de: "Ein Einmal-Gutschein, der nach der Anmeldung über den Browser zurückkommt. Für sich allein ist er wertlos; die App muss ihn am Token-Endpunkt einlösen, mit [[pkce|PKCE]]." },
     why: { en: "This way the actual tokens never travel through the browser's address bar.", de: "So reisen die eigentlichen Tokens nie durch die Adresszeile des Browsers." },
   },
   "token-endpoint": {
     term: { en: "Token endpoint", de: "Token-Endpunkt" },
-    text: { en: "The URL (…/oauth2/v2.0/token) where apps exchange a code, a refresh token or their own credentials for tokens. Apps call it directly, not via the browser.", de: "Die URL (…/oauth2/v2.0/token), an der Apps einen Code, ein Refresh Token oder ihre eigenen Zugangsdaten gegen Tokens tauschen. Apps rufen sie direkt auf, nicht über den Browser." },
+    text: { en: "The [[url|URL]] (…/oauth2/v2.0/token) where apps exchange a code, a refresh token or their own credentials for tokens. Apps call it directly, not via the browser.", de: "Die [[url|URL]] (…/oauth2/v2.0/token), an der Apps einen Code, ein Refresh Token oder ihre eigenen Zugangsdaten gegen Tokens tauschen. Apps rufen sie direkt auf, nicht über den Browser." },
   },
   "front-channel": {
     term: { en: "Front channel", de: "Front Channel" },
-    text: { en: "Messages that travel through the browser by redirect, inside URLs. They show up in browser history, logs and to browser extensions.", de: "Nachrichten, die per Redirect durch den Browser reisen, in URLs. Sie landen im Verlauf, in Logs und sind für Browser-Erweiterungen sichtbar." },
+    text: { en: "Messages that travel through the browser by redirect, inside [[url|URLs]]. They show up in browser history, logs and to browser extensions.", de: "Nachrichten, die per Redirect durch den Browser reisen, in [[url|URLs]]. Sie landen im Verlauf, in Logs und sind für Browser-Erweiterungen sichtbar." },
     why: { en: "So nothing valuable may travel here; that is why OAuth sends only a short-lived code.", de: "Darum darf hier nichts Wertvolles reisen; deshalb schickt OAuth nur einen kurzlebigen Code." },
   },
   "back-channel": {
     term: { en: "Back channel", de: "Back Channel" },
-    text: { en: "A direct HTTPS request from one system to another, not via the browser's address bar.", de: "Eine direkte HTTPS-Anfrage von einem System zum anderen, nicht über die Adresszeile des Browsers." },
+    text: { en: "A direct [[http|HTTPS]] request from one system to another, not via the browser's address bar.", de: "Eine direkte [[http|HTTPS]]-Anfrage von einem System zum anderen, nicht über die Adresszeile des Browsers." },
   },
   cors: {
     term: "CORS",
     full: "Cross-Origin Resource Sharing",
-    text: { en: "The browser rule that decides whether JavaScript from one site may read answers from another site. Entra allows it for SPA redirect URIs, so a SPA can call the token endpoint directly.", de: "Die Browser-Regel, die entscheidet, ob JavaScript einer Website Antworten einer anderen Website lesen darf. Entra erlaubt das für SPA-Redirect-URIs, damit eine SPA den Token-Endpunkt direkt aufrufen kann." },
+    text: { en: "The browser rule that decides whether JavaScript from one site may read answers from another site. Entra allows it for [[spa|SPA]] redirect URIs, so a SPA can call the token endpoint directly.", de: "Die Browser-Regel, die entscheidet, ob JavaScript einer Website Antworten einer anderen Website lesen darf. Entra erlaubt das für [[spa|SPA]]-Redirect-URIs, damit eine SPA den Token-Endpunkt direkt aufrufen kann." },
   },
   "session-storage": {
     term: "sessionStorage",
@@ -205,11 +325,11 @@ export const GLOSSARY = {
   // Tokens
   "id-token": {
     term: { en: "ID token", de: "ID-Token" },
-    text: { en: "Tells the app who signed in. It is meant for the app (aud = the app's client ID) and must never be sent to an API.", de: "Sagt der App, wer sich angemeldet hat. Es ist für die App bestimmt (aud = Client-ID der App) und darf nie an eine API geschickt werden." },
+    text: { en: "Tells the app who signed in. It is meant for the app (aud = the app's client ID) and must never be sent to an [[api|API]].", de: "Sagt der App, wer sich angemeldet hat. Es ist für die App bestimmt (aud = Client-ID der App) und darf nie an eine [[api|API]] geschickt werden." },
   },
   "access-token": {
     term: { en: "Access token", de: "Access Token" },
-    text: { en: "The key card for an API. It is meant for the API (aud = the API), and the app just passes it along in the Authorization header.", de: "Die Zutrittskarte für eine API. Es ist für die API bestimmt (aud = die API); die App reicht es nur im Authorization-Header weiter." },
+    text: { en: "The key card for an [[api|API]]. It is meant for the API (aud = the API), and the app just passes it along in the Authorization header.", de: "Die Zutrittskarte für eine [[api|API]]. Es ist für die API bestimmt (aud = die API); die App reicht es nur im Authorization-Header weiter." },
   },
   "refresh-token": {
     term: { en: "Refresh token", de: "Refresh Token" },
@@ -227,20 +347,20 @@ export const GLOSSARY = {
   },
   issuer: {
     term: { en: "Issuer", de: "Issuer (Aussteller)" },
-    text: { en: "Who created and signed a token. The claim iss names it; receivers only accept issuers they trust.", de: "Wer ein Token erstellt und signiert hat. Der Claim iss nennt ihn; Empfänger akzeptieren nur Aussteller, denen sie vertrauen." },
+    text: { en: "Who created and signed a token. The [[claim|claim]] iss names it; receivers only accept issuers they trust.", de: "Wer ein Token erstellt und signiert hat. Der [[claim|Claim]] iss nennt ihn; Empfänger akzeptieren nur Aussteller, denen sie vertrauen." },
   },
   audience: {
     term: { en: "Audience", de: "Audience (Empfänger)" },
-    text: { en: "Who a token is meant for. The claim aud names it; a receiver must reject tokens addressed to someone else.", de: "Für wen ein Token bestimmt ist. Der Claim aud nennt ihn; ein Empfänger muss Tokens für jemand anderen ablehnen." },
+    text: { en: "Who a token is meant for. The [[claim|claim]] aud names it; a receiver must reject tokens addressed to someone else.", de: "Für wen ein Token bestimmt ist. Der [[claim|Claim]] aud nennt ihn; ein Empfänger muss Tokens für jemand anderen ablehnen." },
   },
   bearer: {
     term: { en: "Bearer token", de: "Bearer Token" },
     text: { en: "\"Bearer\" means: whoever holds the token can use it, like cash. It is sent as Authorization: Bearer <token>.", de: "\"Bearer\" heisst: Wer das Token hat, kann es benutzen, wie Bargeld. Es wird als Authorization: Bearer <token> mitgeschickt." },
-    why: { en: "That is why tokens are short-lived and must stay out of logs and URLs.", de: "Darum leben Tokens kurz und gehören nie in Logs oder URLs." },
+    why: { en: "That is why tokens are short-lived and must stay out of logs and [[url|URLs]].", de: "Darum leben Tokens kurz und gehören nie in Logs oder [[url|URLs]]." },
   },
   "app-role": {
     term: { en: "App role", de: "App-Rolle" },
-    text: { en: "A role an API defines, for example Expenses.Approver for people or Expenses.Export for apps. Admins assign it to users, groups or apps, and it arrives in the token's roles claim.", de: "Eine Rolle, die eine API definiert, etwa Expenses.Approver für Personen oder Expenses.Export für Apps. Admins weisen sie Benutzern, Gruppen oder Apps zu, und sie erscheint im Claim roles des Tokens." },
+    text: { en: "A role an [[api|API]] defines, for example Expenses.Approver for people or Expenses.Export for apps. Admins assign it to users, groups or apps, and it arrives in the token's roles [[claim|claim]].", de: "Eine Rolle, die eine [[api|API]] definiert, etwa Expenses.Approver für Personen oder Expenses.Export für Apps. Admins weisen sie Benutzern, Gruppen oder Apps zu, und sie erscheint im [[claim|Claim]] roles des Tokens." },
   },
   "authn-authz": {
     term: { en: "Authentication vs. authorization", de: "Authentisierung vs. Autorisierung" },
@@ -252,18 +372,24 @@ export const GLOSSARY = {
   },
   // Cryptography
   hash: {
-    term: "Hash",
-    text: { en: "A fixed-length fingerprint of any input, computed by a function such as SHA-256. The same input always gives the same hash, the smallest change gives a completely different one, and there is no way back from the hash to the input.", de: "Ein Fingerabdruck fester Länge für beliebige Daten, berechnet von einer Funktion wie SHA-256. Gleiche Eingabe ergibt immer den gleichen Hash, die kleinste Änderung einen völlig anderen, und vom Hash gibt es keinen Weg zurück zur Eingabe." },
-    why: { en: "You can show the fingerprint openly and later prove you know the original.", de: "Man kann den Fingerabdruck offen zeigen und später beweisen, dass man das Original kennt." },
+    term: { en: "Hash (fingerprint)", de: "Hash (Fingerabdruck)" },
+    text: {
+      en: "A short, fixed-length value computed from any data by a function such as [[sha256|SHA-256]]. This lab calls it a fingerprint: like a fingerprint identifies a person without revealing anything else about them, a hash identifies data without revealing the data. The same input always gives the same hash; change one character and the hash is completely different; and there is no way back from the hash to the input.",
+      de: "Ein kurzer Wert fester Länge, den eine Funktion wie [[sha256|SHA-256]] aus beliebigen Daten berechnet. Dieses Lab nennt ihn Fingerabdruck: So wie ein Fingerabdruck eine Person erkennbar macht, ohne sonst etwas über sie zu verraten, macht ein Hash Daten erkennbar, ohne die Daten zu verraten. Gleiche Eingabe ergibt immer denselben Hash; ein einziges geändertes Zeichen ergibt einen völlig anderen; und vom Hash führt kein Weg zurück zur Eingabe.",
+    },
+    why: {
+      en: "You can show the fingerprint openly and later prove that you know the original: whoever has it can compute the same fingerprint. [[pkce|PKCE]] uses exactly this; certificate thumbprints (x5t) are fingerprints of certificates.",
+      de: "Man kann den Fingerabdruck offen zeigen und später beweisen, dass man das Original kennt: Wer es hat, kann denselben Fingerabdruck berechnen. Genau das nutzt [[pkce|PKCE]]; Zertifikats-Thumbprints (x5t) sind Fingerabdrücke von Zertifikaten.",
+    },
   },
   sha256: {
     term: "SHA-256",
     full: "Secure Hash Algorithm, 256 bits",
-    text: { en: "The standard hash function today. It turns any input into 256 bits (32 bytes); finding two inputs with the same hash is practically impossible.", de: "Die heute übliche Hash-Funktion. Sie macht aus beliebigen Daten 256 Bit (32 Byte); zwei Eingaben mit gleichem Hash zu finden, ist praktisch unmöglich." },
+    text: { en: "The standard [[hash|hash]] function today. It turns any input into 256 bits (32 bytes); finding two inputs with the same hash is practically impossible.", de: "Die heute übliche [[hash|Hash]]-Funktion. Sie macht aus beliebigen Daten 256 Bit (32 Byte); zwei Eingaben mit gleichem Hash zu finden, ist praktisch unmöglich." },
   },
   base64url: {
     term: "base64url",
-    text: { en: "A way to write bytes as text using only letters, digits, - and _, so they fit safely into URLs and tokens. It is an encoding, not encryption: anyone can decode it.", de: "Eine Art, Bytes als Text zu schreiben, nur mit Buchstaben, Ziffern, - und _, damit sie sicher in URLs und Tokens passen. Das ist eine Codierung, keine Verschlüsselung: Jeder kann sie decodieren." },
+    text: { en: "A way to write bytes as text using only letters, digits, - and _, so they fit safely into [[url|URLs]] and tokens. It is an encoding, not encryption: anyone can decode it.", de: "Eine Art, Bytes als Text zu schreiben, nur mit Buchstaben, Ziffern, - und _, damit sie sicher in [[url|URLs]] und Tokens passen. Das ist eine Codierung, keine Verschlüsselung: Jeder kann sie decodieren." },
   },
   signature: {
     term: { en: "Digital signature", de: "Digitale Signatur" },
@@ -275,16 +401,16 @@ export const GLOSSARY = {
   },
   rs256: {
     term: "RS256",
-    text: { en: "The signature method in the token header: RSA signature over a SHA-256 hash. Entra signs with 2048-bit RSA keys.", de: "Das Signaturverfahren im Token-Header: RSA-Signatur über einen SHA-256-Hash. Entra signiert mit 2048-Bit-RSA-Schlüsseln." },
+    text: { en: "The signature method in the token header: [[rsa|RSA]] signature over a [[sha256|SHA-256]] [[hash|hash]]. Entra signs with 2048-bit RSA keys.", de: "Das Signaturverfahren im Token-Header: [[rsa|RSA]]-Signatur über einen [[sha256|SHA-256]]-Hash. Entra signiert mit 2048-Bit-RSA-Schlüsseln." },
   },
   jwks: {
     term: "JWKS",
     full: "JSON Web Key Set",
-    text: { en: "The list of an issuer's public keys, published at a fixed URL. Receivers fetch it once and use it to check every token's signature.", de: "Die Liste der öffentlichen Schlüssel eines Ausstellers, veröffentlicht unter einer festen URL. Empfänger holen sie einmal und prüfen damit die Signatur jedes Tokens." },
+    text: { en: "The list of an issuer's public keys, published at a fixed [[url|URL]]. Receivers fetch it once and use it to check every token's signature.", de: "Die Liste der öffentlichen Schlüssel eines Ausstellers, veröffentlicht unter einer festen [[url|URL]]. Empfänger holen sie einmal und prüfen damit die Signatur jedes Tokens." },
   },
   "key-rotation": {
     term: { en: "Key rotation", de: "Schlüsselrotation" },
-    text: { en: "Issuers replace their signing keys from time to time. When a receiver sees an unknown kid, it fetches the JWKS again.", de: "Aussteller tauschen ihre Signaturschlüssel von Zeit zu Zeit aus. Sieht ein Empfänger einen unbekannten kid, holt er die JWKS neu." },
+    text: { en: "Issuers replace their signing keys from time to time. When a receiver sees an unknown kid, it fetches the [[jwks|JWKS]] again.", de: "Aussteller tauschen ihre Signaturschlüssel von Zeit zu Zeit aus. Sieht ein Empfänger einen unbekannten kid, holt er die [[jwks|JWKS]] neu." },
   },
   tls: {
     term: "TLS",
@@ -294,11 +420,11 @@ export const GLOSSARY = {
   // HTTP and errors
   aadsts: {
     term: { en: "AADSTS error codes", de: "AADSTS-Fehlercodes" },
-    text: { en: "Entra's numbered error messages, such as AADSTS50011. \"AADSTS\" stands for the old name Azure AD Security Token Service; the number names one exact reason. Searching it in Microsoft's docs explains the cause.", de: "Die nummerierten Fehlermeldungen von Entra, etwa AADSTS50011. \"AADSTS\" steht für den alten Namen Azure AD Security Token Service; die Nummer nennt genau einen Grund. Eine Suche in Microsofts Doku erklärt die Ursache." },
+    text: { en: "Entra's numbered error messages, such as AADSTS50011. \"AADSTS\" stands for the old name [[azure-ad|Azure AD]] Security Token Service; the number names one exact reason. Searching it in Microsoft's docs explains the cause.", de: "Die nummerierten Fehlermeldungen von Entra, etwa AADSTS50011. \"AADSTS\" steht für den alten Namen [[azure-ad|Azure AD]] Security Token Service; die Nummer nennt genau einen Grund. Eine Suche in Microsofts Doku erklärt die Ursache." },
   },
   "http-401-403": {
     term: "401 vs. 403",
-    text: { en: "HTTP status codes. 401 Unauthorized: \"I don't know who you are\" (token missing, invalid, expired). 403 Forbidden: \"I know who you are, and you may not\".", de: "HTTP-Statuscodes. 401 Unauthorized: \"Ich weiss nicht, wer du bist\" (Token fehlt, ungültig, abgelaufen). 403 Forbidden: \"Ich weiss, wer du bist, und du darfst nicht\"." },
+    text: { en: "[[http|HTTP]] status codes. 401 Unauthorized: \"I don't know who you are\" (token missing, invalid, expired). 403 Forbidden: \"I know who you are, and you may not\".", de: "[[http|HTTP]]-Statuscodes. 401 Unauthorized: \"Ich weiss nicht, wer du bist\" (Token fehlt, ungültig, abgelaufen). 403 Forbidden: \"Ich weiss, wer du bist, und du darfst nicht\"." },
   },
   csrf: {
     term: "CSRF",

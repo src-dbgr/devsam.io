@@ -7,16 +7,16 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --line: var(--clr-passive);
   --hot: var(--clr-dark);
-  --part-header: rgb(150, 45, 35);
-  --part-payload: rgb(25, 85, 55);
-  --part-sig: rgb(25, 65, 130);
-  --ok: rgb(25, 95, 55);
-  --bad: rgb(150, 35, 35);
+  --part-header: rgb(100, 20, 12);
+  --part-payload: rgb(15, 62, 41);
+  --part-sig: rgb(15, 45, 100);
+  --ok: rgb(10, 60, 32);
+  --bad: rgb(105, 15, 15);
   max-width: 72rem;
   margin: 0 auto;
   padding: 0 0 2rem;
   font-family: var(--ff-primary);
-  color: var(--clr-dark);
+  color: var(--text);
   letter-spacing: var(--spacing);
 }
 
@@ -49,7 +49,7 @@
   text-align: left;
   font-family: var(--ff-primary);
   letter-spacing: var(--spacing);
-  color: var(--clr-dark);
+  color: var(--text);
   background: var(--clr-background-minor);
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -103,7 +103,7 @@
   font-size: 1.5rem;
   line-height: 1.3;
   margin: 0;
-  color: var(--clr-dark);
+  color: var(--heading);
   text-align: left;
   text-transform: none;
   letter-spacing: var(--spacing);
@@ -1422,11 +1422,6 @@
   margin: 0 0 1.25rem;
 }
 
-.overview summary {
-  cursor: pointer;
-  font-family: var(--ff-secondary);
-  margin-bottom: 0.5rem;
-}
 
 .overviewHead .note {
   margin: 0 0 0.6rem;
@@ -1588,7 +1583,7 @@
   text-align: left;
   text-transform: none;
   white-space: normal;
-  color: var(--clr-dark);
+  color: var(--text);
   background: var(--clr-background-major);
   border: 1px solid var(--clr-dark);
   border-radius: 10px;
@@ -1728,7 +1723,7 @@
   text-transform: none;
   letter-spacing: var(--spacing);
   margin: 1.25rem 0 0.6rem;
-  color: var(--clr-dark);
+  color: var(--heading);
 }
 
 .roleList,
@@ -1823,7 +1818,7 @@
   font-size: 1.4rem;
   line-height: 1.3;
   margin: 0;
-  color: var(--clr-dark);
+  color: var(--heading);
   text-align: left;
   text-transform: none;
   letter-spacing: var(--spacing);
@@ -1857,4 +1852,285 @@
   color: rgb(200, 168, 228);
   overflow: auto;
   scrollbar-width: thin;
+}
+
+/* Colour roles: body text in a calm neutral, headings and labels in green, and
+   everything clickable keeps the site's green accent (--clr-dark). The popup
+   lives outside .lab (portal), so it gets the same roles. */
+.lab,
+.pop {
+  --text: rgb(28, 30, 29);
+  --heading: rgb(15, 62, 41);
+}
+
+:global(.dark-theme) .lab,
+:global(.dark-theme) .pop {
+  --text: rgb(212, 216, 213);
+  --heading: rgb(112, 202, 157);
+}
+
+.lab .flowTitle,
+.lab .flowNo,
+.lab .sideTitle,
+.lab .introList dt,
+.lab .optionLabel,
+.lab .checkpointTitle,
+.lab .stepTitle,
+.lab .tokenLabel,
+.lab .widgetTitle,
+.lab .laneName,
+.lab .sysName,
+.pop .popTitle,
+.lab .guide th,
+.lab .termEntry dt,
+.lab .termEntry dd strong,
+.lab .sources > strong,
+.lab .deprecated strong,
+.lab .fields dt,
+.lab .kv dt,
+.lab .progressTitleActive,
+.lab .overviewSummary,
+.lab .setup summary,
+.lab .glossary summary,
+.lab .achieved strong,
+.lab .checkpoint strong,
+.pop .popWhy strong,
+.lab .stickyNav .counter {
+  color: var(--heading);
+}
+
+.stepTitle {
+  font-size: 1.35rem;
+}
+
+.sideTitle {
+  font-size: 1rem;
+  letter-spacing: var(--spacing-big);
+}
+
+/* The site colours every <p> green; inside the lab paragraphs take the text colour. */
+.lab p,
+.lab li,
+.lab dd {
+  color: inherit;
+}
+
+/* Status colours win over the text and heading roles above. */
+.lab .stepTitle.error,
+.lab .errorText,
+.lab .bad {
+  color: var(--bad);
+}
+
+.lab .ok {
+  color: var(--ok);
+}
+
+/* Layout switch: stacked (default) or side by side, wide screens only. */
+.chapterHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.layoutSwitch {
+  display: none;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--clr-dark);
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.layoutLabel {
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 1100px) {
+  .layoutSwitch {
+    display: inline-flex;
+  }
+
+  /* Side by side uses the full window width, beyond the site's content column. */
+  .labWide {
+    --wide: min(calc(100vw - 3rem), 112rem);
+    width: var(--wide);
+    max-width: none;
+    margin-left: calc((100% - var(--wide)) / 2);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 1.75rem;
+    align-items: stretch;
+  }
+
+  /* Both columns end at the same height: when the step needs more room than
+     the diagram, the diagram rows spread out to match. */
+  .splitLeft {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .splitLeft .diagramWrap {
+    flex: 1;
+    display: flex;
+  }
+
+  .splitLeft .diagram {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .splitLeft .rowsScroll {
+    flex: 1;
+    display: flex;
+  }
+
+  .splitLeft .rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .splitLeft .row {
+    flex: 1 1 auto;
+    display: flex;
+  }
+
+  .splitLeft .rowButton {
+    height: auto;
+    min-height: 2.15rem;
+    flex: 1;
+  }
+
+  .splitLeft .rowTall .rowButton {
+    min-height: 3.2rem;
+  }
+
+  /* Nothing in the step scrolls inside a box. */
+  .split .mapWrap,
+  .lab .split pre.wire {
+    overflow: visible;
+    max-height: none;
+  }
+
+  /* Both columns are fully rendered, without scrolling boxes; the right one
+     shows one tab at a time so it stays within the overview's height. */
+  .splitLeft {
+    min-width: 0;
+  }
+
+  .splitRight {
+    min-width: 0;
+  }
+
+  .splitRight .inspector {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  /* Diagram and map shrink to their column instead of scrolling sideways. */
+  .split .diagram,
+  .split .map {
+    min-width: 0;
+  }
+
+  .split .laneRole,
+  .split .arrowLabel,
+  .split .process {
+    font-size: 0.78rem;
+  }
+
+  .split .swipeHint {
+    display: none;
+  }
+
+  .splitLeft .rowsScroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .splitLeft .diagramWrap {
+    overflow: visible;
+  }
+
+  .tabPanel .presets {
+    margin-bottom: 0.75rem;
+  }
+
+  .splitLeft .controls {
+    margin-top: 0.75rem;
+  }
+
+  .splitRight .detailHead {
+    margin-top: 0;
+  }
+}
+
+/* The tool wrapper clips overflow; side by side reaches beyond it. */
+@media (min-width: 1100px) {
+  :global(.tool-content-wrapper):has(.labWide) {
+    overflow: visible;
+  }
+}
+
+/* Tabs in the side-by-side view */
+.tabList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+
+.tab {
+  font-family: var(--ff-primary);
+  font-size: 0.92rem;
+  letter-spacing: var(--spacing);
+  color: var(--clr-dark);
+  background: transparent;
+  border: 1px solid var(--clr-dark);
+  border-radius: 50px;
+  padding: 0.25rem 0.85rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--clr-dark);
+  color: var(--clr-background-major);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 2px;
+}
+
+.tabPanel .checklist {
+  background: transparent;
+  padding: 0;
+}
+
+.tabPanel .tokens {
+  margin-top: 0;
+}
+
+.widgetExplain {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0 0 0.6rem;
+}
+
+.tabPanel:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 4px;
+}
+
+.tabPanel .carries {
+  display: block;
+  margin: 0 0 0.5rem;
 }

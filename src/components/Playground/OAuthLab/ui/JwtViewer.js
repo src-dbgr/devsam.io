@@ -4,7 +4,7 @@ import { localize, useLocale, useT } from "../../../../i18n";
 import { decodeJwt, verifyJwt, tamper } from "../engine/crypto";
 import { claimInfo, TIME_CLAIMS } from "../engine/claims";
 import { MESSAGES } from "../i18n";
-import { Popover, Rich } from "./Popover";
+import { Popover, Rich, plain } from "./Popover";
 import styles from "../OAuthLab.module.css";
 
 const fmtTime = (s) => new Date(s * 1000).toISOString().replace("T", " ").slice(0, 19);
@@ -22,7 +22,7 @@ function ClaimLine({ name, value, notes, isHeader, highlighted }) {
           <Popover trigger={key} triggerClassName={styles.claimKey}>
             <span className={styles.popTitle}>
               <code>{name}</code>
-              {info.full && <> · {info.full}</>}
+              {info.full && <> · {plain(info.full)}</>}
             </span>
             {info.text && <span className={styles.popText}><Rich text={info.text} /></span>}
             {info.note && (
@@ -66,9 +66,10 @@ export function SignatureCheck({ token, publicKey, issuer = "Entra ID" }) {
   };
   return (
     <div className={styles.sigCheck}>
+      <p className={styles.widgetExplain}><Rich text={t("sigExplain")} /></p>
       <div className={styles.sigButtons}>
         <button type="button" className={styles.pill} onClick={() => run(false)}>
-          {t("verifyWith", { issuer })}
+          {t("verifyWith", { issuer: plain(issuer) })}
         </button>
         <button type="button" className={styles.pill} onClick={() => run(true)}>
           {t("tamperVerify")}
@@ -95,8 +96,8 @@ export default function JwtViewer({ label, audience, value, notes = {}, highligh
   return (
     <div className={styles.token}>
       <div className={styles.tokenHead}>
-        <span className={styles.tokenLabel}>{label}</span>
-        {audience && <span className={styles.badge}>{audience}</span>}
+        <span className={styles.tokenLabel}>{plain(label)}</span>
+        {audience && <span className={styles.badge}>{plain(audience)}</span>}
         <span className={styles.tokenMeta}>{t("jwtMeta", { n: value.length })}</span>
         <button type="button" className={styles.linkButton} onClick={() => setShowRaw((v) => !v)} aria-expanded={showRaw}>
           {showRaw ? t("hideEncoded") : t("showEncoded")}
@@ -135,7 +136,7 @@ export function OpaqueValue({ label, value, note }) {
   return (
     <div className={styles.token}>
       <div className={styles.tokenHead}>
-        <span className={styles.tokenLabel}>{label}</span>
+        <span className={styles.tokenLabel}>{plain(label)}</span>
         <span className={styles.tokenMeta}>{t("opaqueMeta", { n: value.length })}</span>
       </div>
       <p className={styles.raw}>{value}</p>
