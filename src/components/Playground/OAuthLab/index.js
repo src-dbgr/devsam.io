@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Info } from "lucide-react";
+import { Info, Search } from "lucide-react";
 import { LOCALES, LOCALE_NAMES, LocaleProvider, localize, useLocale, useT } from "../../../i18n";
 import FLOWS from "./flows";
 import FlowPlayer from "./ui/FlowPlayer";
@@ -175,11 +175,42 @@ function Glossary() {
       .map(([id, e]) => [id, localize(normalizeEntry(e), locale)])
       .sort((a, b) => String(a[1].term).localeCompare(String(b[1].term), locale));
   }, [locale]);
+  // Filter as you type: matches in the term (or its long form) come first, then
+  // entries that only mention the word in their explanation.
+  const [query, setQuery] = useState("");
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return entries;
+    const hay = (v) => (v ? String(plain(v)).toLowerCase() : "");
+    const inTerm = [];
+    const inText = [];
+    for (const entry of entries) {
+      const e = entry[1];
+      if (hay(e.term).includes(q) || hay(e.full).includes(q)) inTerm.push(entry);
+      else if (hay(e.text).includes(q) || hay(e.why).includes(q)) inText.push(entry);
+    }
+    return [...inTerm, ...inText];
+  }, [entries, query]);
   return (
     <details className={`${styles.chapter} ${styles.glossary}`}>
       <summary>{t("glossary")}</summary>
+      <div className={styles.glossarySearch} role="search">
+        <Search size={16} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("glossarySearch")}
+          aria-label={t("glossarySearch")}
+          aria-describedby="oauth-glossary-count"
+        />
+        <span id="oauth-glossary-count" className={styles.glossaryCount} aria-live="polite">
+          {query.trim() ? t("glossaryCount", { n: shown.length, total: entries.length }) : ""}
+        </span>
+      </div>
+      {shown.length === 0 && <p className={styles.note}>{t("glossaryNone")}</p>}
       <dl>
-        {entries.map(([id, e]) => (
+        {shown.map(([id, e]) => (
           <div key={id} className={styles.termEntry}>
             <dt>
               {plain(e.term)}
