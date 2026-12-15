@@ -109,6 +109,118 @@ export const GLOSSARY = {
     term: { en: "Service principal", de: "Service Principal" },
     text: { en: "The identity of an app inside one tenant. Roles and permissions are granted to it, and its object ID appears as oid in the app's tokens.", de: "Die Identität einer App in einem Tenant. Ihm werden Rollen und Berechtigungen erteilt, und seine Objekt-ID erscheint als oid in den Tokens der App." },
   },
+  // Everyday web and IT terms, for readers from outside the field
+  api: {
+    term: "API",
+    full: "Application Programming Interface",
+    text: { en: "An interface through which programs talk to each other, here over HTTP: an app sends a request to an address such as /reports and gets data back.", de: "Eine Schnittstelle, über die Programme miteinander sprechen, hier über HTTP: Eine App schickt eine Anfrage an eine Adresse wie /reports und erhält Daten zurück." },
+  },
+  url: {
+    term: "URL",
+    full: "Uniform Resource Locator",
+    text: { en: "A web address such as https://expenses.example.com/reports. Everything after the ? are parameters, everything after the # a fragment that browsers never send to the server.", de: "Eine Webadresse wie https://expenses.example.com/reports. Alles nach dem ? sind Parameter, alles nach dem # ein Fragment, das Browser nie an den Server schicken." },
+  },
+  uri: {
+    term: "URI",
+    full: "Uniform Resource Identifier",
+    text: { en: "The general name for addresses and identifiers like URLs. A redirect URI is a URL; api://… is a URI that only identifies, it cannot be opened.", de: "Der Oberbegriff für Adressen und Kennungen wie URLs. Eine Redirect-URI ist eine URL; api://… ist eine URI, die nur benennt und sich nicht öffnen lässt." },
+  },
+  http: {
+    term: "HTTP / HTTPS",
+    full: "Hypertext Transfer Protocol (Secure)",
+    text: { en: "The protocol of the web: a request (method, address, headers, body) and an answer (status code, headers, body). HTTPS is the same, encrypted with TLS.", de: "Das Protokoll des Webs: eine Anfrage (Methode, Adresse, Header, Inhalt) und eine Antwort (Statuscode, Header, Inhalt). HTTPS ist dasselbe, mit TLS verschlüsselt." },
+  },
+  "http-method": {
+    term: { en: "HTTP methods (GET, POST, PUT)", de: "HTTP-Methoden (GET, POST, PUT)" },
+    text: { en: "The verb of an HTTP request. GET reads something, POST sends data (for example a form or a token request), PUT creates or replaces something at an address.", de: "Das Verb einer HTTP-Anfrage. GET liest etwas, POST schickt Daten (etwa ein Formular oder eine Token-Anfrage), PUT legt etwas an einer Adresse an oder ersetzt es." },
+  },
+  "http-header": {
+    term: { en: "HTTP header", de: "HTTP-Header" },
+    text: { en: "A named line of extra information in an HTTP request or answer, such as Authorization (the token), Content-Type (the format) or Set-Cookie.", de: "Eine benannte Zeile mit Zusatzinformation in einer HTTP-Anfrage oder -Antwort, etwa Authorization (das Token), Content-Type (das Format) oder Set-Cookie." },
+  },
+  endpoint: {
+    term: { en: "Endpoint", de: "Endpunkt" },
+    text: { en: "A fixed address of a service that accepts a certain kind of request, for example Entra's /authorize for sign-in and /token for tokens.", de: "Eine feste Adresse eines Dienstes, die eine bestimmte Art von Anfrage annimmt, etwa /authorize von Entra für die Anmeldung und /token für Tokens." },
+  },
+  json: {
+    term: "JSON",
+    full: "JavaScript Object Notation",
+    text: { en: "A simple text format for data: names and values in curly braces, such as {\"name\": \"Mia\"}. Token payloads and most API answers use it.", de: "Ein einfaches Textformat für Daten: Namen und Werte in geschweiften Klammern, etwa {\"name\": \"Mia\"}. Token-Inhalte und die meisten API-Antworten verwenden es." },
+  },
+  backend: {
+    term: "Backend",
+    text: { en: "The part of an application that runs on a server, out of the user's reach. The frontend is the part in the browser or on the device.", de: "Der Teil einer Anwendung, der auf einem Server läuft, ausserhalb der Reichweite der Benutzer. Das Frontend ist der Teil im Browser oder auf dem Gerät." },
+  },
+  cookie: {
+    term: "Cookie",
+    text: { en: "A small piece of data a website stores in the browser; the browser sends it back with every request to that site. Used here for sessions.", de: "Ein kleines Datenstück, das eine Website im Browser ablegt; der Browser schickt es bei jeder Anfrage an diese Website mit. Hier für Sitzungen verwendet." },
+  },
+  token: {
+    term: "Token",
+    text: { en: "A digital pass: a string that stands for a sign-in or a permission. Whoever presents it is let in, so tokens are short-lived and signed.", de: "Ein digitaler Ausweis: eine Zeichenkette, die für eine Anmeldung oder eine Berechtigung steht. Wer es vorzeigt, wird eingelassen; darum sind Tokens kurzlebig und signiert." },
+  },
+  rfc: {
+    term: "RFC",
+    full: "Request for Comments",
+    text: { en: "The numbered standards of the internet, published by the IETF. OAuth 2.0 is RFC 6749, PKCE is RFC 7636.", de: "Die nummerierten Standards des Internets, herausgegeben von der IETF. OAuth 2.0 ist RFC 6749, PKCE ist RFC 7636." },
+  },
+  msal: {
+    term: "MSAL",
+    full: "Microsoft Authentication Library",
+    text: { en: "Microsoft's sign-in library for apps (JavaScript, .NET, Java, Python and more). It runs the OAuth flows, stores tokens and renews them.", de: "Die Anmelde-Bibliothek von Microsoft für Apps (JavaScript, .NET, Java, Python und mehr). Sie führt die OAuth-Abläufe aus, speichert Tokens und erneuert sie." },
+  },
+  sdk: {
+    term: "SDK",
+    full: "Software Development Kit",
+    text: { en: "A ready-made library and tools from a vendor that make it easier to use its service from your own code.", de: "Eine fertige Bibliothek mit Werkzeugen eines Anbieters, die es erleichtert, seinen Dienst aus eigenem Code zu nutzen." },
+  },
+  guid: {
+    term: "GUID",
+    full: "Globally Unique Identifier",
+    text: { en: "A 128-bit ID written as 32 hex digits in groups, such as 8f2c6d1e-4b7a-…. Random enough that no two are ever the same. Entra uses them for tenants, apps and users.", de: "Eine 128-Bit-ID, geschrieben als 32 Hex-Zeichen in Gruppen, etwa 8f2c6d1e-4b7a-…. So zufällig, dass nie zwei gleich sind. Entra nutzt sie für Tenants, Apps und Benutzer." },
+  },
+  rsa: {
+    term: "RSA",
+    text: { en: "The best-known public-key method, named after Rivest, Shamir and Adleman. A private key signs, the matching public key checks.", de: "Das bekannteste Public-Key-Verfahren, benannt nach Rivest, Shamir und Adleman. Ein privater Schlüssel signiert, der passende öffentliche prüft." },
+  },
+  ps256: {
+    term: "PS256",
+    text: { en: "RSA signature over a SHA-256 hash with PSS padding: a more modern variant of RS256 that Microsoft recommends for client assertions.", de: "RSA-Signatur über einen SHA-256-Hash mit PSS-Padding: eine modernere Variante von RS256, die Microsoft für Client Assertions empfiehlt." },
+  },
+  ssh: {
+    term: "SSH",
+    full: "Secure Shell",
+    text: { en: "An encrypted way to work on a remote computer through a terminal. There is no browser there, which is why device code exists.", de: "Ein verschlüsselter Weg, über ein Terminal auf einem entfernten Rechner zu arbeiten. Dort gibt es keinen Browser; darum gibt es Device Code." },
+  },
+  ci: {
+    term: "CI/CD",
+    full: "Continuous Integration / Continuous Delivery",
+    text: { en: "Automated pipelines that build, test and deploy code on every change, for example GitHub Actions.", de: "Automatische Abläufe (Pipelines), die Code bei jeder Änderung bauen, testen und ausliefern, etwa GitHub Actions." },
+  },
+  vm: {
+    term: "VM",
+    full: "Virtual Machine",
+    text: { en: "A computer simulated in software, for example a server rented in the cloud.", de: "Ein in Software nachgebildeter Rechner, etwa ein in der Cloud gemieteter Server." },
+  },
+  csv: {
+    term: "CSV",
+    full: "Comma-Separated Values",
+    text: { en: "A simple table format: one line per row, values separated by commas. Spreadsheets open it.", de: "Ein einfaches Tabellenformat: eine Zeile pro Datensatz, Werte durch Kommas getrennt. Tabellenprogramme öffnen es." },
+  },
+  iot: {
+    term: "IoT",
+    full: "Internet of Things",
+    text: { en: "Networked devices without a real screen or keyboard: sensors, smart TVs, household appliances.", de: "Vernetzte Geräte ohne richtigen Bildschirm und ohne Tastatur: Sensoren, Smart-TVs, Haushaltsgeräte." },
+  },
+  "azure-ad": {
+    term: "Azure AD",
+    text: { en: "The former name of Microsoft Entra ID (until 2023). Many error codes and documents still use it.", de: "Der frühere Name von Microsoft Entra ID (bis 2023). Viele Fehlercodes und Dokumente verwenden ihn noch." },
+  },
+  aws: {
+    term: "AWS",
+    full: "Amazon Web Services",
+    text: { en: "Amazon's cloud platform, comparable to Microsoft Azure.", de: "Die Cloud-Plattform von Amazon, vergleichbar mit Microsoft Azure." },
+  },
   // Protocols
   oauth: {
     term: "OAuth 2.0",

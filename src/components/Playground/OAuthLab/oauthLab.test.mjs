@@ -84,3 +84,26 @@ test("every [[term]] in flows, overview and glossary has an entry", () => {
   }
   assert.deepEqual(missing, []);
 });
+
+test("abbreviations in shown texts are marked as terms with an explanation", () => {
+  const files = [
+    ...readdirSync(join(here, "flows")).filter((f) => f.endsWith(".js") && f !== "index.js").map((f) => join(here, "flows", f)),
+    join(here, "overview.js"),
+  ];
+  // Short labels on buttons, chips and headings show plain text; they are not checked.
+  const plainKeys = new Set(["term", "full", "label", "carries", "audience", "status", "subtitle", "name"]);
+  const abbr = /(?<![\w./_\-@])(?<!Expenses )(?<!Graph )(?<!Web )(SPAs?|APIs?|BFF|CLI|PKCE|MSAL|URLs?|MFA|JWTs?|RFC|JWKS|SSO|SSH|GUIDs?|JSON|CSRF|XSS|CORS)(?![\w=_/@])/;
+  const unmarked = [];
+  for (const file of files) {
+    const src = readFileSync(file, "utf8");
+    for (const m of src.matchAll(/\b(en|de):\s*("(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)/g)) {
+      const key = src.slice(Math.max(0, m.index - 400), m.index).match(/(\w+):\s*\{[^{}]*$/)?.[1];
+      if (plainKeys.has(key)) continue;
+      const body = m[2].slice(1, -1);
+      const outside = body.replace(/\[\[[^\]]*\]\]/g, "").replace(/\$\{[^}]*\}/g, "");
+      const hit = outside.match(abbr);
+      if (hit && !body.includes("[[")) unmarked.push(`${file.split("/").pop()}: ${hit[1]} in "${body.slice(0, 60)}…"`);
+    }
+  }
+  assert.deepEqual(unmarked, []);
+});

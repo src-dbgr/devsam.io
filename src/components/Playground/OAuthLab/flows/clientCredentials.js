@@ -18,9 +18,9 @@ const ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
 const ASSERTION_NOTES = {
   iss: { en: "The Exporter's own client ID: the app vouches for itself.", de: "Die eigene Client-ID des Exporters: Die App bürgt für sich selbst." },
   sub: { en: "Also the client ID. In a client assertion, issuer and subject are both the app that signs it.", de: "Ebenfalls die Client-ID. In einer Client Assertion sind Aussteller und Subjekt beide die App, die sie signiert." },
-  aud: { en: "Entra's token endpoint for this tenant. The assertion is useless anywhere else.", de: "Der Token-Endpunkt von Entra für diesen Tenant. Anderswo ist die Assertion wertlos." },
+  aud: { en: "Entra's token [[endpoint|endpoint]] for this [[tenant|tenant]]. The assertion is useless anywhere else.", de: "Der Token-Endpunkt von Entra für diesen [[tenant|Tenant]]. Anderswo ist die Assertion wertlos." },
   exp: { en: "Ten minutes here; a few minutes is typical. A captured assertion expires before it is worth much.", de: "Hier zehn Minuten; üblich sind wenige Minuten. Eine abgefangene Assertion läuft ab, bevor sie viel nützt." },
-  jti: { en: "A fresh unique ID for every assertion. The standard (RFC 7523) lets the server reject an ID it has already seen; the short lifetime limits reuse in any case.", de: "Eine neue, eindeutige ID für jede Assertion. Der Standard (RFC 7523) erlaubt dem Server, eine schon gesehene ID abzulehnen; die kurze Lebensdauer begrenzt die Wiederverwendung so oder so." },
+  jti: { en: "A fresh unique ID for every assertion. The standard ([[rfc|RFC]] 7523) lets the server reject an ID it has already seen; the short lifetime limits reuse in any case.", de: "Eine neue, eindeutige ID für jede Assertion. Der Standard ([[rfc|RFC]] 7523) erlaubt dem Server, eine schon gesehene ID abzulehnen; die kurze Lebensdauer begrenzt die Wiederverwendung so oder so." },
 };
 const appTokenNotes = (azpacr) => ({
   aud: { en: "The Expenses API's client ID, as in a user token.", de: "Die Client-ID der Expenses API, wie bei einem Benutzer-Token." },
@@ -28,10 +28,10 @@ const appTokenNotes = (azpacr) => ({
   azpacr: azpacr === "2"
     ? { en: "2: the app proved itself with a certificate (a signed assertion).", de: "2: Die App hat sich mit einem Zertifikat ausgewiesen (einer signierten Assertion)." }
     : { en: "1: the app proved itself with a client secret.", de: "1: Die App hat sich mit einem Client Secret ausgewiesen." },
-  oid: { en: "Object ID of the Exporter's service principal: the app's identity in this tenant. There is no user.", de: "Object-ID des Service Principals des Exporters: die Identität der App in diesem Tenant. Es gibt keine Person." },
+  oid: { en: "Object ID of the Exporter's service principal: the app's identity in this [[tenant|tenant]]. There is no user.", de: "Object-ID des Service Principals des Exporters: die Identität der App in diesem [[tenant|Tenant]]. Es gibt keine Person." },
   sub: { en: "Same as oid: in an app-only token the subject is the app itself.", de: "Gleich wie oid: In einem App-only-Token ist das Subjekt die App selbst." },
-  roles: { en: "Expenses.Export, granted to the app by admin consent. In an app-only token this is the only source of rights.", de: "Expenses.Export, der App per Admin Consent gewährt. In einem App-only-Token ist das die einzige Quelle von Rechten." },
-  idtyp: { en: "app: a token for a program, not a person. Optional: Entra only adds it when the API asks for this claim in its token configuration.", de: "app: ein Token für ein Programm, nicht für eine Person. Optional: Entra fügt ihn nur hinzu, wenn die API diesen Claim in ihrer Token-Konfiguration verlangt." },
+  roles: { en: "Expenses.Export, granted to the app by admin [[consent|consent]]. In an app-only token this is the only source of rights.", de: "Expenses.Export, der App per Admin [[consent|Consent]] gewährt. In einem App-only-Token ist das die einzige Quelle von Rechten." },
+  idtyp: { en: "app: a token for a program, not a person. Optional: Entra only adds it when the [[api|API]] asks for this [[claim|claim]] in its token configuration.", de: "app: ein Token für ein Programm, nicht für eine Person. Optional: Entra fügt ihn nur hinzu, wenn die [[api|API]] diesen [[claim|Claim]] in ihrer Token-Konfiguration verlangt." },
 });
 const TOKEN_LABEL = { en: "Access token (app-only)", de: "Access Token (App-only)" };
 const FOR_API = { en: "for the Expenses API", de: "für die Expenses API" };
@@ -94,18 +94,18 @@ const flow = {
       de: "Nächtliche Exporte und Abgleiche, Dienste, die [[microsoft-graph|Microsoft Graph]] mit [[application-permission|Application Permissions]] aufrufen, Aufrufe zwischen Microservices. In Azure meist über eine [[managed-identity|Managed Identity]] (siehe unten).",
     },
     crypto: {
-      en: "With a certificate, the job signs a short-lived [[jwt|JWT]], the [[client-assertion|client assertion]], with its private key ([[rs256|RS256]] here; Microsoft recommends PS256, another RSA signature, together with a SHA-256 thumbprint). Entra checks it against the public certificate registered for the app. With a secret, the secret itself travels in the request, protected only by [[tls|TLS]]. Entra's access token is a JWT signed with RS256.",
-      de: "Mit Zertifikat signiert der Job ein kurzlebiges [[jwt|JWT]], die [[client-assertion|Client Assertion]], mit seinem privaten Schlüssel (hier [[rs256|RS256]]; Microsoft empfiehlt PS256, eine andere RSA-Signatur, zusammen mit einem SHA-256-Thumbprint). Entra prüft sie gegen das öffentliche Zertifikat, das für die App registriert ist. Mit Secret reist das Secret selbst in der Anfrage mit, geschützt nur durch [[tls|TLS]]. Das Access Token von Entra ist ein JWT, signiert mit RS256.",
+      en: "With a certificate, the job signs a short-lived [[jwt|JWT]], the [[client-assertion|client assertion]], with its private key ([[rs256|RS256]] here; Microsoft recommends [[ps256|PS256]], another [[rsa|RSA]] signature, together with a [[sha256|SHA-256]] thumbprint). Entra checks it against the public certificate registered for the app. With a secret, the secret itself travels in the request, protected only by [[tls|TLS]]. Entra's access token is a JWT signed with RS256.",
+      de: "Mit Zertifikat signiert der Job ein kurzlebiges [[jwt|JWT]], die [[client-assertion|Client Assertion]], mit seinem privaten Schlüssel (hier [[rs256|RS256]]; Microsoft empfiehlt [[ps256|PS256]], eine andere [[rsa|RSA]]-Signatur, zusammen mit einem [[sha256|SHA-256]]-Thumbprint). Entra prüft sie gegen das öffentliche Zertifikat, das für die App registriert ist. Mit Secret reist das Secret selbst in der Anfrage mit, geschützt nur durch [[tls|TLS]]. Das Access Token von Entra ist ein JWT, signiert mit RS256.",
     },
     libraries: {
-      en: "MSAL confidential client (@azure/msal-node, MSAL.NET, MSAL Java, MSAL Python); Azure Identity (ClientCertificateCredential, ManagedIdentityCredential). Vendor-neutral: any OAuth client that supports private_key_jwt.",
-      de: "MSAL Confidential Client (@azure/msal-node, MSAL.NET, MSAL Java, MSAL Python); Azure Identity (ClientCertificateCredential, ManagedIdentityCredential). Herstellerneutral: jeder OAuth-Client, der private_key_jwt unterstützt.",
+      en: "[[msal|MSAL]] confidential client (@azure/msal-node, MSAL.NET, MSAL Java, MSAL Python); Azure Identity (ClientCertificateCredential, ManagedIdentityCredential). Vendor-neutral: any OAuth client that supports private_key_jwt.",
+      de: "[[msal|MSAL]] Confidential Client (@azure/msal-node, MSAL.NET, MSAL Java, MSAL Python); Azure Identity (ClientCertificateCredential, ManagedIdentityCredential). Herstellerneutral: jeder OAuth-Client, der private_key_jwt unterstützt.",
     },
     box: {
       title: { en: "Variant: managed identity", de: "Variante: Managed Identity" },
       text: {
-        en: "If the job runs in Azure (App Service, Functions, Container Apps, a VM), it needs no secret or certificate of its own. It asks the platform's local identity endpoint for a token, and Azure creates, stores and rotates the key behind it. Nothing to leak from a config file, nothing to renew by hand.",
-        de: "Läuft der Job in Azure (App Service, Functions, Container Apps, eine VM), braucht er weder Secret noch Zertifikat. Er holt das Token beim lokalen Identitäts-Endpunkt der Plattform, und Azure erzeugt, verwahrt und erneuert den Schlüssel dahinter. Nichts, was aus einer Konfigurationsdatei entweichen kann, nichts, was man von Hand erneuern muss.",
+        en: "If the job runs in Azure (App Service, Functions, Container Apps, a [[vm|VM]]), it needs no secret or certificate of its own. It asks the platform's local identity [[endpoint|endpoint]] for a token, and Azure creates, stores and rotates the key behind it. Nothing to leak from a config file, nothing to renew by hand.",
+        de: "Läuft der Job in Azure (App Service, Functions, Container Apps, eine [[vm|VM]]), braucht er weder Secret noch Zertifikat. Er holt das Token beim lokalen Identitäts-Endpunkt der Plattform, und Azure erzeugt, verwahrt und erneuert den Schlüssel dahinter. Nichts, was aus einer Konfigurationsdatei entweichen kann, nichts, was man von Hand erneuern muss.",
       },
     },
   },
@@ -119,9 +119,9 @@ const flow = {
       en: `App registration for the nightly job, [[client-id|client ID]] ${EXPORTER.clientId.slice(0, 4)}…. Only the public part of its [[certificate]] is uploaded; the private key stays with the job. A [[client-secret|client secret]] is the weaker alternative.`,
       de: `App-Registrierung für den Nachtjob, [[client-id|Client-ID]] ${EXPORTER.clientId.slice(0, 4)}…. Hochgeladen wird nur der öffentliche Teil des [[certificate|Zertifikats]]; der private Schlüssel bleibt beim Job. Ein [[client-secret|Client Secret]] ist die schwächere Alternative.`,
     }],
-    [{ en: "API permission", de: "API-Berechtigung" }, {
-      en: "Expenses Exporter → Expenses API → [[application-permission|application permission]] Expenses.Export, with [[admin-consent|admin consent]]. Without consent the token would carry no roles.",
-      de: "Expenses Exporter → Expenses API → [[application-permission|Application Permission]] Expenses.Export, mit [[admin-consent|Admin Consent]]. Ohne Consent hätte das Token keine Rollen.",
+    [{ en: "[[api|API]] permission", de: "[[api|API]]-Berechtigung" }, {
+      en: "Expenses Exporter → Expenses API → [[application-permission|application permission]] Expenses.Export, with [[admin-consent|admin consent]]. Without [[consent|consent]] the token would carry no roles.",
+      de: "Expenses Exporter → Expenses API → [[application-permission|Application Permission]] Expenses.Export, mit [[admin-consent|Admin Consent]]. Ohne [[consent|Consent]] hätte das Token keine Rollen.",
     }],
   ],
 
@@ -147,7 +147,7 @@ const flow = {
           { en: "Only the holder of the registered credential gets tokens.", de: "Nur wer den registrierten Nachweis besitzt, bekommt Tokens." },
           { en: "The token carries exactly the app permissions an admin consented to, no more.", de: "Das Token enthält genau die App-Berechtigungen, denen ein Admin zugestimmt hat, nicht mehr." },
         ],
-        missing: { en: "The API has not seen the token yet.", de: "Die API hat das Token noch nicht gesehen." },
+        missing: { en: "The [[api|API]] has not seen the token yet.", de: "Die [[api|API]] hat das Token noch nicht gesehen." },
       },
     },
     {
@@ -161,11 +161,11 @@ const flow = {
     },
     {
       id: "call",
-      title: { en: "Call the API", de: "API aufrufen" },
+      title: { en: "Call the [[api|API]]", de: "[[api|API]] aufrufen" },
       checkpoint: {
-        have: { en: "The API holds a token it has checked.", de: "Die API hält ein Token, das sie geprüft hat." },
-        secured: [{ en: "The token is genuine, unchanged, unexpired and issued for this API.", de: "Das Token ist echt, unverändert, nicht abgelaufen und für diese API ausgestellt." }],
-        missing: { en: "The API still has to tell a program from a person, and decide.", de: "Die API muss noch ein Programm von einer Person unterscheiden und entscheiden." },
+        have: { en: "The [[api|API]] holds a token it has checked.", de: "Die [[api|API]] hält ein Token, das sie geprüft hat." },
+        secured: [{ en: "The token is genuine, unchanged, unexpired and issued for this [[api|API]].", de: "Das Token ist echt, unverändert, nicht abgelaufen und für diese [[api|API]] ausgestellt." }],
+        missing: { en: "The [[api|API]] still has to tell a program from a person, and decide.", de: "Die [[api|API]] muss noch ein Programm von einer Person unterscheiden und entscheiden." },
       },
     },
     {
@@ -174,7 +174,7 @@ const flow = {
       checkpoint: {
         have: { en: "A decision based on an app role that an admin granted to the app.", de: "Ein Entscheid aufgrund einer App-Rolle, die ein Admin der App gewährt hat." },
         secured: [
-          { en: "The API tells app tokens from user tokens.", de: "Die API unterscheidet App-Tokens von Benutzer-Tokens." },
+          { en: "The [[api|API]] tells app tokens from user tokens.", de: "Die [[api|API]] unterscheidet App-Tokens von Benutzer-Tokens." },
           { en: "Only the Exporter may export.", de: "Nur der Exporter darf exportieren." },
         ],
         missing: "",
@@ -194,8 +194,8 @@ const flow = {
 
   summary: {
     achieved: {
-      en: "The Expenses Exporter got a token for itself, without any user. The API knows: this is the Exporter, not a person, and it may export.",
-      de: "Der Expenses Exporter hat ein Token für sich bekommen, ohne jede Person. Die API weiss: Das ist der Exporter, kein Mensch, und er darf exportieren.",
+      en: "The Expenses Exporter got a token for itself, without any user. The [[api|API]] knows: this is the Exporter, not a person, and it may export.",
+      de: "Der Expenses Exporter hat ein Token für sich bekommen, ohne jede Person. Die [[api|API]] weiss: Das ist der Exporter, kein Mensch, und er darf exportieren.",
     },
     protects: [
       { en: "Impostor apps: only the holder of the private key (or secret) gets tokens", de: "Fremde Apps, die sich als Exporter ausgeben: Nur wer den privaten Schlüssel (oder das Secret) hat, bekommt Tokens" },
@@ -221,25 +221,25 @@ const flow = {
     },
     thumbprint: {
       term: { en: "Thumbprint", de: "Thumbprint (Fingerabdruck)" },
-      text: { en: "A hash of a certificate: a short, unique name for it. With an RS256 signature the assertion header carries the SHA-1 thumbprint as x5t; with PS256 Microsoft uses the SHA-256 thumbprint, x5t#S256.", de: "Ein Hash eines Zertifikats: ein kurzer, eindeutiger Name dafür. Bei einer RS256-Signatur trägt der Header der Assertion den SHA-1-Thumbprint als x5t; bei PS256 verwendet Microsoft den SHA-256-Thumbprint, x5t#S256." },
+      text: { en: "A [[hash|hash]] of a certificate: a short, unique name for it. With an [[rs256|RS256]] signature the assertion header carries the SHA-1 thumbprint as x5t; with [[ps256|PS256]] Microsoft uses the [[sha256|SHA-256]] thumbprint, x5t#S256.", de: "Ein [[hash|Hash]] eines Zertifikats: ein kurzer, eindeutiger Name dafür. Bei einer [[rs256|RS256]]-Signatur trägt der Header der Assertion den SHA-1-Thumbprint als x5t; bei [[ps256|PS256]] verwendet Microsoft den [[sha256|SHA-256]]-Thumbprint, x5t#S256." },
       why: { en: "An app can have several certificates registered; the thumbprint tells Entra which one to check against.", de: "Eine App kann mehrere Zertifikate registriert haben; der Thumbprint sagt Entra, gegen welches es prüfen soll." },
     },
     "client-assertion": {
       term: { en: "Client assertion", de: "Client Assertion" },
-      text: { en: "A short JWT that an app signs with its own private key to prove who it is. Entra checks the signature against the app's registered certificate. The key itself is never sent.", de: "Ein kurzes JWT, das eine App mit ihrem eigenen privaten Schlüssel signiert, um zu beweisen, wer sie ist. Entra prüft die Signatur gegen das registrierte Zertifikat der App. Der Schlüssel selbst wird nie verschickt." },
+      text: { en: "A short [[jwt|JWT]] that an app signs with its own private key to prove who it is. Entra checks the signature against the app's registered certificate. The key itself is never sent.", de: "Ein kurzes [[jwt|JWT]], das eine App mit ihrem eigenen privaten Schlüssel signiert, um zu beweisen, wer sie ist. Entra prüft die Signatur gegen das registrierte Zertifikat der App. Der Schlüssel selbst wird nie verschickt." },
     },
     "private-key-jwt": {
       term: "private_key_jwt",
-      text: { en: "The standard name (OpenID Connect, RFC 7523) for an app proving its identity with a client assertion signed by its private key.", de: "Der Standardname (OpenID Connect, RFC 7523) dafür, dass sich eine App mit einer Client Assertion ausweist, die mit ihrem privaten Schlüssel signiert ist." },
+      text: { en: "The standard name (OpenID Connect, [[rfc|RFC]] 7523) for an app proving its identity with a client assertion signed by its private key.", de: "Der Standardname (OpenID Connect, [[rfc|RFC]] 7523) dafür, dass sich eine App mit einer Client Assertion ausweist, die mit ihrem privaten Schlüssel signiert ist." },
     },
     "client-secret": {
       term: { en: "Client secret", de: "Client Secret" },
-      text: { en: "A password for an app. It is sent with every token request and can be copied from wherever it is stored. The portal allows two years at most; tenant policies can enforce less.", de: "Ein Passwort für eine App. Es wird bei jeder Token-Anfrage mitgeschickt und lässt sich überall kopieren, wo es gespeichert ist. Das Portal erlaubt höchstens zwei Jahre; Richtlinien im Tenant können weniger erzwingen." },
+      text: { en: "A password for an app. It is sent with every token request and can be copied from wherever it is stored. The portal allows two years at most; [[tenant|tenant]] policies can enforce less.", de: "Ein Passwort für eine App. Es wird bei jeder Token-Anfrage mitgeschickt und lässt sich überall kopieren, wo es gespeichert ist. Das Portal erlaubt höchstens zwei Jahre; Richtlinien im [[tenant|Tenant]] können weniger erzwingen." },
       why: { en: "Easy to set up, but it leaks easily and expires, which is why certificates or managed identities are preferred.", de: "Schnell eingerichtet, aber es gelangt leicht nach aussen und läuft ab; darum sind Zertifikate oder Managed Identities vorzuziehen." },
     },
     "dot-default": {
       term: ".default",
-      text: { en: "A scope suffix meaning \"all permissions already granted to this app for this API\". The client credentials flow always uses <App ID URI>/.default, for exactly one API per request.", de: "Ein Scope-Zusatz mit der Bedeutung \"alle Berechtigungen, die dieser App für diese API schon gewährt sind\". Der Client-Credentials-Flow verwendet immer <App ID URI>/.default, für genau eine API pro Anfrage." },
+      text: { en: "A [[scope|scope]] suffix meaning \"all permissions already granted to this app for this [[api|API]]\". The client credentials flow always uses <App ID [[uri|URI]]>/.default, for exactly one API per request.", de: "Ein [[scope|Scope]]-Zusatz mit der Bedeutung \"alle Berechtigungen, die dieser App für diese [[api|API]] schon gewährt sind\". Der Client-Credentials-Flow verwendet immer <App ID [[uri|URI]]>/.default, für genau eine API pro Anfrage." },
       why: { en: "An app cannot ask for new rights at runtime: there is nobody to agree. It only gets what an admin approved beforehand.", de: "Eine App kann zur Laufzeit keine neuen Rechte verlangen: Es ist niemand da, der zustimmen könnte. Sie bekommt nur, was ein Admin vorher freigegeben hat." },
     },
     "application-permission": {
@@ -252,15 +252,15 @@ const flow = {
     },
     "service-principal": {
       term: { en: "Service principal", de: "Service Principal" },
-      text: { en: "The app's identity inside a tenant, created from its app registration. App-only tokens name it in oid and sub.", de: "Die Identität der App in einem Tenant, erzeugt aus ihrer App-Registrierung. App-only-Tokens nennen sie in oid und sub." },
+      text: { en: "The app's identity inside a [[tenant|tenant]], created from its app registration. App-only tokens name it in oid and sub.", de: "Die Identität der App in einem [[tenant|Tenant]], erzeugt aus ihrer App-Registrierung. App-only-Tokens nennen sie in oid und sub." },
     },
     "app-only-token": {
       term: { en: "App-only token", de: "App-only-Token" },
-      text: { en: "An access token for an app acting as itself: roles but no scp, and no claims about a person. idtyp=app marks it, if the API asks for that claim.", de: "Ein Access Token für eine App, die in eigenem Namen handelt: roles, aber kein scp und keine Angaben zu einer Person. idtyp=app kennzeichnet es, wenn die API diesen Claim verlangt." },
+      text: { en: "An access token for an app acting as itself: roles but no scp, and no [[claim|claims]] about a person. idtyp=app marks it, if the [[api|API]] asks for that claim.", de: "Ein Access Token für eine App, die in eigenem Namen handelt: roles, aber kein scp und keine Angaben zu einer Person. idtyp=app kennzeichnet es, wenn die [[api|API]] diesen [[claim|Claim]] verlangt." },
     },
     "managed-identity": {
       term: { en: "Managed identity", de: "Managed Identity" },
-      text: { en: "An identity Azure provides for a resource such as a VM or a function app. The code gets tokens from a local platform endpoint; Azure manages the key, so there is no secret to store.", de: "Eine Identität, die Azure für eine Ressource wie eine VM oder eine Function App bereitstellt. Der Code holt Tokens bei einem lokalen Endpunkt der Plattform; Azure verwaltet den Schlüssel, es gibt also kein Secret zu speichern." },
+      text: { en: "An identity Azure provides for a resource such as a [[vm|VM]] or a function app. The code gets tokens from a local platform [[endpoint|endpoint]]; Azure manages the key, so there is no secret to store.", de: "Eine Identität, die Azure für eine Ressource wie eine [[vm|VM]] oder eine Function App bereitstellt. Der Code holt Tokens bei einem lokalen [[endpoint|Endpunkt]] der Plattform; Azure verwaltet den Schlüssel, es gibt also kein Secret zu speichern." },
     },
   },
 
@@ -315,17 +315,17 @@ const flow = {
         holds: { daemon: [{ en: "private key", de: "privater Schlüssel" }, "client assertion"] },
         title: { en: "At 2 a.m. the Exporter wakes up and signs a short note: \"I am the Expenses Exporter\".", de: "Um 2 Uhr nachts erwacht der Exporter und signiert eine kurze Notiz: \"Ich bin der Expenses Exporter\"." },
         detail: {
-          en: `The Exporter is a [[daemon]]: nobody sits in front of it, so nobody can sign in. It has to prove who it is by itself. It writes a small [[jwt|JWT]] that says "I am this app, this message is for Entra's token endpoint, and it is valid for ten minutes", and signs it with the private key of its [[certificate]]. The header names the certificate by its [[thumbprint]].${failing ? " Here the job already uses a renewed certificate that nobody has uploaded to the app registration yet." : ""}`,
+          en: `The Exporter is a [[daemon]]: nobody sits in front of it, so nobody can sign in. It has to prove who it is by itself. It writes a small [[jwt|JWT]] that says "I am this app, this message is for Entra's token [[endpoint|endpoint]], and it is valid for ten minutes", and signs it with the private key of its [[certificate]]. The header names the certificate by its [[thumbprint]].${failing ? " Here the job already uses a renewed certificate that nobody has uploaded to the app registration yet." : ""}`,
           de: `Der Exporter ist ein [[daemon|Daemon]]: Niemand sitzt davor, also kann sich niemand anmelden. Er muss selbst beweisen, wer er ist. Er schreibt ein kleines [[jwt|JWT]], das sagt "Ich bin diese App, diese Nachricht ist für den Token-Endpunkt von Entra, und sie gilt zehn Minuten", und signiert es mit dem privaten Schlüssel seines [[certificate|Zertifikats]]. Der Header nennt das Zertifikat über seinen [[thumbprint|Thumbprint]].${failing ? " Hier verwendet der Job schon ein erneuertes Zertifikat, das noch niemand in die App-Registrierung hochgeladen hat." : ""}`,
         },
         wire: json({ header: assertionHeader, payload: assertionPayload }),
         wireNote: {
-          en: "The thumbprint is computed from the public key generated in your browser; a real one hashes the whole certificate.",
-          de: "Der Thumbprint ist aus dem öffentlichen Schlüssel berechnet, der in deinem Browser entstanden ist; ein echter ist der Hash des ganzen Zertifikats.",
+          en: "The thumbprint is computed from the public key generated in your browser; a real one [[hash|hashes]] the whole certificate.",
+          de: "Der Thumbprint ist aus dem öffentlichen Schlüssel berechnet, der in deinem Browser entstanden ist; ein echter ist der [[hash|Hash]] des ganzen Zertifikats.",
         },
         fields: [
-          { name: "alg: RS256", text: { en: "How the assertion is signed: [[rs256|RS256]]. Microsoft recommends PS256 instead, which this simulation does not use; with PS256 the header names the certificate with x5t#S256.", de: "Wie die Assertion signiert ist: [[rs256|RS256]]. Microsoft empfiehlt stattdessen PS256, das diese Simulation nicht verwendet; mit PS256 nennt der Header das Zertifikat mit x5t#S256." } },
-          { name: "x5t", text: { en: "The SHA-1 [[thumbprint]] of the certificate, the partner of RS256: tells Entra which registered certificate to check the signature against.", de: "Der SHA-1-[[thumbprint|Thumbprint]] des Zertifikats, das Gegenstück zu RS256: sagt Entra, gegen welches registrierte Zertifikat es die Signatur prüfen soll." } },
+          { name: "alg: RS256", text: { en: "How the assertion is signed: [[rs256|RS256]]. Microsoft recommends [[ps256|PS256]] instead, which this simulation does not use; with PS256 the header names the certificate with x5t#S256.", de: "Wie die Assertion signiert ist: [[rs256|RS256]]. Microsoft empfiehlt stattdessen [[ps256|PS256]], das diese Simulation nicht verwendet; mit PS256 nennt der Header das Zertifikat mit x5t#S256." } },
+          { name: "x5t", text: { en: "The SHA-1 [[thumbprint]] of the certificate, the partner of [[rs256|RS256]]: tells Entra which registered certificate to check the signature against.", de: "Der SHA-1-[[thumbprint|Thumbprint]] des Zertifikats, das Gegenstück zu [[rs256|RS256]]: sagt Entra, gegen welches registrierte Zertifikat es die Signatur prüfen soll." } },
           { name: "iss, sub", text: { en: "Both the Exporter's [[client-id|client ID]]: the app speaks for itself.", de: "Beide die [[client-id|Client-ID]] des Exporters: Die App spricht für sich selbst." } },
           { name: "aud", text: { en: "Entra's [[token-endpoint|token endpoint]] for this [[tenant]]. Anywhere else the assertion is rejected.", de: "Der [[token-endpoint|Token-Endpunkt]] von Entra für diesen [[tenant|Tenant]]. Überall sonst wird die Assertion abgelehnt." } },
           { name: "jti", text: { en: "A random, unique ID, new for every assertion.", de: "Eine zufällige, eindeutige ID, für jede Assertion neu." } },
@@ -377,17 +377,17 @@ const flow = {
       label: "POST /token",
       holds: { entra: [useCert ? "client assertion" : "client secret"] },
       carries: useCert
-        ? { en: "signed assertion, .default scope", de: "signierte Assertion, Scope .default" }
-        : { en: "the secret itself, .default scope", de: "das Secret selbst, Scope .default" },
-      title: { en: "The Exporter asks Entra's token endpoint for a token for the Expenses API.", de: "Der Exporter verlangt beim Token-Endpunkt von Entra ein Token für die Expenses API." },
+        ? { en: "signed assertion, .default [[scope|scope]]", de: "signierte Assertion, [[scope|Scope]] .default" }
+        : { en: "the secret itself, .default [[scope|scope]]", de: "das Secret selbst, [[scope|Scope]] .default" },
+      title: { en: "The Exporter asks Entra's token [[endpoint|endpoint]] for a token for the Expenses API.", de: "Der Exporter verlangt beim Token-Endpunkt von Entra ein Token für die Expenses API." },
       detail: useCert
         ? {
-          en: "A direct HTTPS request ([[back-channel|back channel]]): no browser, no redirect, no user. The scope ends in [[dot-default|.default]]: \"whatever this app has been granted on that API\". The proof is the signed assertion; the private key stays home.",
-          de: "Eine direkte HTTPS-Anfrage ([[back-channel|Back Channel]]): kein Browser, kein Redirect, keine Person. Der Scope endet auf [[dot-default|.default]]: \"was dieser App für diese API gewährt ist\". Der Nachweis ist die signierte Assertion; der private Schlüssel bleibt zu Hause.",
+          en: "A direct [[http|HTTPS]] request ([[back-channel|back channel]]): no browser, no redirect, no user. The [[scope|scope]] ends in [[dot-default|.default]]: \"whatever this app has been granted on that [[api|API]]\". The proof is the signed assertion; the private key stays home.",
+          de: "Eine direkte [[http|HTTPS]]-Anfrage ([[back-channel|Back Channel]]): kein Browser, kein Redirect, keine Person. Der [[scope|Scope]] endet auf [[dot-default|.default]]: \"was dieser App für diese [[api|API]] gewährt ist\". Der Nachweis ist die signierte Assertion; der private Schlüssel bleibt zu Hause.",
         }
         : {
-          en: "A direct HTTPS request ([[back-channel|back channel]]): no browser, no redirect, no user. The scope ends in [[dot-default|.default]]: \"whatever this app has been granted on that API\". The proof is the secret itself, in the body of the request. Anyone who can read this request, or the configuration it came from, can pose as the job.",
-          de: "Eine direkte HTTPS-Anfrage ([[back-channel|Back Channel]]): kein Browser, kein Redirect, keine Person. Der Scope endet auf [[dot-default|.default]]: \"was dieser App für diese API gewährt ist\". Der Nachweis ist das Secret selbst, im Inhalt der Anfrage. Wer diese Anfrage oder die Konfiguration dahinter lesen kann, kann sich als der Job ausgeben.",
+          en: "A direct [[http|HTTPS]] request ([[back-channel|back channel]]): no browser, no redirect, no user. The [[scope|scope]] ends in [[dot-default|.default]]: \"whatever this app has been granted on that [[api|API]]\". The proof is the secret itself, in the body of the request. Anyone who can read this request, or the configuration it came from, can pose as the job.",
+          de: "Eine direkte [[http|HTTPS]]-Anfrage ([[back-channel|Back Channel]]): kein Browser, kein Redirect, keine Person. Der [[scope|Scope]] endet auf [[dot-default|.default]]: \"was dieser App für diese [[api|API]] gewährt ist\". Der Nachweis ist das Secret selbst, im Inhalt der Anfrage. Wer diese Anfrage oder die Konfiguration dahinter lesen kann, kann sich als der Job ausgeben.",
         },
       wire: request({
         method: "POST",
@@ -409,14 +409,14 @@ const flow = {
             grant_type: "client_credentials",
           }),
       }),
-      wireNote: { en: "Line breaks added for readability. %3A and %2F are URL encoding for : and /.", de: "Zeilenumbrüche zur Lesbarkeit eingefügt. %3A und %2F sind die URL-Codierung für : und /." },
+      wireNote: { en: "Line breaks added for readability. %3A and %2F are [[url|URL]] encoding for : and /.", de: "Zeilenumbrüche zur Lesbarkeit eingefügt. %3A und %2F sind die [[url|URL]]-Codierung für : und /." },
       fields: [
         { name: "/8f2c…/oauth2/v2.0/token", text: { en: "Entra's [[token-endpoint|token endpoint]] for this [[tenant]].", de: "Der [[token-endpoint|Token-Endpunkt]] von Entra für diesen [[tenant|Tenant]]." } },
         { name: "client_id", text: { en: "Which app is asking: the Exporter's [[client-id|client ID]].", de: "Welche App fragt: die [[client-id|Client-ID]] des Exporters." } },
-        { name: "scope", text: { en: "api://a9e3…/.default: a token for the Expenses API, with every [[application-permission|application permission]] already granted ([[dot-default|.default]]). Always exactly one API.", de: "api://a9e3…/.default: ein Token für die Expenses API, mit allen schon gewährten [[application-permission|Application Permissions]] ([[dot-default|.default]]). Immer genau eine API." } },
+        { name: "scope", text: { en: "api://a9e3…/.default: a token for the Expenses API, with every [[application-permission|application permission]] already granted ([[dot-default|.default]]). Always exactly one [[api|API]].", de: "api://a9e3…/.default: ein Token für die Expenses API, mit allen schon gewährten [[application-permission|Application Permissions]] ([[dot-default|.default]]). Immer genau eine [[api|API]]." } },
         ...(useCert
           ? [
-            { name: "client_assertion_type", text: { en: "Says what kind of proof follows: a JWT signed by the client ([[private-key-jwt|private_key_jwt]]).", de: "Sagt, welche Art Nachweis folgt: ein vom Client signiertes JWT ([[private-key-jwt|private_key_jwt]])." } },
+            { name: "client_assertion_type", text: { en: "Says what kind of proof follows: a [[jwt|JWT]] signed by the client ([[private-key-jwt|private_key_jwt]]).", de: "Sagt, welche Art Nachweis folgt: ein vom Client signiertes [[jwt|JWT]] ([[private-key-jwt|private_key_jwt]])." } },
             { name: "client_assertion", text: { en: "The signed [[client-assertion|client assertion]] from the previous step. Without the private key nobody can produce a valid one.", de: "Die signierte [[client-assertion|Client Assertion]] aus dem vorherigen Schritt. Ohne den privaten Schlüssel kann niemand eine gültige erzeugen." } },
           ]
           : [
@@ -444,7 +444,7 @@ const flow = {
             de: "Entra sucht die App über client_id, wählt das Zertifikat über seinen [[thumbprint|Thumbprint]] und prüft die [[signature|Signatur]] mit dessen öffentlichem Schlüssel. Der Job hat mit einem Schlüssel signiert, dessen Zertifikat nicht registriert ist, also schlägt die Prüfung fehl. Ein Betrüger, der mit eigenem Schlüssel signiert, scheitert genauso: Client-ID und Thumbprint sind öffentlich, der private Schlüssel nicht.",
           }
           : {
-            en: `Entra looks up the app by client_id, picks the certificate by its [[thumbprint]] and checks the [[signature]] with its public key. It checks that aud is its own token endpoint and that the assertion is not yet expired (nbf, exp). Then it collects the [[application-permission|application permissions]] that [[admin-consent|admin consent]] granted on the Expenses API: ${api.appRole}.`,
+            en: `Entra looks up the app by client_id, picks the certificate by its [[thumbprint]] and checks the [[signature]] with its public key. It checks that aud is its own token [[endpoint|endpoint]] and that the assertion is not yet expired (nbf, exp). Then it collects the [[application-permission|application permissions]] that [[admin-consent|admin consent]] granted on the Expenses API: ${api.appRole}.`,
             de: `Entra sucht die App über client_id, wählt das Zertifikat über seinen [[thumbprint|Thumbprint]] und prüft die [[signature|Signatur]] mit dessen öffentlichem Schlüssel. Es prüft, ob aud sein eigener Token-Endpunkt ist und die Assertion noch gilt (nbf, exp). Dann sammelt es die [[application-permission|Application Permissions]], die per [[admin-consent|Admin Consent]] für die Expenses API gewährt sind: ${api.appRole}.`,
           },
         widget: "verify",
@@ -564,13 +564,13 @@ const flow = {
       label: "GET /export + Bearer",
       holds: { api: ["access token"] },
       carries: "access_token",
-      title: { en: "The Exporter calls the API and attaches the token.", de: "Der Exporter ruft die API auf und hängt das Token an." },
+      title: { en: "The Exporter calls the [[api|API]] and attaches the token.", de: "Der Exporter ruft die [[api|API]] auf und hängt das Token an." },
       detail: {
         en: "Exactly like a call made for a person: a [[bearer]] token in the Authorization header. Nothing in the request itself says whether a person or a program is behind it; only the token does.",
         de: "Genau wie ein Aufruf für eine Person: ein [[bearer|Bearer]]-Token im Authorization-Header. Nichts in der Anfrage selbst sagt, ob eine Person oder ein Programm dahintersteht; das sagt nur das Token.",
       },
       wire: request({ url: "/export?since=2026-12-14", host: "api.expenses.example.com", headers: { Authorization: `Bearer ${short(at.token, 40)}` } }),
-      achieved: { en: "The API has a request and a token. It trusts neither yet.", de: "Die API hat eine Anfrage und ein Token. Sie traut noch keinem von beiden." },
+      achieved: { en: "The [[api|API]] has a request and a token. It trusts neither yet.", de: "Die [[api|API]] hat eine Anfrage und ein Token. Sie traut noch keinem von beiden." },
       terms: ["bearer", "resource-server"],
     });
     add({
@@ -579,13 +579,13 @@ const flow = {
       to: "api",
       kind: "internal",
       label: { en: "validate access token", de: "Access Token prüfen" },
-      title: { en: "The API checks the token exactly as it checks tokens for people.", de: "Die API prüft das Token genau so wie Tokens für Personen." },
+      title: { en: "The [[api|API]] checks the token exactly as it checks tokens for people.", de: "Die [[api|API]] prüft das Token genau so wie Tokens für Personen." },
       detail: {
-        en: "[[signature|Signature]] with Entra's public key (from the [[jwks|JWKS]] it keeps in memory), [[issuer]] is the Example Corp tenant, [[audience]] is the API's own client ID, and the token has not expired. An app-only token passes the same checks as any other.",
-        de: "[[signature|Signatur]] mit dem öffentlichen Schlüssel von Entra (aus dem [[jwks|JWKS]], den sie zwischengespeichert hat), [[issuer|Aussteller]] ist der Tenant von Example Corp, [[audience|Empfänger]] ist die eigene Client-ID der API, und das Token ist nicht abgelaufen. Ein App-only-Token besteht dieselben Prüfungen wie jedes andere.",
+        en: "[[signature|Signature]] with Entra's public key (from the [[jwks|JWKS]] it keeps in memory), [[issuer]] is the Example Corp [[tenant|tenant]], [[audience]] is the [[api|API]]'s own client ID, and the token has not expired. An app-only token passes the same checks as any other.",
+        de: "[[signature|Signatur]] mit dem öffentlichen Schlüssel von Entra (aus dem [[jwks|JWKS]], den sie zwischengespeichert hat), [[issuer|Aussteller]] ist der [[tenant|Tenant]] von Example Corp, [[audience|Empfänger]] ist die eigene Client-ID der [[api|API]], und das Token ist nicht abgelaufen. Ein App-only-Token besteht dieselben Prüfungen wie jedes andere.",
       },
       tokens: [{ label: TOKEN_LABEL, kind: "jwt", value: at.token, audience: FOR_API, notes, highlight: ["iss", "aud", "exp", "nbf"] }],
-      achieved: { en: "The token is genuine and meant for this API.", de: "Das Token ist echt und für diese API bestimmt." },
+      achieved: { en: "The token is genuine and meant for this [[api|API]].", de: "Das Token ist echt und für diese [[api|API]] bestimmt." },
       terms: ["validation"],
       secures: ["valid"],
     });
@@ -596,13 +596,13 @@ const flow = {
       kind: "internal",
       label: { en: "roles has Export, no scp: allow", de: "roles hat Export, kein scp: erlauben" },
       holds: { api: [{ en: "caller: Expenses Exporter", de: "Aufrufer: Expenses Exporter" }] },
-      title: { en: `The API sees an app token with the role ${api.appRole} and allows the export.`, de: `Die API sieht ein App-Token mit der Rolle ${api.appRole} und erlaubt den Export.` },
+      title: { en: `The [[api|API]] sees an app token with the role ${api.appRole} and allows the export.`, de: `Die [[api|API]] sieht ein App-Token mit der Rolle ${api.appRole} und erlaubt den Export.` },
       detail: {
-        en: `Two checks: roles contains ${api.appRole}, and there is no scp. A token with scp would be a token for a person, and a person must not reach the bulk export through some app's delegated permission. idtyp=app, if configured, confirms the same. The API can also accept only known callers by azp.`,
-        de: `Zwei Prüfungen: roles enthält ${api.appRole}, und es gibt kein scp. Ein Token mit scp wäre ein Token für eine Person, und eine Person darf nicht über die delegierte Berechtigung irgendeiner App an den Massenexport gelangen. idtyp=app bestätigt dasselbe, falls konfiguriert. Die API kann zusätzlich nur bekannte Aufrufer anhand von azp zulassen.`,
+        en: `Two checks: roles contains ${api.appRole}, and there is no scp. A token with scp would be a token for a person, and a person must not reach the bulk export through some app's delegated permission. idtyp=app, if configured, confirms the same. The [[api|API]] can also accept only known callers by azp.`,
+        de: `Zwei Prüfungen: roles enthält ${api.appRole}, und es gibt kein scp. Ein Token mit scp wäre ein Token für eine Person, und eine Person darf nicht über die delegierte Berechtigung irgendeiner App an den Massenexport gelangen. idtyp=app bestätigt dasselbe, falls konfiguriert. Die [[api|API]] kann zusätzlich nur bekannte Aufrufer anhand von azp zulassen.`,
       },
       tokens: [{ label: TOKEN_LABEL, kind: "jwt", value: at.token, audience: FOR_API, notes, highlight: ["roles", "idtyp", "azp", "oid"] }],
-      achieved: { en: "The API knows: this is the Exporter, not a person, and it may export.", de: "Die API weiss: Das ist der Exporter, kein Mensch, und er darf exportieren." },
+      achieved: { en: "The [[api|API]] knows: this is the Exporter, not a person, and it may export.", de: "Die [[api|API]] weiss: Das ist der Exporter, kein Mensch, und er darf exportieren." },
       terms: ["app-role", "authn-authz"],
       secures: ["apponly", "role"],
       outcome: "success",
@@ -615,10 +615,10 @@ const flow = {
       channel: "back",
       label: "200 OK",
       carries: { en: "CSV export", de: "CSV-Export" },
-      title: { en: "The API returns yesterday's expenses, and the job goes back to sleep.", de: "Die API liefert die Spesen von gestern, und der Job legt sich wieder schlafen." },
+      title: { en: "The [[api|API]] returns yesterday's expenses, and the job goes back to sleep.", de: "Die [[api|API]] liefert die Spesen von gestern, und der Job legt sich wieder schlafen." },
       detail: {
-        en: "The answer is a CSV file, a simple table as text. Until the token expires, further calls reuse it. MSAL, Microsoft's sign-in library, keeps app tokens in memory and fetches a new one with a fresh assertion when needed.",
-        de: "Die Antwort ist eine CSV-Datei, eine einfache Tabelle als Text. Bis das Token abläuft, verwenden weitere Aufrufe es wieder. MSAL, die Anmelde-Bibliothek von Microsoft, hält App-Tokens im Speicher und holt bei Bedarf mit einer neuen Assertion ein neues.",
+        en: "The answer is a [[csv|CSV]] file, a simple table as text. Until the token expires, further calls reuse it. [[msal|MSAL]], Microsoft's sign-in library, keeps app tokens in memory and fetches a new one with a fresh assertion when needed.",
+        de: "Die Antwort ist eine [[csv|CSV]]-Datei, eine einfache Tabelle als Text. Bis das Token abläuft, verwenden weitere Aufrufe es wieder. [[msal|MSAL]], die Anmelde-Bibliothek von Microsoft, hält App-Tokens im Speicher und holt bei Bedarf mit einer neuen Assertion ein neues.",
       },
       wire: response({
         status: "200 OK",

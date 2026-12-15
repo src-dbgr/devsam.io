@@ -4,7 +4,7 @@ import { LOCALES, LOCALE_NAMES, LocaleProvider, localize, useLocale, useT } from
 import FLOWS from "./flows";
 import FlowPlayer from "./ui/FlowPlayer";
 import Overview from "./ui/Overview";
-import { GlossaryContext, Rich } from "./ui/Popover";
+import { GlossaryContext, Rich, plain } from "./ui/Popover";
 import { createSigningKey } from "./engine/crypto";
 import { GLOSSARY, normalizeEntry } from "./engine/glossary";
 import { WORLD } from "./engine/world";
@@ -103,12 +103,12 @@ function Intro({ flow }) {
       {flow.intro.box && (
         <div className={`${styles.achieved} ${styles.introBox}`}>
           <Info size={18} aria-hidden="true" />
-          <p><strong>{flow.intro.box.title}.</strong> <Rich text={flow.intro.box.text} /></p>
+          <p><strong>{plain(flow.intro.box.title)}.</strong> <Rich text={flow.intro.box.text} /></p>
         </div>
       )}
       {flow.compare && (
         <div className={styles.checkpoint}>
-          <p className={styles.checkpointTitle}>{flow.compare.title}</p>
+          <p className={styles.checkpointTitle}>{plain(flow.compare.title)}</p>
           <ul>{flow.compare.items.map((c) => <li key={c}><Rich text={c} /></li>)}</ul>
         </div>
       )}
@@ -118,7 +118,7 @@ function Intro({ flow }) {
           <dl className={styles.introList}>
             {flow.setup.map(([k, v]) => (
               <div key={k}>
-                <dt>{k}</dt>
+                <dt>{plain(k)}</dt>
                 <dd><Rich text={v} /></dd>
               </div>
             ))}
@@ -145,8 +145,8 @@ function Glossary() {
         {entries.map(([id, e]) => (
           <div key={id} className={styles.termEntry}>
             <dt>
-              {e.term}
-              {e.full && <span className={styles.termFull}> · {e.full}</span>}
+              {plain(e.term)}
+              {e.full && <span className={styles.termFull}> · {plain(e.full)}</span>}
             </dt>
             <dd>
               <Rich text={e.text} />
@@ -192,7 +192,7 @@ function Lab() {
     requestAnimationFrame(() => document.getElementById("oauth-flow-title")?.scrollIntoView({ block: "start" }));
   };
   const flowTitles = useMemo(
-    () => FLOWS.map((f) => ({ id: f.id, title: localize(f.title, locale) })),
+    () => FLOWS.map((f) => ({ id: f.id, title: plain(localize(f.title, locale)) })),
     [locale]
   );
   const onOption = useCallback((id, v) => setState((s) => ({ ...s, opts: { ...s.opts, [id]: v }, step: 0 })), []);
@@ -219,9 +219,9 @@ function Lab() {
               onClick={() => selectFlow(f.id)}
             >
               <span className={styles.flowNo}>{String(i + 1).padStart(2, "0")}</span>
-              <span className={styles.flowTitle}>{lf.title}</span>
-              <span className={styles.flowSub}>{lf.subtitle}</span>
-              <span className={styles.flowStatus}>{lf.status}</span>
+              <span className={styles.flowTitle}>{plain(lf.title)}</span>
+              <span className={styles.flowSub}>{plain(lf.subtitle)}</span>
+              <span className={styles.flowStatus}>{plain(lf.status)}</span>
             </button>
           );
         })}
@@ -231,7 +231,7 @@ function Lab() {
         <section className={styles.chapter} aria-labelledby="oauth-flow-title">
           <div className={styles.chapterHeader}>
             <h2 id="oauth-flow-title" className={styles.chapterTitle}>
-              {lflow.title}: {lflow.subtitle}
+              {plain(lflow.title)}: {plain(lflow.subtitle)}
             </h2>
           </div>
           <p className={styles.lead}><Rich text={lflow.tagline} /></p>

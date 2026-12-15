@@ -5,7 +5,7 @@ import { sha256B64url } from "../engine/crypto";
 import { PARTIES } from "../engine/world";
 import { MESSAGES } from "../i18n";
 import JwtViewer, { OpaqueValue, SignatureCheck } from "./JwtViewer";
-import { Rich, Term } from "./Popover";
+import { Rich, Term, plain } from "./Popover";
 import styles from "../OAuthLab.module.css";
 
 export function useParty() {
@@ -21,7 +21,7 @@ function PkceWidget({ pkce, server, holder }) {
     <div className={styles.widget}>
       <p className={styles.widgetTitle}>{server ? t("pkceDoWhatEntraDoes") : t("pkceCheckYourself")}</p>
       <dl className={styles.kv}>
-        <dt>{server ? t("pkceVerifierLabelServer") : t("pkceVerifierLabel", { holder: holder || t("theBrowser") })}</dt>
+        <dt>{server ? t("pkceVerifierLabelServer") : t("pkceVerifierLabel", { holder: plain(holder) || t("theBrowser") })}</dt>
         <dd className={styles.mono}>{pkce.verifier}</dd>
         <dt>{server ? t("pkceChallengeLabelServer") : t("pkceChallengeLabel")}</dt>
         <dd className={styles.mono}>{pkce.challenge}</dd>
@@ -85,7 +85,7 @@ function Fields({ fields }) {
       <dl>
         {fields.map((f) => (
           <div key={f.name}>
-            <dt><code>{f.name}</code></dt>
+            <dt><code>{plain(f.name)}</code></dt>
             <dd><Rich text={f.text} /></dd>
           </div>
         ))}
@@ -101,7 +101,7 @@ export function Checkpoint({ phase, flowEnd }) {
   return (
     <div className={styles.checkpoint}>
       <p className={styles.checkpointTitle}>
-        <ShieldCheck size={18} aria-hidden="true" /> {t("checkpointAfter", { phase: phase.title })}
+        <ShieldCheck size={18} aria-hidden="true" /> {t("checkpointAfter", { phase: plain(phase.title) })}
       </p>
       <p><strong>{t("nowInPlace")}</strong> <Rich text={c.have} /></p>
       <p><strong>{t("securedLabel")}</strong></p>
@@ -140,7 +140,7 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
     <section className={styles.inspector} aria-label={t("stepDetails", { n: index + 1 })}>
       <div className={styles.inspectorHead}>
         <span className={styles.stepBadge}>{t("stepOf", { n: index + 1, total })}</span>
-        <span className={styles.phaseBadge}>{phase?.title}</span>
+        <span className={styles.phaseBadge}>{plain(phase?.title)}</span>
         <span className={styles.route}>
           {step.kind === "internal" ? (
             <>{from.name} · {t("internal")}</>
@@ -179,7 +179,7 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
             <>
               <p className={styles.sideTitle}>
                 {step.kind === "internal" ? t("state") : t("onTheWire")}
-                {step.carries && <span className={styles.carries}> {t("carries")} {step.carries}</span>}
+                {step.carries && <span className={styles.carries}> {t("carries")} {plain(step.carries)}</span>}
               </p>
               <pre className={styles.wire} tabIndex={0}>{step.wire}</pre>
               {step.wireNote && <p className={styles.note}><Rich text={step.wireNote} /></p>}

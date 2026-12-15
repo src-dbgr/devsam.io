@@ -75,19 +75,19 @@ async function clientAssertion(certKey, thumbprint, now) {
 }
 
 const TOKEN_A_NOTES = {
-  aud: { en: "The Expenses API. Graph would reject this token, because it is not addressed to Graph. That is why the API cannot simply pass it on.", de: "Die Expenses API. Graph würde dieses Token ablehnen, weil es nicht an Graph adressiert ist. Darum kann die API es nicht einfach weiterreichen." },
+  aud: { en: "The Expenses API. Graph would reject this token, because it is not addressed to Graph. That is why the [[api|API]] cannot simply pass it on.", de: "Die Expenses API. Graph würde dieses Token ablehnen, weil es nicht an Graph adressiert ist. Darum kann die [[api|API]] es nicht einfach weiterreichen." },
   iss: { en: "The v2.0 issuer, because the Expenses API asked for v2.0 tokens in its registration.", de: "Der v2.0-Aussteller, weil die Expenses API in ihrer Registrierung v2.0-Tokens verlangt hat." },
-  azp: { en: "The SPA: the app Mia signed in to.", de: "Die SPA: die App, bei der sich Mia angemeldet hat." },
-  azpacr: { en: "0: the SPA could not prove its identity with a secret (it is a public client).", de: "0: Die SPA konnte sich nicht mit einem Geheimnis ausweisen (sie ist ein Public Client)." },
-  scp: { en: "What the SPA may do in the Expenses API in Mia's name. Nothing about Graph.", de: "Was die SPA in der Expenses API in Mias Namen darf. Nichts über Graph." },
+  azp: { en: "The [[spa|SPA]]: the app Mia signed in to.", de: "Die [[spa|SPA]]: die App, bei der sich Mia angemeldet hat." },
+  azpacr: { en: "0: the [[spa|SPA]] could not prove its identity with a secret (it is a public client).", de: "0: Die [[spa|SPA]] konnte sich nicht mit einem Geheimnis ausweisen (sie ist ein Public Client)." },
+  scp: { en: "What the [[spa|SPA]] may do in the Expenses API in Mia's name. Nothing about Graph.", de: "Was die [[spa|SPA]] in der Expenses API in Mias Namen darf. Nichts über Graph." },
   oid: { en: "Mia. This stays the same in token B.", de: "Mia. Das bleibt in Token B gleich." },
   ver: { en: "2.0: the Expenses API chose this format for its own tokens.", de: "2.0: Die Expenses API hat dieses Format für ihre eigenen Tokens gewählt." },
 };
 
 const TOKEN_B_NOTES = {
   aud: { en: "Microsoft Graph. Only Graph accepts this token; even the Expenses API could not use it against itself.", de: "Microsoft Graph. Nur Graph akzeptiert dieses Token; nicht einmal die Expenses API könnte es bei sich selbst verwenden." },
-  iss: { en: "The v1.0 issuer (sts.windows.net). Graph only takes v1.0 tokens: the API a token is for decides its format.", de: "Der v1.0-Aussteller (sts.windows.net). Graph nimmt nur v1.0-Tokens: Die API, für die ein Token bestimmt ist, entscheidet über sein Format." },
-  appid: { en: "The Expenses API: the app that asks Graph for Mia's data. In token A this place was taken by the SPA (azp).", de: "Die Expenses API: die App, die Graph nach Mias Daten fragt. In Token A stand hier die SPA (azp)." },
+  iss: { en: "The v1.0 issuer (sts.windows.net). Graph only takes v1.0 tokens: the [[api|API]] a token is for decides its format.", de: "Der v1.0-Aussteller (sts.windows.net). Graph nimmt nur v1.0-Tokens: Die [[api|API]], für die ein Token bestimmt ist, entscheidet über sein Format." },
+  appid: { en: "The Expenses API: the app that asks Graph for Mia's data. In token A this place was taken by the [[spa|SPA]] (azp).", de: "Die Expenses API: die App, die Graph nach Mias Daten fragt. In Token A stand hier die [[spa|SPA]] (azp)." },
   appidacr: { en: "2: the Expenses API proved its identity with a certificate when it asked for this token.", de: "2: Die Expenses API hat sich beim Anfordern dieses Tokens mit einem Zertifikat ausgewiesen." },
   app_displayname: { en: "Display name of the app acting for the user.", de: "Anzeigename der App, die für die Person handelt." },
   scp: { en: "Only User.Read: what an admin allowed the Expenses API to do in Graph for a user.", de: "Nur User.Read: was ein Admin der Expenses API in Graph für eine Person erlaubt hat." },
@@ -96,7 +96,7 @@ const TOKEN_B_NOTES = {
   unique_name: { en: "Again Mia's sign-in name (v1.0). Display only.", de: "Nochmals Mias Anmeldename (v1.0). Nur zur Anzeige." },
   sub: { en: "Different from token A, because sub is pairwise: this is Mia as Graph sees her.", de: "Anders als in Token A, weil sub paarweise ist: So sieht Graph Mia." },
   acr: { en: "Authentication context class reference. Microsoft only documents the value 0: the user did not meet the requirements of ISO/IEC 29115. Other values, such as 1 here, are not documented.", de: "Authentication Context Class Reference. Microsoft dokumentiert nur den Wert 0: Die Person hat die Anforderungen von ISO/IEC 29115 nicht erfüllt. Andere Werte, wie hier 1, sind nicht dokumentiert." },
-  amr: { en: "How Mia signed in at the start: password and MFA. Taken over from token A's sign-in.", de: "Wie sich Mia am Anfang angemeldet hat: Passwort und MFA. Aus der Anmeldung von Token A übernommen." },
+  amr: { en: "How Mia signed in at the start: password and [[mfa|MFA]]. Taken over from token A's sign-in.", de: "Wie sich Mia am Anfang angemeldet hat: Passwort und [[mfa|MFA]]. Aus der Anmeldung von Token A übernommen." },
   given_name: { en: "Mia's first name, for display.", de: "Mias Vorname, zur Anzeige." },
   family_name: { en: "Mia's last name, for display.", de: "Mias Nachname, zur Anzeige." },
   idtyp: { en: "user: a token for a person, not for an app acting on its own.", de: "user: ein Token für eine Person, nicht für eine App, die für sich selbst handelt." },
@@ -104,11 +104,11 @@ const TOKEN_B_NOTES = {
 };
 
 const ASSERTION_NOTES = {
-  aud: { en: "Entra's token endpoint. The assertion is only valid there, so it cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
-  iss: { en: "The Expenses API's client ID: the API vouches for itself.", de: "Die Client-ID der Expenses API: Die API bürgt für sich selbst." },
-  sub: { en: "Also the API's client ID: the API is speaking about itself.", de: "Ebenfalls die Client-ID der API: Die API spricht über sich selbst." },
+  aud: { en: "Entra's token [[endpoint|endpoint]]. The assertion is only valid there, so it cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
+  iss: { en: "The Expenses API's client ID: the [[api|API]] vouches for itself.", de: "Die Client-ID der Expenses API: Die [[api|API]] bürgt für sich selbst." },
+  sub: { en: "Also the [[api|API]]'s client ID: the API is speaking about itself.", de: "Ebenfalls die Client-ID der [[api|API]]: Die API spricht über sich selbst." },
   jti: { en: "A unique ID for this assertion. A server may remember it to notice if the same assertion is used again.", de: "Eine eindeutige ID für diese Assertion. Ein Server darf sie sich merken, um zu erkennen, wenn dieselbe Assertion nochmals verwendet wird." },
-  exp: { en: "Ten minutes after issue. Kept short by convention (MSAL uses ten minutes), so a leaked assertion soon becomes useless; Entra itself does not enforce a maximum.", de: "Zehn Minuten nach Ausstellung. Nach Konvention kurz gehalten (MSAL verwendet zehn Minuten), damit eine abgeflossene Assertion bald wertlos ist; Entra selbst erzwingt kein Maximum." },
+  exp: { en: "Ten minutes after issue. Kept short by convention ([[msal|MSAL]] uses ten minutes), so a leaked assertion soon becomes useless; Entra itself does not enforce a maximum.", de: "Zehn Minuten nach Ausstellung. Nach Konvention kurz gehalten ([[msal|MSAL]] verwendet zehn Minuten), damit eine abgeflossene Assertion bald wertlos ist; Entra selbst erzwingt kein Maximum." },
 };
 
 const GRAPH_VERIFY_NOTE = {
@@ -127,12 +127,12 @@ const ERRORS = {
       suberror: "consent_required",
     },
     detail: {
-      en: "In this variant the admin skipped the [[consent]] step in the setup. Mia cannot agree here herself: she never talks to the Expenses API directly, only the SPA does. So Entra issues nothing.",
-      de: "In dieser Variante hat der Admin den [[consent|Consent]]-Schritt im Setup ausgelassen. Mia kann hier nicht selbst zustimmen: Sie spricht nie direkt mit der Expenses API, nur die SPA tut das. Also stellt Entra nichts aus.",
+      en: "In this variant the admin skipped the [[consent]] step in the setup. Mia cannot agree here herself: she never talks to the Expenses API directly, only the [[spa|SPA]] does. So Entra issues nothing.",
+      de: "In dieser Variante hat der Admin den [[consent|Consent]]-Schritt im Setup ausgelassen. Mia kann hier nicht selbst zustimmen: Sie spricht nie direkt mit der Expenses API, nur die [[spa|SPA]] tut das. Also stellt Entra nichts aus.",
     },
     fix: {
-      en: "The fix: an admin grants consent for User.Read to the Expenses API once, for the whole company. (Alternatively Mia is asked at her next sign-in to the SPA, if the SPA is registered as a known client of the API.)",
-      de: "Die Lösung: Ein Admin erteilt der Expenses API einmal den Consent für User.Read, für die ganze Firma. (Alternativ wird Mia bei ihrer nächsten Anmeldung in der SPA gefragt, wenn die SPA als bekannter Client der API eingetragen ist.)",
+      en: "The fix: an admin grants [[consent|consent]] for User.Read to the Expenses API once, for the whole company. (Alternatively Mia is asked at her next sign-in to the [[spa|SPA]], if the SPA is registered as a known client of the [[api|API]].)",
+      de: "Die Lösung: Ein Admin erteilt der Expenses API einmal den [[consent|Consent]] für User.Read, für die ganze Firma. (Alternativ wird Mia bei ihrer nächsten Anmeldung in der [[spa|SPA]] gefragt, wenn die SPA als bekannter Client der [[api|API]] eingetragen ist.)",
     },
     // Token A is fine; the API's own grant for Graph is missing. So no scope hint for
     // the SPA: asking Entra for Graph scopes itself would not fix the API's grant.
@@ -141,7 +141,7 @@ const ERRORS = {
   },
   ca: {
     label: { en: "MFA required: stop", de: "MFA verlangt: Stopp" },
-    title: { en: "A Conditional Access rule for Graph demands MFA, and this time Mia signed in with her password only.", de: "Eine Conditional-Access-Regel für Graph verlangt MFA, und diesmal hat sich Mia nur mit dem Passwort angemeldet." },
+    title: { en: "A Conditional Access rule for Graph demands [[mfa|MFA]], and this time Mia signed in with her password only.", de: "Eine Conditional-Access-Regel für Graph verlangt [[mfa|MFA]], und diesmal hat sich Mia nur mit dem Passwort angemeldet." },
     reply: {
       error: "interaction_required",
       error_description: "AADSTS50076: Due to a configuration change made by your administrator, or because you moved to a new location, you must use multi-factor authentication to access 'https://graph.microsoft.com'.",
@@ -150,12 +150,12 @@ const ERRORS = {
       claims: '{"access_token":{"polids":{"essential":true,"values":["7d1c9e2a-3b4f-4a6d-8e5c-0f2b9a7d6c41"]}}}',
     },
     detail: {
-      en: "In this variant the Expenses app itself does not require [[mfa|MFA]], so Mia used only her password. The [[conditional-access|Conditional Access]] rule applies to Graph, not to the Expenses API, so it only shows up now. The API cannot do MFA for Mia: only Mia can, in her browser.",
-      de: "In dieser Variante verlangt die Expenses-App selbst kein [[mfa|MFA]], also hat Mia nur ihr Passwort verwendet. Die [[conditional-access|Conditional-Access]]-Regel gilt für Graph, nicht für die Expenses API, darum zeigt sie sich erst jetzt. Die API kann MFA nicht für Mia erledigen: Das kann nur Mia selbst, in ihrem Browser.",
+      en: "In this variant the Expenses app itself does not require [[mfa|MFA]], so Mia used only her password. The [[conditional-access|Conditional Access]] rule applies to Graph, not to the Expenses API, so it only shows up now. The [[api|API]] cannot do MFA for Mia: only Mia can, in her browser.",
+      de: "In dieser Variante verlangt die Expenses-App selbst kein [[mfa|MFA]], also hat Mia nur ihr Passwort verwendet. Die [[conditional-access|Conditional-Access]]-Regel gilt für Graph, nicht für die Expenses API, darum zeigt sie sich erst jetzt. Die [[api|API]] kann MFA nicht für Mia erledigen: Das kann nur Mia selbst, in ihrem Browser.",
     },
     fix: {
-      en: "MSAL in the SPA sends Mia back to Entra with this challenge. She confirms with her second factor, the SPA gets a new token A, and the profile request is tried again.",
-      de: "MSAL in der SPA schickt Mia mit dieser Challenge zurück zu Entra. Sie bestätigt mit ihrem zweiten Faktor, die SPA erhält ein neues Token A, und die Profil-Anfrage wird wiederholt.",
+      en: "[[msal|MSAL]] in the [[spa|SPA]] sends Mia back to Entra with this challenge. She confirms with her second factor, the SPA gets a new token A, and the profile request is tried again.",
+      de: "[[msal|MSAL]] in der [[spa|SPA]] schickt Mia mit dieser Challenge zurück zu Entra. Sie bestätigt mit ihrem zweiten Faktor, die SPA erhält ein neues Token A, und die Profil-Anfrage wird wiederholt.",
     },
     status: "401 Unauthorized",
   },
@@ -166,8 +166,8 @@ const flow = {
   title: "On-Behalf-Of",
   subtitle: { en: "Expenses API calls Graph as Mia", de: "Die Expenses API ruft Graph als Mia auf" },
   tagline: {
-    en: "An API that received a user's token gets a token for a further API, for the same user, without asking her again.",
-    de: "Eine API, die das Token einer Person erhalten hat, holt ein Token für eine weitere API, für dieselbe Person, ohne sie erneut zu fragen.",
+    en: "An [[api|API]] that received a user's token gets a token for a further API, for the same user, without asking her again.",
+    de: "Eine [[api|API]], die das Token einer Person erhalten hat, holt ein Token für eine weitere API, für dieselbe Person, ohne sie erneut zu fragen.",
   },
   status: { en: "Special case", de: "Spezialfall" },
 
@@ -182,8 +182,8 @@ const flow = {
       ],
       default: "ok",
       help: {
-        en: "Two reasons why Entra refuses the exchange: nobody gave [[consent]] for the API's Graph permission, or a [[conditional-access|Conditional Access]] rule for Graph demands [[mfa|MFA]].",
-        de: "Zwei Gründe, warum Entra den Tausch ablehnt: Niemand hat der Graph-Berechtigung der API [[consent|zugestimmt]], oder eine [[conditional-access|Conditional-Access]]-Regel für Graph verlangt [[mfa|MFA]].",
+        en: "Two reasons why Entra refuses the exchange: nobody gave [[consent]] for the [[api|API]]'s Graph permission, or a [[conditional-access|Conditional Access]] rule for Graph demands [[mfa|MFA]].",
+        de: "Zwei Gründe, warum Entra den Tausch ablehnt: Niemand hat der Graph-Berechtigung der [[api|API]] [[consent|zugestimmt]], oder eine [[conditional-access|Conditional-Access]]-Regel für Graph verlangt [[mfa|MFA]].",
       },
     },
   ],
@@ -202,31 +202,31 @@ const flow = {
 
   intro: {
     what: {
-      en: "\"On behalf of\" means: one app acts for a person towards another system, as if with a power of attorney. Here the Expenses API needs Mia's photo from [[microsoft-graph|Microsoft Graph]]. Mia's token is a key card for the Expenses API only, so the API cannot use it at Graph. Instead it goes to Entra, shows Mia's card and its own ID, and gets a new card for Graph: in Mia's name, limited to what Mia and the admin allowed. Mia is not asked again.",
-      de: "\"On behalf of\" heisst \"im Namen von\": Eine App handelt für eine Person gegenüber einem anderen System, wie mit einer Vollmacht. Hier braucht die Expenses API Mias Foto aus [[microsoft-graph|Microsoft Graph]]. Mias Token ist eine Zutrittskarte nur für die Expenses API, also kann die API es bei Graph nicht verwenden. Stattdessen geht sie zu Entra, zeigt Mias Karte und ihren eigenen Ausweis und erhält eine neue Karte für Graph: in Mias Namen, beschränkt auf das, was Mia und der Admin erlaubt haben. Mia wird nicht nochmals gefragt.",
+      en: "\"On behalf of\" means: one app acts for a person towards another system, as if with a power of attorney. Here the Expenses API needs Mia's photo from [[microsoft-graph|Microsoft Graph]]. Mia's token is a key card for the Expenses API only, so the [[api|API]] cannot use it at Graph. Instead it goes to Entra, shows Mia's card and its own ID, and gets a new card for Graph: in Mia's name, limited to what Mia and the admin allowed. Mia is not asked again.",
+      de: "\"On behalf of\" heisst \"im Namen von\": Eine App handelt für eine Person gegenüber einem anderen System, wie mit einer Vollmacht. Hier braucht die Expenses API Mias Foto aus [[microsoft-graph|Microsoft Graph]]. Mias Token ist eine Zutrittskarte nur für die Expenses API, also kann die [[api|API]] es bei Graph nicht verwenden. Stattdessen geht sie zu Entra, zeigt Mias Karte und ihren eigenen Ausweis und erhält eine neue Karte für Graph: in Mias Namen, beschränkt auf das, was Mia und der Admin erlaubt haben. Mia wird nicht nochmals gefragt.",
     },
     when: {
-      en: "An API that must call Graph or another API as the signed-in person, so that this person's own permissions apply there. Only for [[confidential-client|confidential clients]]: the API needs a certificate or secret to prove who it is.",
-      de: "Eine API, die Graph oder eine andere API als die angemeldete Person aufrufen muss, damit dort deren eigene Berechtigungen gelten. Nur für [[confidential-client|Confidential Clients]]: Die API braucht ein Zertifikat oder Secret, um sich auszuweisen.",
+      en: "An [[api|API]] that must call Graph or another API as the signed-in person, so that this person's own permissions apply there. Only for [[confidential-client|confidential clients]]: the API needs a certificate or secret to prove who it is.",
+      de: "Eine [[api|API]], die Graph oder eine andere API als die angemeldete Person aufrufen muss, damit dort deren eigene Berechtigungen gelten. Nur für [[confidential-client|Confidential Clients]]: Die API braucht ein Zertifikat oder Secret, um sich auszuweisen.",
     },
     today: {
-      en: "Backends that read the user's profile, mail, calendar or files from Graph; APIs that call other internal APIs with the user's identity. Related to the standard Token Exchange (RFC 8693), but Microsoft's own variant with its own parameters.",
-      de: "Backends, die Profil, Mails, Kalender oder Dateien der Person aus Graph lesen; APIs, die mit der Identität der Person weitere interne APIs aufrufen. Verwandt mit dem Standard Token Exchange (RFC 8693), aber eine eigene Variante von Microsoft mit eigenen Parametern.",
+      en: "[[backend|Backends]] that read the user's profile, mail, calendar or files from Graph; [[api|APIs]] that call other internal APIs with the user's identity. Related to the standard Token Exchange ([[rfc|RFC]] 8693), but Microsoft's own variant with its own parameters.",
+      de: "[[backend|Backends]], die Profil, Mails, Kalender oder Dateien der Person aus Graph lesen; [[api|APIs]], die mit der Identität der Person weitere interne APIs aufrufen. Verwandt mit dem Standard Token Exchange ([[rfc|RFC]] 8693), aber eine eigene Variante von Microsoft mit eigenen Parametern.",
     },
     crypto: {
-      en: "Token A and token B are [[jwt|JWTs]] signed by Entra with [[rs256|RS256]]. The API proves its identity with a [[client-assertion|client assertion]]: a JWT signed with the private key of its [[certificate]] (RFC 7523).",
-      de: "Token A und Token B sind [[jwt|JWTs]], von Entra mit [[rs256|RS256]] signiert. Die API weist sich mit einer [[client-assertion|Client Assertion]] aus: einem JWT, signiert mit dem privaten Schlüssel ihres [[certificate|Zertifikats]] (RFC 7523).",
+      en: "Token A and token B are [[jwt|JWTs]] signed by Entra with [[rs256|RS256]]. The [[api|API]] proves its identity with a [[client-assertion|client assertion]]: a JWT signed with the private key of its [[certificate]] ([[rfc|RFC]] 7523).",
+      de: "Token A und Token B sind [[jwt|JWTs]], von Entra mit [[rs256|RS256]] signiert. Die [[api|API]] weist sich mit einer [[client-assertion|Client Assertion]] aus: einem JWT, signiert mit dem privaten Schlüssel ihres [[certificate|Zertifikats]] ([[rfc|RFC]] 7523).",
     },
     libraries: {
-      en: "Microsoft.Identity.Web (.NET, EnableTokenAcquisitionToCallDownstreamApi), @azure/msal-node (acquireTokenOnBehalfOf), MSAL4J and MSAL Python.",
-      de: "Microsoft.Identity.Web (.NET, EnableTokenAcquisitionToCallDownstreamApi), @azure/msal-node (acquireTokenOnBehalfOf), MSAL4J und MSAL Python.",
+      en: "Microsoft.Identity.Web (.NET, EnableTokenAcquisitionToCallDownstreamApi), @azure/msal-node (acquireTokenOnBehalfOf), [[msal|MSAL4J]] and MSAL Python.",
+      de: "Microsoft.Identity.Web (.NET, EnableTokenAcquisitionToCallDownstreamApi), @azure/msal-node (acquireTokenOnBehalfOf), [[msal|MSAL4J]] und MSAL Python.",
     },
   },
 
   setup: [
     [
       { en: "Expenses API: certificate", de: "Expenses API: Zertifikat" },
-      { en: "A [[certificate]] (its public key) uploaded to the API's [[app-registration|app registration]]. The private key stays with the API, ideally in a key vault. A client secret would also work, but it is a shared password.", de: "Ein [[certificate|Zertifikat]] (sein öffentlicher Schlüssel), in die [[app-registration|App-Registrierung]] der API hochgeladen. Der private Schlüssel bleibt bei der API, am besten in einem Key Vault. Ein Client Secret ginge auch, ist aber ein geteiltes Passwort." },
+      { en: "A [[certificate]] (its public key) uploaded to the [[api|API]]'s [[app-registration|app registration]]. The private key stays with the API, ideally in a key vault. A client secret would also work, but it is a shared password.", de: "Ein [[certificate|Zertifikat]] (sein öffentlicher Schlüssel), in die [[app-registration|App-Registrierung]] der [[api|API]] hochgeladen. Der private Schlüssel bleibt bei der API, am besten in einem Key Vault. Ein Client Secret ginge auch, ist aber ein geteiltes Passwort." },
     ],
     [
       { en: "Expenses API: Graph permission", de: "Expenses API: Graph-Berechtigung" },
@@ -234,7 +234,7 @@ const flow = {
     ],
     [
       { en: "From the first flow", de: "Aus dem ersten Flow" },
-      { en: "Mia signed in to the SPA, which holds token A for the Expenses API.", de: "Mia hat sich in der SPA angemeldet, die Token A für die Expenses API hält." },
+      { en: "Mia signed in to the [[spa|SPA]], which holds token A for the Expenses API.", de: "Mia hat sich in der [[spa|SPA]] angemeldet, die Token A für die Expenses API hält." },
     ],
   ],
 
@@ -245,17 +245,17 @@ const flow = {
       checkpoint: {
         have: { en: "The Expenses API holds Mia's token A and has checked it.", de: "Die Expenses API hält Mias Token A und hat es geprüft." },
         secured: [{ en: "Token A is genuine and meant for the Expenses API, and for nobody else ([[audience|aud]]).", de: "Token A ist echt und für die Expenses API bestimmt, für niemanden sonst ([[audience|aud]])." }],
-        missing: { en: "Token A is useless at Graph. The API needs a token addressed to Graph.", de: "Bei Graph nützt Token A nichts. Die API braucht ein Token, das an Graph adressiert ist." },
+        missing: { en: "Token A is useless at Graph. The [[api|API]] needs a token addressed to Graph.", de: "Bei Graph nützt Token A nichts. Die [[api|API]] braucht ein Token, das an Graph adressiert ist." },
       },
     },
     {
       id: "exchange",
       title: { en: "Exchange the token", de: "Token tauschen" },
       checkpoint: {
-        have: { en: "The API holds token B for Graph, still in Mia's name.", de: "Die API hält Token B für Graph, weiterhin in Mias Namen." },
+        have: { en: "The [[api|API]] holds token B for Graph, still in Mia's name.", de: "Die [[api|API]] hält Token B für Graph, weiterhin in Mias Namen." },
         secured: [
           { en: "Only the real Expenses API could exchange the token: it had to prove its identity.", de: "Nur die echte Expenses API konnte das Token tauschen: Sie musste sich ausweisen." },
-          { en: "Token B allows no more than Mia's sign-in and the admin's consent both allow.", de: "Token B erlaubt nicht mehr, als Mias Anmeldung und der Consent des Admins beide erlauben." },
+          { en: "Token B allows no more than Mia's sign-in and the admin's [[consent|consent]] both allow.", de: "Token B erlaubt nicht mehr, als Mias Anmeldung und der [[consent|Consent]] des Admins beide erlauben." },
         ],
         missing: { en: "Graph has not seen anything yet.", de: "Graph hat noch nichts gesehen." },
       },
@@ -265,8 +265,8 @@ const flow = {
       id: "refused",
       title: { en: "Exchange the token", de: "Token tauschen" },
       checkpoint: {
-        have: { en: "No token for Graph exists. The SPA has been told what is missing.", de: "Es gibt kein Token für Graph. Die SPA weiss, was fehlt." },
-        secured: [{ en: "A valid token A alone is not enough: without consent, or the extra proof a rule demands, Entra issues nothing for Graph.", de: "Ein gültiges Token A allein genügt nicht: Ohne Consent oder den zusätzlichen Nachweis, den eine Regel verlangt, stellt Entra nichts für Graph aus." }],
+        have: { en: "No token for Graph exists. The [[spa|SPA]] has been told what is missing.", de: "Es gibt kein Token für Graph. Die [[spa|SPA]] weiss, was fehlt." },
+        secured: [{ en: "A valid token A alone is not enough: without [[consent|consent]], or the extra proof a rule demands, Entra issues nothing for Graph.", de: "Ein gültiges Token A allein genügt nicht: Ohne [[consent|Consent]] oder den zusätzlichen Nachweis, den eine Regel verlangt, stellt Entra nichts für Graph aus." }],
         missing: "",
       },
     },
@@ -274,7 +274,7 @@ const flow = {
       id: "graph",
       title: { en: "Call Graph", de: "Graph aufrufen" },
       checkpoint: {
-        have: { en: "Graph has returned Mia's photo, and the SPA shows it.", de: "Graph hat Mias Foto herausgegeben, und die SPA zeigt es an." },
+        have: { en: "Graph has returned Mia's photo, and the [[spa|SPA]] shows it.", de: "Graph hat Mias Foto herausgegeben, und die [[spa|SPA]] zeigt es an." },
         secured: [{ en: "Graph knows that Mia is behind the request and which app asks in her name.", de: "Graph weiss, dass Mia hinter der Anfrage steht und welche App in ihrem Namen fragt." }],
         missing: "",
       },
@@ -290,17 +290,17 @@ const flow = {
 
   summary: {
     achieved: {
-      en: "The Expenses API called Graph as Mia without asking her again. Each API got a token addressed to itself; Graph knows that Mia is behind the request and that the Expenses API asks in her name.",
-      de: "Die Expenses API hat Graph als Mia aufgerufen, ohne sie erneut zu fragen. Jede API hat ein Token erhalten, das an sie adressiert ist; Graph weiss, dass Mia hinter der Anfrage steht und dass die Expenses API in ihrem Namen fragt.",
+      en: "The Expenses API called Graph as Mia without asking her again. Each [[api|API]] got a token addressed to itself; Graph knows that Mia is behind the request and that the Expenses API asks in her name.",
+      de: "Die Expenses API hat Graph als Mia aufgerufen, ohne sie erneut zu fragen. Jede [[api|API]] hat ein Token erhalten, das an sie adressiert ist; Graph weiss, dass Mia hinter der Anfrage steht und dass die Expenses API in ihrem Namen fragt.",
     },
     protects: [
-      { en: "Tokens used at the wrong API ([[audience|aud]]: token A only works at the Expenses API, token B only at Graph)", de: "Tokens bei der falschen API ([[audience|aud]]: Token A gilt nur bei der Expenses API, Token B nur bei Graph)" },
-      { en: "Strangers exchanging a stolen token A (the exchange needs the API's [[certificate]])", de: "Fremde, die ein gestohlenes Token A tauschen (der Tausch braucht das [[certificate|Zertifikat]] der API)" },
-      { en: "An API getting more than intended (token B holds only what Mia's sign-in and the admin's consent both allow)", de: "Eine API, die mehr bekommt als vorgesehen (Token B enthält nur, was Mias Anmeldung und der Consent des Admins beide erlauben)" },
+      { en: "Tokens used at the wrong [[api|API]] ([[audience|aud]]: token A only works at the Expenses API, token B only at Graph)", de: "Tokens bei der falschen [[api|API]] ([[audience|aud]]: Token A gilt nur bei der Expenses API, Token B nur bei Graph)" },
+      { en: "Strangers exchanging a stolen token A (the exchange needs the [[api|API]]'s [[certificate]])", de: "Fremde, die ein gestohlenes Token A tauschen (der Tausch braucht das [[certificate|Zertifikat]] der [[api|API]])" },
+      { en: "An [[api|API]] getting more than intended (token B holds only what Mia's sign-in and the admin's [[consent|consent]] both allow)", de: "Eine [[api|API]], die mehr bekommt als vorgesehen (Token B enthält nur, was Mias Anmeldung und der [[consent|Consent]] des Admins beide erlauben)" },
     ],
     doesNot: {
-      en: "Within those permissions the API can ask Graph for Mia's data without her knowing, as long as it holds a valid token A. Give the API only the [[scope|scopes]] it really needs.",
-      de: "Im Rahmen dieser Berechtigungen kann die API Graph ohne Mias Wissen nach ihren Daten fragen, solange sie ein gültiges Token A hat. Gib der API nur die [[scope|Scopes]], die sie wirklich braucht.",
+      en: "Within those permissions the [[api|API]] can ask Graph for Mia's data without her knowing, as long as it holds a valid token A. Give the API only the [[scope|scopes]] it really needs.",
+      de: "Im Rahmen dieser Berechtigungen kann die [[api|API]] Graph ohne Mias Wissen nach ihren Daten fragen, solange sie ein gültiges Token A hat. Gib der API nur die [[scope|Scopes]], die sie wirklich braucht.",
     },
   },
 
@@ -308,19 +308,19 @@ const flow = {
     "on-behalf-of": {
       term: "On-Behalf-Of (OBO)",
       text: {
-        en: "\"In the name of\". An API that received a person's token trades it at Entra for a token for another API, for the same person. Like a power of attorney: the API acts for Mia, but only within what she and the admin allowed.",
-        de: "\"Im Namen von\". Eine API, die das Token einer Person erhalten hat, tauscht es bei Entra gegen ein Token für eine andere API, für dieselbe Person. Wie eine Vollmacht: Die API handelt für Mia, aber nur im Rahmen dessen, was sie und der Admin erlaubt haben.",
+        en: "\"In the name of\". An [[api|API]] that received a person's token trades it at Entra for a token for another API, for the same person. Like a power of attorney: the API acts for Mia, but only within what she and the admin allowed.",
+        de: "\"Im Namen von\". Eine [[api|API]], die das Token einer Person erhalten hat, tauscht es bei Entra gegen ein Token für eine andere API, für dieselbe Person. Wie eine Vollmacht: Die API handelt für Mia, aber nur im Rahmen dessen, was sie und der Admin erlaubt haben.",
       },
       why: {
-        en: "The person is not asked again, and each API still only sees tokens addressed to itself.",
-        de: "Die Person wird nicht nochmals gefragt, und jede API sieht trotzdem nur Tokens, die an sie adressiert sind.",
+        en: "The person is not asked again, and each [[api|API]] still only sees tokens addressed to itself.",
+        de: "Die Person wird nicht nochmals gefragt, und jede [[api|API]] sieht trotzdem nur Tokens, die an sie adressiert sind.",
       },
     },
     "client-assertion": {
       term: { en: "Client assertion", de: "Client Assertion" },
       text: {
-        en: "A short JWT that an app signs with the private key of its certificate, instead of sending a client secret. Entra checks the signature against the certificate registered for the app.",
-        de: "Ein kurzes JWT, das eine App mit dem privaten Schlüssel ihres Zertifikats signiert, statt ein Client Secret zu schicken. Entra prüft die Signatur gegen das Zertifikat, das für die App hinterlegt ist.",
+        en: "A short [[jwt|JWT]] that an app signs with the private key of its certificate, instead of sending a client secret. Entra checks the signature against the certificate registered for the app.",
+        de: "Ein kurzes [[jwt|JWT]], das eine App mit dem privaten Schlüssel ihres Zertifikats signiert, statt ein Client Secret zu schicken. Entra prüft die Signatur gegen das Zertifikat, das für die App hinterlegt ist.",
       },
       why: {
         en: "The private key never leaves the app, so there is no password that could leak on the way.",
@@ -344,15 +344,15 @@ const flow = {
     "token-version": {
       term: { en: "v1.0 and v2.0 tokens", de: "v1.0- und v2.0-Tokens" },
       text: {
-        en: "Two formats of Entra access tokens, with different issuers and claim names (appid instead of azp, upn). The API a token is for decides which format it gets; Graph uses v1.0.",
-        de: "Zwei Formate von Entra-Access-Tokens, mit unterschiedlichen Ausstellern und Claim-Namen (appid statt azp, upn). Die API, für die ein Token bestimmt ist, entscheidet über das Format; Graph verwendet v1.0.",
+        en: "Two formats of Entra access tokens, with different issuers and [[claim|claim]] names (appid instead of azp, upn). The [[api|API]] a token is for decides which format it gets; Graph uses v1.0.",
+        de: "Zwei Formate von Entra-Access-Tokens, mit unterschiedlichen Ausstellern und [[claim|Claim]]-Namen (appid statt azp, upn). Die [[api|API]], für die ein Token bestimmt ist, entscheidet über das Format; Graph verwendet v1.0.",
       },
     },
     "claims-challenge": {
       term: { en: "Claims challenge", de: "Claims Challenge" },
       text: {
-        en: "An answer that says which extra proof is missing, for example MFA. The app passes it to Entra at the next sign-in, and the person provides that proof.",
-        de: "Eine Antwort, die sagt, welcher zusätzliche Nachweis fehlt, etwa MFA. Die App gibt sie bei der nächsten Anmeldung an Entra weiter, und die Person erbringt diesen Nachweis.",
+        en: "An answer that says which extra proof is missing, for example [[mfa|MFA]]. The app passes it to Entra at the next sign-in, and the person provides that proof.",
+        de: "Eine Antwort, die sagt, welcher zusätzliche Nachweis fehlt, etwa [[mfa|MFA]]. Die App gibt sie bei der nächsten Anmeldung an Entra weiter, und die Person erbringt diesen Nachweis.",
       },
     },
   },
@@ -395,16 +395,16 @@ const flow = {
       label: { en: "GET /profile + token A", de: "GET /profile + Token A" },
       holds: { spa: ["Token A"], api: ["Token A"] },
       carries: "Token A",
-      title: { en: "The SPA asks the Expenses API for Mia's profile and sends Mia's access token along.", de: "Die SPA fragt die Expenses API nach Mias Profil und schickt Mias Access Token mit." },
+      title: { en: "The [[spa|SPA]] asks the Expenses API for Mia's profile and sends Mia's access token along.", de: "Die [[spa|SPA]] fragt die Expenses API nach Mias Profil und schickt Mias Access Token mit." },
       detail: {
-        en: "This is where the first flow ended: Mia is signed in, and the SPA holds token A, an [[access-token|access token]] for the Expenses API. The profile page should show Mia's photo. That photo is not stored in the Expenses API but in [[microsoft-graph|Microsoft Graph]].",
-        de: "Hier hat der erste Flow aufgehört: Mia ist angemeldet, und die SPA hält Token A, ein [[access-token|Access Token]] für die Expenses API. Die Profilseite soll Mias Foto zeigen. Dieses Foto liegt nicht in der Expenses API, sondern in [[microsoft-graph|Microsoft Graph]].",
+        en: "This is where the first flow ended: Mia is signed in, and the [[spa|SPA]] holds token A, an [[access-token|access token]] for the Expenses API. The profile page should show Mia's photo. That photo is not stored in the Expenses API but in [[microsoft-graph|Microsoft Graph]].",
+        de: "Hier hat der erste Flow aufgehört: Mia ist angemeldet, und die [[spa|SPA]] hält Token A, ein [[access-token|Access Token]] für die Expenses API. Die Profilseite soll Mias Foto zeigen. Dieses Foto liegt nicht in der Expenses API, sondern in [[microsoft-graph|Microsoft Graph]].",
       },
       wire: request({ url: "/profile", host: "api.expenses.example.com", headers: { Authorization: `Bearer ${short(a.token, 40)}`, Origin: spa.origin } }),
       fields: [
         { name: "Authorization: Bearer …", text: { en: "Token A, sent as a [[bearer|bearer token]]: whoever holds it may use it.", de: "Token A, als [[bearer|Bearer Token]] geschickt: Wer es hat, darf es benutzen." } },
       ],
-      achieved: { en: "The API has Mia's token.", de: "Die API hat Mias Token." },
+      achieved: { en: "The [[api|API]] has Mia's token.", de: "Die [[api|API]] hat Mias Token." },
       terms: ["microsoft-graph", "resource-server"],
       tokens: [tokenA],
     });
@@ -415,13 +415,13 @@ const flow = {
       kind: "internal",
       label: { en: "check A; needs Graph", de: "A prüfen; braucht Graph" },
       holds: { api: [{ en: `caller: ${name}`, de: `Aufrufer: ${name}` }] },
-      title: { en: "The API checks token A and sees that it cannot simply pass it on to Graph.", de: "Die API prüft Token A und merkt, dass sie es nicht einfach an Graph weiterreichen kann." },
+      title: { en: "The [[api|API]] checks token A and sees that it cannot simply pass it on to Graph.", de: "Die [[api|API]] prüft Token A und merkt, dass sie es nicht einfach an Graph weiterreichen kann." },
       detail: {
-        en: "Token A is fine for the Expenses API: genuine, not expired, and its [[audience]] (aud) is the API itself. But that is exactly the problem: Graph checks that a token is addressed to Graph, and would reject this one with [[http-401-403|401]]. That is on purpose. If APIs accepted each other's tokens, any API Mia ever used could use her token anywhere. So the API asks Entra for an exchange: \"This is the token Mia gave me. Give me one for Graph, for the same Mia.\" That exchange is called [[on-behalf-of|On-Behalf-Of]].",
-        de: "Für die Expenses API ist Token A in Ordnung: echt, nicht abgelaufen, und sein [[audience|Empfänger]] (aud) ist die API selbst. Genau das ist aber das Problem: Graph prüft, ob ein Token an Graph adressiert ist, und würde dieses mit [[http-401-403|401]] ablehnen. Das ist Absicht. Würden APIs die Tokens der anderen annehmen, könnte jede API, die Mia je benutzt hat, ihr Token überall einsetzen. Also bittet die API Entra um einen Tausch: \"Hier ist das Token, das Mia mir gegeben hat. Gib mir eines für Graph, für dieselbe Mia.\" Dieser Tausch heisst [[on-behalf-of|On-Behalf-Of]].",
+        en: "Token A is fine for the Expenses API: genuine, not expired, and its [[audience]] (aud) is the [[api|API]] itself. But that is exactly the problem: Graph checks that a token is addressed to Graph, and would reject this one with [[http-401-403|401]]. That is on purpose. If APIs accepted each other's tokens, any API Mia ever used could use her token anywhere. So the API asks Entra for an exchange: \"This is the token Mia gave me. Give me one for Graph, for the same Mia.\" That exchange is called [[on-behalf-of|On-Behalf-Of]].",
+        de: "Für die Expenses API ist Token A in Ordnung: echt, nicht abgelaufen, und sein [[audience|Empfänger]] (aud) ist die [[api|API]] selbst. Genau das ist aber das Problem: Graph prüft, ob ein Token an Graph adressiert ist, und würde dieses mit [[http-401-403|401]] ablehnen. Das ist Absicht. Würden APIs die Tokens der anderen annehmen, könnte jede API, die Mia je benutzt hat, ihr Token überall einsetzen. Also bittet die API Entra um einen Tausch: \"Hier ist das Token, das Mia mir gegeben hat. Gib mir eines für Graph, für dieselbe Mia.\" Dieser Tausch heisst [[on-behalf-of|On-Behalf-Of]].",
       },
       tokens: [{ ...tokenA, highlight: ["aud", "scp"] }],
-      achieved: { en: "The API knows the caller is Mia, and that it needs a token addressed to Graph.", de: "Die API weiss, dass Mia anfragt, und dass sie ein Token braucht, das an Graph adressiert ist." },
+      achieved: { en: "The [[api|API]] knows the caller is Mia, and that it needs a token addressed to Graph.", de: "Die [[api|API]] weiss, dass Mia anfragt, und dass sie ein Token braucht, das an Graph adressiert ist." },
       terms: ["audience", "on-behalf-of"],
       secures: ["aud"],
     });
@@ -434,10 +434,10 @@ const flow = {
       label: { en: "POST /token: exchange A", de: "POST /token: A tauschen" },
       holds: { entra: ["Token A"] },
       carries: { en: "token A + client assertion", de: "Token A + Client Assertion" },
-      title: { en: "The API hands token A to Entra, proves who it is, and asks for a token for Graph.", de: "Die API gibt Token A an Entra, weist sich aus und verlangt ein Token für Graph." },
+      title: { en: "The [[api|API]] hands token A to Entra, proves who it is, and asks for a token for Graph.", de: "Die [[api|API]] gibt Token A an Entra, weist sich aus und verlangt ein Token für Graph." },
       detail: {
-        en: "Three things travel together to Entra's [[token-endpoint|token endpoint]]: Mia's token A, what the API wants to do in Graph, and proof of the API's own identity. That proof is a [[client-assertion|client assertion]], signed with the API's [[certificate]]. So someone who merely stole token A cannot exchange it: they lack the API's private key.",
-        de: "Drei Dinge reisen zusammen zum [[token-endpoint|Token-Endpunkt]] von Entra: Mias Token A, was die API in Graph tun will, und der Nachweis, wer die API selbst ist. Dieser Nachweis ist eine [[client-assertion|Client Assertion]], signiert mit dem [[certificate|Zertifikat]] der API. Wer nur Token A gestohlen hat, kann es also nicht tauschen: Ihm fehlt der private Schlüssel der API.",
+        en: "Three things travel together to Entra's [[token-endpoint|token endpoint]]: Mia's token A, what the [[api|API]] wants to do in Graph, and proof of the API's own identity. That proof is a [[client-assertion|client assertion]], signed with the API's [[certificate]]. So someone who merely stole token A cannot exchange it: they lack the API's private key.",
+        de: "Drei Dinge reisen zusammen zum [[token-endpoint|Token-Endpunkt]] von Entra: Mias Token A, was die [[api|API]] in Graph tun will, und der Nachweis, wer die API selbst ist. Dieser Nachweis ist eine [[client-assertion|Client Assertion]], signiert mit dem [[certificate|Zertifikat]] der API. Wer nur Token A gestohlen hat, kann es also nicht tauschen: Ihm fehlt der private Schlüssel der API.",
       },
       wire: request({
         method: "POST",
@@ -454,17 +454,17 @@ const flow = {
           requested_token_use: "on_behalf_of",
         }),
       }),
-      wireNote: { en: "Line breaks added for readability; tokens shortened, both are open below. %3A and %2F are URL encoding for : and /.", de: "Zeilenumbrüche zur Lesbarkeit eingefügt; Tokens gekürzt, beide sind unten offen. %3A und %2F sind die URL-Codierung für : und /." },
+      wireNote: { en: "Line breaks added for readability; tokens shortened, both are open below. %3A and %2F are [[url|URL]] encoding for : and /.", de: "Zeilenumbrüche zur Lesbarkeit eingefügt; Tokens gekürzt, beide sind unten offen. %3A und %2F sind die [[url|URL]]-Codierung für : und /." },
       fields: [
-        { name: "grant_type", text: { en: "urn:…:jwt-bearer: \"I am handing in a JWT and want a token for it.\" The JWT here is token A.", de: "urn:…:jwt-bearer: \"Ich gebe ein JWT ab und will dafür ein Token.\" Das JWT ist hier Token A." } },
-        { name: "client_id", text: { en: "Who is asking: the Expenses API's [[client-id|client ID]]. It must equal the aud of token A, so only the API the token was meant for can exchange it.", de: "Wer fragt: die [[client-id|Client-ID]] der Expenses API. Sie muss dem aud von Token A entsprechen, damit nur die API tauschen kann, für die das Token bestimmt war." } },
-        { name: "client_assertion_type", text: { en: "Says that the API proves its identity with a signed JWT instead of a password.", de: "Sagt, dass sich die API mit einem signierten JWT ausweist statt mit einem Passwort." } },
-        { name: "client_assertion", text: { en: "That signed JWT: the API's [[client-assertion|client assertion]].", de: "Dieses signierte JWT: die [[client-assertion|Client Assertion]] der API." } },
-        { name: "assertion", text: { en: "Token A itself: proof that Mia is signed in and called the API.", de: "Token A selbst: der Nachweis, dass Mia angemeldet ist und die API aufgerufen hat." } },
-        { name: "scope", text: { en: "What the API wants in Graph: User.Read, reading the signed-in person's profile. See [[scope]].", de: "Was die API in Graph will: User.Read, das Profil der angemeldeten Person lesen. Siehe [[scope|Scope]]." } },
+        { name: "grant_type", text: { en: "urn:…:jwt-bearer: \"I am handing in a [[jwt|JWT]] and want a token for it.\" The JWT here is token A.", de: "urn:…:jwt-bearer: \"Ich gebe ein [[jwt|JWT]] ab und will dafür ein Token.\" Das JWT ist hier Token A." } },
+        { name: "client_id", text: { en: "Who is asking: the Expenses API's [[client-id|client ID]]. It must equal the aud of token A, so only the [[api|API]] the token was meant for can exchange it.", de: "Wer fragt: die [[client-id|Client-ID]] der Expenses API. Sie muss dem aud von Token A entsprechen, damit nur die [[api|API]] tauschen kann, für die das Token bestimmt war." } },
+        { name: "client_assertion_type", text: { en: "Says that the [[api|API]] proves its identity with a signed [[jwt|JWT]] instead of a password.", de: "Sagt, dass sich die [[api|API]] mit einem signierten [[jwt|JWT]] ausweist statt mit einem Passwort." } },
+        { name: "client_assertion", text: { en: "That signed [[jwt|JWT]]: the [[api|API]]'s [[client-assertion|client assertion]].", de: "Dieses signierte [[jwt|JWT]]: die [[client-assertion|Client Assertion]] der [[api|API]]." } },
+        { name: "assertion", text: { en: "Token A itself: proof that Mia is signed in and called the [[api|API]].", de: "Token A selbst: der Nachweis, dass Mia angemeldet ist und die [[api|API]] aufgerufen hat." } },
+        { name: "scope", text: { en: "What the [[api|API]] wants in Graph: User.Read, reading the signed-in person's profile. See [[scope]].", de: "Was die [[api|API]] in Graph will: User.Read, das Profil der angemeldeten Person lesen. Siehe [[scope|Scope]]." } },
         { name: "requested_token_use=on_behalf_of", text: { en: "The heart of it: \"I want a token for the person in token A, not one for myself.\"", de: "Der Kern: \"Ich will ein Token für die Person in Token A, nicht eines für mich selbst.\"" } },
       ],
-      achieved: { en: "The API has asked Entra for the exchange and identified itself.", de: "Die API hat Entra um den Tausch gebeten und sich dabei ausgewiesen." },
+      achieved: { en: "The [[api|API]] has asked Entra for the exchange and identified itself.", de: "Die [[api|API]] hat Entra um den Tausch gebeten und sich dabei ausgewiesen." },
       terms: ["client-assertion", "certificate", "delegated-permission", "confidential-client", "token-endpoint"],
       tokens: [tokenA, assertionToken],
     });
@@ -473,11 +473,11 @@ const flow = {
       from: "entra",
       to: "entra",
       kind: "internal",
-      label: err ? err.label : { en: "check A, API, consent", de: "A, API, Consent prüfen" },
-      title: err ? err.title : { en: "Entra checks token A, who the API is, and what the API may do in Graph.", de: "Entra prüft Token A, wer die API ist und was die API in Graph darf." },
+      label: err ? err.label : { en: "check A, [[api|API]], [[consent|consent]]", de: "A, [[api|API]], [[consent|Consent]] prüfen" },
+      title: err ? err.title : { en: "Entra checks token A, who the [[api|API]] is, and what the API may do in Graph.", de: "Entra prüft Token A, wer die [[api|API]] ist und was die API in Graph darf." },
       detail: {
-        en: `Entra goes through a list. Is token A genuine, not expired, and addressed to the API that asks? Only then may this API exchange it. Is the client assertion signed with the certificate registered for the API? Does the API have the [[delegated-permission|delegated permission]] User.Read for Graph, and has someone given [[consent]] to it? Do the [[conditional-access|Conditional Access]] rules for Graph allow this sign-in? (On-Behalf-Of only works with a person's token, never with a token an app got for itself.) ${err ? err.detail.en : "Everything is in place."}`,
-        de: `Entra geht eine Liste durch. Ist Token A echt, nicht abgelaufen und an die API adressiert, die fragt? Nur dann darf diese API es tauschen. Ist die Client Assertion mit dem Zertifikat signiert, das für die API hinterlegt ist? Hat die API die [[delegated-permission|delegierte Berechtigung]] User.Read für Graph, und hat jemand ihr [[consent|zugestimmt]]? Erlauben die [[conditional-access|Conditional-Access]]-Regeln für Graph diese Anmeldung? (On-Behalf-Of geht nur mit dem Token einer Person, nie mit einem Token, das eine App für sich selbst geholt hat.) ${err ? err.detail.de : "Alles ist in Ordnung."}`,
+        en: `Entra goes through a list. Is token A genuine, not expired, and addressed to the [[api|API]] that asks? Only then may this API exchange it. Is the client assertion signed with the certificate registered for the API? Does the API have the [[delegated-permission|delegated permission]] User.Read for Graph, and has someone given [[consent]] to it? Do the [[conditional-access|Conditional Access]] rules for Graph allow this sign-in? (On-Behalf-Of only works with a person's token, never with a token an app got for itself.) ${err ? err.detail.en : "Everything is in place."}`,
+        de: `Entra geht eine Liste durch. Ist Token A echt, nicht abgelaufen und an die [[api|API]] adressiert, die fragt? Nur dann darf diese API es tauschen. Ist die Client Assertion mit dem Zertifikat signiert, das für die API hinterlegt ist? Hat die API die [[delegated-permission|delegierte Berechtigung]] User.Read für Graph, und hat jemand ihr [[consent|zugestimmt]]? Erlauben die [[conditional-access|Conditional-Access]]-Regeln für Graph diese Anmeldung? (On-Behalf-Of geht nur mit dem Token einer Person, nie mit einem Token, das eine App für sich selbst geholt hat.) ${err ? err.detail.de : "Alles ist in Ordnung."}`,
       },
       reaction: err
         ? { en: "Entra refuses the exchange.", de: "Entra lehnt den Tausch ab." }
@@ -502,15 +502,15 @@ const flow = {
         label: `400 ${err.reply.error}`,
         title: isCa
           ? { en: "Entra answers interaction_required (the person must act) and says what is missing.", de: "Entra antwortet interaction_required (die Person muss etwas tun) und sagt, was fehlt." }
-          : { en: "Entra answers invalid_grant: consent is missing.", de: "Entra antwortet invalid_grant: Der Consent fehlt." },
+          : { en: "Entra answers invalid_grant: [[consent|consent]] is missing.", de: "Entra antwortet invalid_grant: Der [[consent|Consent]] fehlt." },
         detail: isCa
           ? {
-              en: "[[aadsts|AADSTS50076]] (MFA required) explains the reason. The claims value is a [[claims-challenge|claims challenge]]: it says what Mia's next sign-in must deliver. The API cannot deliver it, only Mia can, in her browser. So the API has to pass it on to the SPA.",
-              de: "[[aadsts|AADSTS50076]] (MFA verlangt) nennt den Grund. Der Wert claims ist eine [[claims-challenge|Claims Challenge]]: Er sagt, was Mias nächste Anmeldung liefern muss. Die API kann das nicht liefern, nur Mia selbst, in ihrem Browser. Also muss die API es an die SPA weitergeben.",
+              en: "[[aadsts|AADSTS50076]] ([[mfa|MFA]] required) explains the reason. The claims value is a [[claims-challenge|claims challenge]]: it says what Mia's next sign-in must deliver. The [[api|API]] cannot deliver it, only Mia can, in her browser. So the API has to pass it on to the [[spa|SPA]].",
+              de: "[[aadsts|AADSTS50076]] ([[mfa|MFA]] verlangt) nennt den Grund. Der Wert claims ist eine [[claims-challenge|Claims Challenge]]: Er sagt, was Mias nächste Anmeldung liefern muss. Die [[api|API]] kann das nicht liefern, nur Mia selbst, in ihrem Browser. Also muss die API es an die [[spa|SPA]] weitergeben.",
             }
           : {
-              en: "[[aadsts|AADSTS65001]] (consent missing) explains the reason. The API cannot show a consent page itself: it has no browser and nobody sitting in front of it.",
-              de: "[[aadsts|AADSTS65001]] (Consent fehlt) nennt den Grund. Die API kann selbst keine Zustimmungsseite zeigen: Sie hat keinen Browser, und niemand sitzt davor.",
+              en: "[[aadsts|AADSTS65001]] ([[consent|consent]] missing) explains the reason. The [[api|API]] cannot show a consent page itself: it has no browser and nobody sitting in front of it.",
+              de: "[[aadsts|AADSTS65001]] ([[consent|Consent]] fehlt) nennt den Grund. Die [[api|API]] kann selbst keine Zustimmungsseite zeigen: Sie hat keinen Browser, und niemand sitzt davor.",
             },
         wire: response({ status: "400 Bad Request", headers: { "Content-Type": "application/json" }, body: json(err.reply) }),
         fields: isCa
@@ -520,9 +520,9 @@ const flow = {
             ]
           : [
               { name: "error=invalid_grant", text: { en: "The exchange is not allowed as asked.", de: "Der Tausch ist so nicht erlaubt." } },
-              { name: "suberror=consent_required", text: { en: "Why: nobody has given consent yet.", de: "Warum: Es hat noch niemand zugestimmt." } },
+              { name: "suberror=consent_required", text: { en: "Why: nobody has given [[consent|consent]] yet.", de: "Warum: Es hat noch niemand zugestimmt." } },
             ],
-        achieved: { en: "The API knows why the exchange failed.", de: "Die API weiss, warum der Tausch gescheitert ist." },
+        achieved: { en: "The [[api|API]] knows why the exchange failed.", de: "Die [[api|API]] weiss, warum der Tausch gescheitert ist." },
         terms: isCa ? ["aadsts", "claims-challenge"] : ["aadsts"],
         outcome: "error",
       });
@@ -535,16 +535,16 @@ const flow = {
         channel: "back",
         label: `${err.status.slice(0, 3)} + WWW-Authenticate`,
         title: isCa
-          ? { en: "The API passes the challenge to the SPA, because only the SPA can bring Mia back to Entra.", de: "Die API gibt die Challenge an die SPA weiter, weil nur die SPA Mia zurück zu Entra bringen kann." }
-          : { en: "The API tells the SPA that a permission is missing. Mia sees an error instead of her photo.", de: "Die API meldet der SPA, dass eine Berechtigung fehlt. Mia sieht eine Fehlermeldung statt ihres Fotos." },
+          ? { en: "The [[api|API]] passes the challenge to the [[spa|SPA]], because only the SPA can bring Mia back to Entra.", de: "Die [[api|API]] gibt die Challenge an die [[spa|SPA]] weiter, weil nur die SPA Mia zurück zu Entra bringen kann." }
+          : { en: "The [[api|API]] tells the [[spa|SPA]] that a permission is missing. Mia sees an error instead of her photo.", de: "Die [[api|API]] meldet der [[spa|SPA]], dass eine Berechtigung fehlt. Mia sieht eine Fehlermeldung statt ihres Fotos." },
         detail: isCa
           ? {
-              en: `The API answers [[http-401-403|401]] with a WWW-Authenticate header that carries the challenge, as Microsoft's libraries expect it. ${err.fix.en}`,
-              de: `Die API antwortet mit [[http-401-403|401]] und einem WWW-Authenticate-Header, der die Challenge trägt, so wie es die Bibliotheken von Microsoft erwarten. ${err.fix.de}`,
+              en: `The [[api|API]] answers [[http-401-403|401]] with a WWW-Authenticate header that carries the challenge, as Microsoft's libraries expect it. ${err.fix.en}`,
+              de: `Die [[api|API]] antwortet mit [[http-401-403|401]] und einem WWW-Authenticate-Header, der die Challenge trägt, so wie es die Bibliotheken von Microsoft erwarten. ${err.fix.de}`,
             }
           : {
-              en: `The API answers [[http-401-403|403]]: Mia is known, but the API is not allowed to do this for her. ${err.fix.en}`,
-              de: `Die API antwortet mit [[http-401-403|403]]: Mia ist bekannt, aber die API darf das nicht für sie tun. ${err.fix.de}`,
+              en: `The [[api|API]] answers [[http-401-403|403]]: Mia is known, but the API is not allowed to do this for her. ${err.fix.en}`,
+              de: `Die [[api|API]] antwortet mit [[http-401-403|403]]: Mia ist bekannt, aber die API darf das nicht für sie tun. ${err.fix.de}`,
             },
         wire: response({
           status: err.status,
@@ -557,14 +557,14 @@ const flow = {
         fields: isCa
           ? [
               { name: "error=insufficient_claims", text: { en: "\"Your token lacks something; sign in again with this challenge.\"", de: "\"Deinem Token fehlt etwas; melde dich mit dieser Challenge erneut an.\"" } },
-              { name: "claims", text: { en: "Entra's claims challenge, [[base64url|Base64]]-encoded. MSAL hands it to Entra unchanged.", de: "Die Claims Challenge von Entra, [[base64url|Base64]]-codiert. MSAL gibt sie unverändert an Entra weiter." } },
+              { name: "claims", text: { en: "Entra's [[claim|claims]] challenge, [[base64url|Base64]]-encoded. [[msal|MSAL]] hands it to Entra unchanged.", de: "Die [[claim|Claims]] Challenge von Entra, [[base64url|Base64]]-codiert. [[msal|MSAL]] gibt sie unverändert an Entra weiter." } },
             ]
           : [
-              { name: "error=insufficient_scope", text: { en: "A permission is missing for this request. Here it is the API's own permission for Graph, not one in token A.", de: "Für diese Anfrage fehlt eine Berechtigung. Hier ist es die eigene Graph-Berechtigung der API, nicht eine in Token A." } },
+              { name: "error=insufficient_scope", text: { en: "A permission is missing for this request. Here it is the [[api|API]]'s own permission for Graph, not one in token A.", de: "Für diese Anfrage fehlt eine Berechtigung. Hier ist es die eigene Graph-Berechtigung der [[api|API]], nicht eine in Token A." } },
             ],
         achieved: isCa
-          ? { en: "The SPA knows Mia must sign in again with MFA before the profile works.", de: "Die SPA weiss, dass sich Mia erneut mit MFA anmelden muss, bevor das Profil funktioniert." }
-          : { en: "The SPA knows consent is missing. Nothing reached Graph.", de: "Die SPA weiss, dass der Consent fehlt. Nichts hat Graph erreicht." },
+          ? { en: "The [[spa|SPA]] knows Mia must sign in again with [[mfa|MFA]] before the profile works.", de: "Die [[spa|SPA]] weiss, dass sich Mia erneut mit [[mfa|MFA]] anmelden muss, bevor das Profil funktioniert." }
+          : { en: "The [[spa|SPA]] knows [[consent|consent]] is missing. Nothing reached Graph.", de: "Die [[spa|SPA]] weiss, dass der [[consent|Consent]] fehlt. Nichts hat Graph erreicht." },
         terms: ["http-401-403"],
         outcome: "error",
         end: true,
@@ -583,8 +583,8 @@ const flow = {
       carries: "Token B",
       title: { en: "Entra returns token B: addressed to Graph, still in Mia's name.", de: "Entra gibt Token B zurück: an Graph adressiert, weiterhin in Mias Namen." },
       detail: {
-        en: "Nothing goes back to Mia or the SPA. The API may keep token B until it expires, filed under Mia, so the next request needs no new exchange.",
-        de: "Nichts geht an Mia oder die SPA zurück. Die API darf Token B bis zum Ablauf aufbewahren, unter Mia abgelegt, damit die nächste Anfrage keinen neuen Tausch braucht.",
+        en: "Nothing goes back to Mia or the [[spa|SPA]]. The [[api|API]] may keep token B until it expires, filed under Mia, so the next request needs no new exchange.",
+        de: "Nichts geht an Mia oder die [[spa|SPA]] zurück. Die [[api|API]] darf Token B bis zum Ablauf aufbewahren, unter Mia abgelegt, damit die nächste Anfrage keinen neuen Tausch braucht.",
       },
       wire: response({
         status: "200 OK",
@@ -596,7 +596,7 @@ const flow = {
         { name: "scope=User.Read", text: { en: "What token B allows in Graph.", de: "Was Token B in Graph erlaubt." } },
         { name: "expires_in", text: { en: "Seconds until token B expires.", de: "Sekunden, bis Token B abläuft." } },
       ],
-      achieved: { en: "The API holds a token for Graph in Mia's name.", de: "Die API hält ein Token für Graph in Mias Namen." },
+      achieved: { en: "The [[api|API]] holds a token for Graph in Mia's name.", de: "Die [[api|API]] hält ein Token für Graph in Mias Namen." },
       tokens: [tokenB],
     });
     add({
@@ -607,8 +607,8 @@ const flow = {
       label: { en: "compare A and B", de: "A und B vergleichen" },
       title: { en: "Token A and token B side by side: same person, different recipient, different app, fewer permissions.", de: "Token A und Token B nebeneinander: dieselbe Person, anderer Empfänger, andere App, weniger Rechte." },
       detail: {
-        en: "The highlighted claims differ. aud: each token only works at its own API. azp / appid: in A the SPA asked, in B the Expenses API asks. scp: B carries only what was allowed for Graph. oid stays the same: it is still Mia. B even comes in another format (v1.0), because Graph decides the format of its tokens, not whoever asks for them.",
-        de: "Die hervorgehobenen Claims unterscheiden sich. aud: Jedes Token gilt nur bei seiner API. azp / appid: In A hat die SPA gefragt, in B fragt die Expenses API. scp: B enthält nur, was für Graph erlaubt wurde. oid bleibt gleich: Es ist immer noch Mia. B kommt sogar in einem anderen Format (v1.0), weil Graph das Format seiner Tokens bestimmt, nicht wer danach fragt.",
+        en: "The highlighted [[claim|claims]] differ. aud: each token only works at its own [[api|API]]. azp / appid: in A the [[spa|SPA]] asked, in B the Expenses API asks. scp: B carries only what was allowed for Graph. oid stays the same: it is still Mia. B even comes in another format (v1.0), because Graph decides the format of its tokens, not whoever asks for them.",
+        de: "Die hervorgehobenen [[claim|Claims]] unterscheiden sich. aud: Jedes Token gilt nur bei seiner [[api|API]]. azp / appid: In A hat die [[spa|SPA]] gefragt, in B fragt die Expenses API. scp: B enthält nur, was für Graph erlaubt wurde. oid bleibt gleich: Es ist immer noch Mia. B kommt sogar in einem anderen Format (v1.0), weil Graph das Format seiner Tokens bestimmt, nicht wer danach fragt.",
       },
       wire: {
         en: [
@@ -634,7 +634,7 @@ const flow = {
           .map(([claim, inA, inB]) => `${claim}\n  A  ${inA}\n  B  ${inB}`)
           .join("\n\n"),
       },
-      wireNote: { en: "A = token A, B = token B. Both are open below; click any claim to see what it means.", de: "A = Token A, B = Token B. Beide sind unten offen; ein Klick auf einen Claim erklärt ihn." },
+      wireNote: { en: "A = token A, B = token B. Both are open below; click any [[claim|claim]] to see what it means.", de: "A = Token A, B = Token B. Beide sind unten offen; ein Klick auf einen [[claim|Claim]] erklärt ihn." },
       compareTokens: true,
       tokens: [
         { ...tokenA, highlight: ["aud", "iss", "azp", "azpacr", "scp", "ver", "oid"] },
@@ -652,10 +652,10 @@ const flow = {
       label: "GET /v1.0/me/photo/$value",
       holds: { graph: ["Token B"] },
       carries: "Token B",
-      title: { en: "The API calls Microsoft Graph with token B and asks for Mia's photo.", de: "Die API ruft Microsoft Graph mit Token B auf und verlangt Mias Foto." },
+      title: { en: "The [[api|API]] calls Microsoft Graph with token B and asks for Mia's photo.", de: "Die [[api|API]] ruft Microsoft Graph mit Token B auf und verlangt Mias Foto." },
       detail: {
-        en: "/me means \"the person in the token\", so the API cannot ask for anybody else's photo here. The API does not check token B itself: it is meant for Graph, not for the API.",
-        de: "/me heisst \"die Person im Token\", die API kann hier also nicht nach dem Foto von jemand anderem fragen. Token B prüft die API nicht selbst: Es ist für Graph bestimmt, nicht für die API.",
+        en: "/me means \"the person in the token\", so the [[api|API]] cannot ask for anybody else's photo here. The API does not check token B itself: it is meant for Graph, not for the API.",
+        de: "/me heisst \"die Person im Token\", die [[api|API]] kann hier also nicht nach dem Foto von jemand anderem fragen. Token B prüft die API nicht selbst: Es ist für Graph bestimmt, nicht für die API.",
       },
       wire: request({ url: "/v1.0/me/photo/$value", host: "graph.microsoft.com", headers: { Authorization: `Bearer ${short(b.token, 40)}` } }),
       fields: [
@@ -697,17 +697,17 @@ const flow = {
       label: { en: "200: profile", de: "200: Profil" },
       holds: { spa: [{ en: `${name}'s profile`, de: `Profil von ${name}` }] },
       carries: { en: "name + photo", de: "Name + Foto" },
-      title: { en: "The Expenses API answers the SPA, which shows Mia's profile with her photo.", de: "Die Expenses API antwortet der SPA, die Mias Profil mit Foto anzeigt." },
+      title: { en: "The Expenses API answers the [[spa|SPA]], which shows Mia's profile with her photo.", de: "Die Expenses API antwortet der [[spa|SPA]], die Mias Profil mit Foto anzeigt." },
       detail: {
-        en: "The SPA never saw token B and never talked to Graph. From its point of view, it asked one API and got one answer.",
-        de: "Die SPA hat Token B nie gesehen und nie mit Graph gesprochen. Aus ihrer Sicht hat sie eine API gefragt und eine Antwort erhalten.",
+        en: "The [[spa|SPA]] never saw token B and never talked to Graph. From its point of view, it asked one [[api|API]] and got one answer.",
+        de: "Die [[spa|SPA]] hat Token B nie gesehen und nie mit Graph gesprochen. Aus ihrer Sicht hat sie eine [[api|API]] gefragt und eine Antwort erhalten.",
       },
       wire: response({
         status: "200 OK",
         headers: { "Content-Type": "application/json" },
         body: json({ name: user.name, email: user.upn, photo: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ…" }),
       }),
-      achieved: { en: "The SPA shows Mia's photo.", de: "Die SPA zeigt Mias Foto an." },
+      achieved: { en: "The [[spa|SPA]] shows Mia's photo.", de: "Die [[spa|SPA]] zeigt Mias Foto an." },
       outcome: "success",
       end: true,
     });

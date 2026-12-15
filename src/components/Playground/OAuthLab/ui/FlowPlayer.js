@@ -47,12 +47,12 @@ function Progress({ flow, steps, current }) {
     <div
       className={styles.progress}
       role="img"
-      aria-label={`${t("phasesAndSteps")}: ${phase?.title || ""}, ${t("stepOf", { n: current + 1, total: steps.length })}`}
+      aria-label={`${t("phasesAndSteps")}: ${plain(phase?.title || "")}, ${t("stepOf", { n: current + 1, total: steps.length })}`}
     >
       {groups.map(({ ph, idx }) => (
         <div key={ph.id} className={styles.progressPhase} style={{ flexGrow: idx.length }} aria-hidden="true">
           <span className={`${styles.progressTitle} ${idx.includes(current) ? styles.progressTitleActive : ""}`}>
-            {ph.title}
+            {plain(ph.title)}
           </span>
           <span className={styles.progressTicks}>
             {idx.map((i) => (

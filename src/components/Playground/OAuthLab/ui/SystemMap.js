@@ -75,7 +75,7 @@ function Card({ id, layout, active, holds, processing, outcome }) {
       {holds?.length > 0 && (
         <span className={styles.sysHolds}>
           {holds.map((h) => (
-            <span key={h} className={styles.chip}>{h}</span>
+            <span key={h} className={styles.chip}>{plain(h)}</span>
           ))}
         </span>
       )}
@@ -144,7 +144,7 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
             </span>
             {holds.browser?.length > 0 && (
               <span className={`${styles.sysHolds} ${styles.browserHolds}`}>
-                {holds.browser.map((h) => <span key={h} className={styles.chip}>{h}</span>)}
+                {holds.browser.map((h) => <span key={h} className={styles.chip}>{plain(h)}</span>)}
               </span>
             )}
           </div>
@@ -201,7 +201,7 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
           <span className={styles.packetLabel} style={{ left: pct(cur.mid.x, W), top: pct(cur.mid.y, H) }}>
             <span className={styles.packetNo}>{current + 1}</span>
             {plain(step.label)}
-            {step.carries && <span className={styles.packetCarries}>{step.carries}</span>}
+            {step.carries && <span className={styles.packetCarries}>{plain(step.carries)}</span>}
           </span>
         )}
       </div>

@@ -4,7 +4,7 @@
 export const MESSAGES = {
   en: {
     intro:
-      "OAuth and OpenID Connect are behind almost every \"Sign in with …\" button and every API call between services, yet the flows are hard to picture. Pick a flow and click through it step by step: see every system involved, every message that crosses the wire, every token in full, and what each step guarantees. Underlined terms explain themselves on hover or click. Keys and tokens are generated in your browser, so signatures and hashes are real and checkable.",
+      "[[oauth|OAuth]] and [[oidc|OpenID Connect]] are behind almost every \"Sign in with …\" button and every [[api|API]] call between services, yet the flows are hard to picture. Pick a flow and click through it step by step: see every system involved, every message that crosses the wire, every [[token]] in full, and what each step guarantees. Underlined terms explain themselves on hover or click. Keys and tokens are generated in your browser, so [[signature|signatures]] and [[hash|hashes]] are real and checkable.",
     language: "Language",
     flows: "Flows",
     whatItIs: "What it is",
@@ -100,7 +100,7 @@ export const MESSAGES = {
   },
   de: {
     intro:
-      "OAuth und OpenID Connect stecken hinter fast jedem \"Anmelden mit …\"-Knopf und jedem API-Aufruf zwischen Diensten, doch die Abläufe sind schwer vorstellbar. Wähle einen Ablauf und klicke dich Schritt für Schritt durch: Du siehst jedes beteiligte System, jede Nachricht auf der Leitung, jedes Token vollständig und was jeder Schritt sicherstellt. Unterstrichene Begriffe erklären sich beim Darüberfahren oder Anklicken. Schlüssel und Tokens entstehen in deinem Browser; Signaturen und Hashes sind echt und nachprüfbar.",
+      "[[oauth|OAuth]] und [[oidc|OpenID Connect]] stecken hinter fast jedem \"Anmelden mit …\"-Knopf und jedem [[api|API]]-Aufruf zwischen Diensten, doch die Abläufe sind schwer vorstellbar. Wähle einen Ablauf und klicke dich Schritt für Schritt durch: Du siehst jedes beteiligte System, jede Nachricht auf der Leitung, jedes [[token|Token]] vollständig und was jeder Schritt sicherstellt. Unterstrichene Begriffe erklären sich beim Darüberfahren oder Anklicken. Schlüssel und Tokens entstehen in deinem Browser; [[signature|Signaturen]] und [[hash|Hashes]] sind echt und nachprüfbar.",
     language: "Sprache",
     flows: "Abläufe",
     whatItIs: "Was es ist",
