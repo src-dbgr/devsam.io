@@ -1,4 +1,5 @@
 import authCodePkce from "./authCodePkce";
+import clientCredentials from "./clientCredentials";
 
 // Order tells the story: sign in, stay signed in, call further APIs, the safer
 // architecture, then machines without a user and devices without a browser.
@@ -7,7 +8,7 @@ import authCodePkce from "./authCodePkce";
 //   options[]                               switches shown above the map (values in the URL)
 //   parties(opts) -> ids                    systems on the map (ids from PARTIES in engine/world)
 //   layout?                                 positions on the 1000 x 560 map (default in ui/SystemMap)
-//   intro {what, when, today, crypto, libraries}, setup[[name, text]]
+//   intro {what, when, today, crypto, libraries, box? {title, text}}, setup[[name, text]]
 //   phases[{id, title, checkpoint {have, secured[], missing}}], checklist[{id, label}]
 //   summary {achieved, protects[], doesNot}, glossary? {id: [term, text]} for flow-specific terms
 //   async build(ctx, opts) -> steps[]       ctx.keys.entra signs Entra tokens; create other keys
@@ -17,6 +18,6 @@ import authCodePkce from "./authCodePkce";
 //   value, audience?, notes?, highlight?, key?, issuer?}], widget?: pkce|pkce-verify|jwks|verify,
 //   key?, issuer?, verifyToken?, holds? {party: [items]}, achieved, terms?[], secures?[],
 //   outcome?: success|error, end? }
-const FLOWS = [authCodePkce];
+const FLOWS = [authCodePkce, clientCredentials];
 
 export default FLOWS;
