@@ -13,6 +13,9 @@ export const GlossaryContext = createContext({});
 // pointer is in the child, and once the child is pinned by a click.
 const ParentPopup = createContext(null);
 
+// Open popups, oldest first. Escape closes only the newest (innermost) one.
+const openStack = [];
+
 
 // A small explanation that opens on hover (and closes again when the pointer
 // leaves) or on click (and then stays until closed with ×, Escape or a click
@@ -56,15 +59,28 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
     if (open) place();
   }, [open, place]);
 
-  // A pinned popup takes focus, so keyboard and screen reader users land in it.
+  // A pinned popup takes focus, so keyboard and screen reader users land in it;
+  // not when it is pinned only because a popup inside it was clicked.
+  const pinnedByChild = useRef(false);
   useEffect(() => {
-    if (open && pinned) panel.current?.focus();
+    if (open && pinned && !pinnedByChild.current) panel.current?.focus();
+    pinnedByChild.current = false;
   }, [open, pinned]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    openStack.push(id);
+    return () => {
+      const i = openStack.indexOf(id);
+      if (i >= 0) openStack.splice(i, 1);
+    };
+  }, [open, id]);
 
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
       if (e.key === "Escape") {
+        if (openStack[openStack.length - 1] !== id) return;
         if (pinned) btn.current?.focus();
         close();
       }
@@ -83,7 +99,7 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("resize", place);
     };
-  }, [open, pinned, close, place]);
+  }, [open, pinned, close, place, id]);
 
   const show = () => {
     clearTimeout(timer.current);
@@ -93,6 +109,7 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
   const keep = useCallback(() => clearTimeout(timer.current), []);
   const pinSelf = useCallback(() => {
     clearTimeout(timer.current);
+    pinnedByChild.current = true;
     setOpen(true);
     setPinned(true);
   }, []);

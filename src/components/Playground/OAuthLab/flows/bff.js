@@ -26,7 +26,7 @@ const TOKEN_ENDPOINT = `${WORLD.authority}/oauth2/v2.0/token`;
 
 const ID_TOKEN_NOTES = {
   aud: { en: "The [[bff|BFF]]'s client ID. The ID token is for the [[backend|backend]] that signed Mia in; the browser never sees it.", de: "Die Client-ID des [[bff|BFF]]. Das ID-Token ist für das [[backend|Backend]] bestimmt, bei dem sich Mia angemeldet hat; der Browser sieht es nie." },
-  sub: { en: "Mia's ID as seen by the [[bff|BFF]] only (pairwise). It differs from the sub the [[spa|SPA]] got in flow 1, because the BFF is a different app registration.", de: "Mias ID, wie nur das [[bff|BFF]] sie sieht (paarweise). Sie unterscheidet sich vom sub, das die [[spa|SPA]] in Ablauf 1 bekam, weil das BFF eine eigene App-Registrierung ist." },
+  sub: { en: "Mia's ID as seen by the [[bff|BFF]] only (pairwise). It differs from the sub the [[spa|SPA]] got in flow 1, because the BFF is a different app registration.", de: "Mias ID, wie nur das [[bff|BFF]] sie sieht (paarweise). Sie unterscheidet sich vom sub, den die [[spa|SPA]] in Ablauf 1 bekam, weil das BFF eine eigene App-Registrierung ist." },
 };
 const ACCESS_TOKEN_NOTES = {
   aud: { en: "The Expenses API's client ID, as in flow 1.", de: "Die Client-ID der Expenses API, wie in Ablauf 1." },

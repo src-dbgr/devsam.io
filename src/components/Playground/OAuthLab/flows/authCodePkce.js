@@ -104,7 +104,7 @@ const flow = {
       title: { en: "Sign in", de: "Anmelden" },
       checkpoint: {
         have: { en: "Entra knows who is at the keyboard. The expenses app ([[spa|SPA]]) still knows nothing about it.", de: "Entra weiss, wer an der Tastatur sitzt. Die Spesen-App ([[spa|SPA]]) weiss davon noch nichts." },
-        secured: [{ en: "The [[spa|SPA]] never saw the password: the user typed it at Entra, not into the SPA.", de: "Die [[spa|SPA]] hat das Passwort nie gesehen: Die Benutzerin hat es bei Entra eingegeben, nicht in der SPA." }],
+        secured: [{ en: "The [[spa|SPA]] never saw the password: the user typed it at Entra, not into the SPA.", de: "Die [[spa|SPA]] hat das Passwort nie gesehen: Die Person hat es bei Entra eingegeben, nicht in der SPA." }],
         missing: { en: "The [[spa|SPA]] needs proof of the sign-in, and a token for the [[api|API]].", de: "Die [[spa|SPA]] braucht einen Nachweis der Anmeldung und ein Token für die [[api|API]]." },
       },
     },
