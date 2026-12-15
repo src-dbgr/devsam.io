@@ -1,0 +1,1860 @@
+/* Scoped to the OAuth Flow Lab. Uses the site's theme variables, so light and dark
+   themes follow automatically; the few colours of its own (the three JWT parts,
+   success and error) are defined for both themes below. */
+
+.lab {
+  --gutter: 2.4rem;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --line: var(--clr-passive);
+  --hot: var(--clr-dark);
+  --part-header: rgb(150, 45, 35);
+  --part-payload: rgb(25, 85, 55);
+  --part-sig: rgb(25, 65, 130);
+  --ok: rgb(25, 95, 55);
+  --bad: rgb(150, 35, 35);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 0 2rem;
+  font-family: var(--ff-primary);
+  color: var(--clr-dark);
+  letter-spacing: var(--spacing);
+}
+
+:global(.dark-theme) .lab {
+  --part-header: rgb(242, 156, 128);
+  --part-payload: rgb(138, 199, 170);
+  --part-sig: rgb(135, 185, 235);
+  --ok: rgb(110, 210, 150);
+  --bad: rgb(240, 130, 125);
+}
+
+.intro {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  max-width: 60rem;
+  margin: 0 auto 2rem;
+}
+
+/* Flow picker */
+.flowNav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.flowCard {
+  display: grid;
+  gap: 0.15rem;
+  text-align: left;
+  font-family: var(--ff-primary);
+  letter-spacing: var(--spacing);
+  color: var(--clr-dark);
+  background: var(--clr-background-minor);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--default-box-shadow);
+  padding: 0.8rem 1rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.flowCard:hover,
+.flowCard[aria-pressed="true"] {
+  border-color: var(--clr-dark);
+}
+
+.flowNo {
+  font-family: var(--ff-secondary);
+  font-size: 0.9rem;
+  color: var(--clr-green-major);
+}
+
+.flowTitle {
+  font-family: var(--ff-secondary);
+  font-size: 1.05rem;
+}
+
+.flowSub,
+.flowStatus {
+  font-size: 0.9rem;
+}
+
+.flowStatus {
+  opacity: 1;
+}
+
+/* Chapter frame, as in the Eval Lab */
+.chapter {
+  background: var(--clr-background-minor);
+  border-radius: var(--radius);
+  box-shadow: var(--default-box-shadow);
+  padding: 1.75rem;
+  margin-bottom: 2rem;
+}
+
+.chapterHeader {
+  margin-bottom: 0.5rem;
+}
+
+/* Two classes so the page's centred .blog-template h2 rule does not apply. */
+.chapterHeader .chapterTitle {
+  font-family: var(--ff-secondary);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  margin: 0;
+  color: var(--clr-dark);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: var(--spacing);
+}
+
+.lead {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin: 0 0 1.25rem;
+}
+
+.introCard {
+  background: var(--clr-background-major);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.introList {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.introList > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.introList dt {
+  font-family: var(--ff-secondary);
+}
+
+.introList dd {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.setup {
+  margin-top: 1rem;
+}
+
+.introBox {
+  margin-top: 1rem;
+}
+
+.setup summary,
+.glossary summary {
+  cursor: pointer;
+  font-family: var(--ff-secondary);
+}
+
+.setup .introList {
+  margin-top: 0.75rem;
+}
+
+.loading,
+.errorText {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.errorText {
+  color: var(--bad);
+}
+
+/* Options */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.option {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.optionLabel {
+  font-size: 0.9rem;
+  font-family: var(--ff-secondary);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.preset,
+.pill {
+  font-family: var(--ff-primary);
+  font-size: 0.9rem;
+  letter-spacing: var(--spacing);
+  color: var(--clr-dark);
+  background: transparent;
+  border: 1px solid var(--clr-dark);
+  border-radius: 50px;
+  padding: 0.3rem 0.9rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.preset:hover,
+.preset[aria-pressed="true"],
+.pill:hover {
+  background: var(--clr-dark);
+  color: var(--clr-background-major);
+}
+
+/* Progress: one block per phase, one tick per step */
+.progress {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.progressPhase {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.progressTitle {
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progressTitleActive {
+  font-family: var(--ff-secondary);
+}
+
+.progressTicks {
+  display: flex;
+  gap: 3px;
+}
+
+.tick {
+  flex: 1;
+  height: 0.55rem;
+  min-width: 0.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--line);
+  opacity: 0.45;
+}
+
+.tickDone {
+  background: var(--hot);
+  opacity: 0.6;
+}
+
+.tickCurrent {
+  background: var(--hot);
+  opacity: 1;
+  outline: 2px solid var(--hot);
+  outline-offset: 1px;
+}
+
+.tickError.tickDone,
+.tickError.tickCurrent {
+  background: var(--bad);
+  outline-color: var(--bad);
+}
+
+/* Stage: diagram and checklist */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.diagramWrap {
+  overflow-x: auto;
+  background: var(--clr-background-major);
+  border-radius: var(--radius);
+}
+
+.diagram {
+  min-width: 42rem;
+  padding: 0.75rem 0.75rem 0.5rem 0;
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.stepNoHead {
+  text-align: center;
+  align-self: end;
+  font-size: 0.86rem;
+}
+
+.laneHeads {
+  display: grid;
+  grid-template-columns: repeat(var(--lanes), minmax(0, 1fr));
+}
+
+.laneHead {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.1rem;
+  padding: 0 0.25rem;
+  opacity: 1;
+  transition: var(--transition-fast);
+}
+
+.laneHeadActive {
+  opacity: 1;
+}
+
+.laneIcon {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+
+.laneHeadActive .laneIcon {
+  border-color: var(--hot);
+  box-shadow: 0 0 0 3px var(--clr-background-major), 0 0 0 4px var(--hot);
+}
+
+.laneName {
+  font-family: var(--ff-secondary);
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.laneRole {
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.rowsScroll {
+  position: relative;
+  max-height: 46rem;
+  overflow-y: auto;
+}
+
+.lifelines {
+  position: absolute;
+  inset: 0 0 0 var(--gutter);
+  pointer-events: none;
+}
+
+.lifelines span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--line);
+  opacity: 0.6;
+}
+
+.rows {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  margin: 0;
+}
+
+.rowButton {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  width: 100%;
+  height: 2.15rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.rowTall .rowButton {
+  height: 3.2rem;
+}
+
+/* The row of the step shown in detail below. */
+.current .rowButton {
+  background: var(--clr-background-minor);
+  box-shadow: inset 3px 0 0 var(--hot);
+}
+
+.current.error .rowButton {
+  box-shadow: inset 3px 0 0 var(--bad);
+}
+
+.rowButton:hover {
+  background: var(--clr-background-minor);
+}
+
+.stepNo {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-family: var(--ff-secondary);
+  font-size: 0.82rem;
+}
+
+.rowCanvas {
+  position: relative;
+  display: block;
+}
+
+/* Past and coming steps are told apart by their lines, not by fainter text,
+   so every label keeps full contrast. */
+.future {
+  --seg: color-mix(in srgb, var(--line) 35%, transparent);
+}
+
+.done {
+  --seg: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.future .process,
+.future .stepNo {
+  border-style: dashed;
+}
+
+.current .stepNo {
+  background: var(--hot);
+  border-color: var(--hot);
+  color: var(--clr-background-major);
+}
+
+.segment {
+  position: absolute;
+  height: 0;
+  border-top: 2px solid var(--seg, var(--line));
+}
+
+.dashed {
+  border-top-style: dashed;
+}
+
+.segment::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  border: 5px solid transparent;
+}
+
+.right::after {
+  right: -2px;
+  border-left: 8px solid var(--seg, var(--line));
+  border-right: 0;
+}
+
+.left::after {
+  left: -2px;
+  border-right: 8px solid var(--seg, var(--line));
+  border-left: 0;
+}
+
+.segmentActive {
+  border-top-color: var(--hot);
+  border-top-width: 3px;
+}
+
+.segmentActive.right::after {
+  border-left-color: var(--hot);
+}
+
+.segmentActive.left::after {
+  border-right-color: var(--hot);
+}
+
+.error .segmentActive,
+.error .bounce.segmentActive {
+  border-color: var(--bad);
+}
+
+.error .segmentActive.right::after {
+  border-left-color: var(--bad);
+}
+
+.error .segmentActive.left::after {
+  border-right-color: var(--bad);
+}
+
+.bounce {
+  position: absolute;
+  top: 30%;
+  height: 42%;
+  border-left: 2px solid var(--seg, var(--line));
+}
+
+.bounce.segmentActive {
+  border-left-color: var(--hot);
+}
+
+.arrowLabel {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.84rem;
+  line-height: 1.2;
+  padding: 0 0.3rem;
+  background: var(--clr-background-major);
+  border-radius: 4px;
+}
+
+.current .arrowLabel {
+  font-family: var(--ff-secondary);
+}
+
+.labelBelow {
+  bottom: auto;
+  top: 4px;
+}
+
+.dot {
+  position: absolute;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hot);
+  animation: travel 1.6s var(--easing) infinite;
+}
+
+.left .dot {
+  animation-name: travel-back;
+}
+
+@keyframes travel {
+  from { left: 0; }
+  to { left: calc(100% - 8px); }
+}
+
+@keyframes travel-back {
+  from { left: calc(100% - 8px); }
+  to { left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    display: none;
+  }
+}
+
+.process {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  text-align: center;
+  background: var(--clr-background-minor);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+
+.current .process {
+  border-color: var(--hot);
+  font-family: var(--ff-secondary);
+}
+
+.current.error .process {
+  border-color: var(--bad);
+}
+
+.channelTag {
+  position: absolute;
+  right: 0.25rem;
+  top: 0.15rem;
+  font-size: 0.8rem;
+  opacity: 1;
+}
+
+/* Checklist */
+.checklist {
+  background: var(--clr-background-major);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.checklist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.checklist li {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.checkBox {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.1rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+
+.checkDone .checkBox {
+  background: var(--hot);
+  border-color: var(--hot);
+  color: var(--clr-background-major);
+}
+
+.checkOpen .checkBox {
+  border-style: dashed;
+}
+
+.checkStep {
+  font-size: 0.82rem;
+  opacity: 1;
+}
+
+.sideTitle {
+  font-family: var(--ff-secondary);
+  font-size: 0.95rem;
+  margin: 0 0 0.4rem;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin: 1.25rem 0 0.25rem;
+}
+
+.navButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--ff-secondary);
+  font-size: 1rem;
+  letter-spacing: var(--spacing-big);
+  color: var(--clr-dark);
+  background: transparent;
+  border: 2px solid var(--clr-dark);
+  border-radius: 50px;
+  padding: 0.45rem 1.2rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.navButton:hover:not(:disabled),
+.navPrimary {
+  background: var(--clr-dark);
+  color: var(--clr-background-major);
+}
+
+.navButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.counter {
+  font-variant-numeric: tabular-nums;
+  min-width: 7rem;
+  text-align: center;
+}
+
+.keyHint {
+  text-align: center;
+  font-size: 0.88rem;
+  margin: 0 0 1.25rem;
+}
+
+/* Inspector */
+.inspector {
+  background: var(--clr-background-major);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.inspectorHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.88rem;
+}
+
+.stepBadge,
+.phaseBadge,
+.badge {
+  border: 1px solid currentColor;
+  border-radius: 50px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.stepBadge {
+  font-family: var(--ff-secondary);
+}
+
+.route {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--ff-secondary);
+}
+
+.stepTitle {
+  font-family: var(--ff-secondary);
+  font-size: 1.3rem;
+  line-height: 1.35;
+  margin: 0.75rem 0 1rem;
+}
+
+.stepTitle.error {
+  color: var(--bad);
+}
+
+.inspectorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.text {
+  line-height: 1.65;
+  margin: 0 0 1rem;
+}
+
+.achieved {
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--hot);
+  background: var(--clr-background-minor);
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 1rem;
+}
+
+.achieved svg {
+  margin-top: 0.2rem;
+}
+
+.achieved p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.terms dl {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.term dt {
+  font-family: var(--ff-secondary);
+  font-size: 0.92rem;
+}
+
+.term dd {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.carries {
+  font-family: var(--ff-primary);
+  font-size: 0.88rem;
+}
+
+.wire {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 22rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: var(--clr-background-minor);
+  border-radius: 6px;
+  color: var(--clr-dark);
+}
+
+.note {
+  font-size: 0.86rem;
+  margin: 0.4rem 0 1rem;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  letter-spacing: 0;
+  word-break: break-all;
+}
+
+.widget {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.widgetTitle {
+  font-family: var(--ff-secondary);
+  margin: 0 0 0.5rem;
+}
+
+.kv {
+  margin: 0 0 0.75rem;
+}
+
+.kv dt {
+  font-size: 0.88rem;
+  margin-top: 0.4rem;
+}
+
+.kv dd {
+  margin: 0.1rem 0 0;
+}
+
+.sigCheck {
+  margin-top: 0.75rem;
+}
+
+.sigButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sigResult {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  line-height: 1.5;
+}
+
+.sigResult svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+/* Tokens */
+.tokens {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+/* Two tokens side by side, for comparing them claim by claim. */
+.tokensCompare {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.tokensCompare .decoded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--clr-dark);
+}
+
+.sigOff {
+  margin: 0.5rem 0 0;
+}
+
+.token {
+  padding: 1rem 1.1rem;
+  background: var(--clr-background-minor);
+  border-radius: 6px;
+}
+
+.tokenHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.tokenLabel {
+  font-family: var(--ff-secondary);
+  font-size: 1.05rem;
+}
+
+.tokenMeta {
+  font-size: 0.86rem;
+}
+
+.linkButton {
+  margin-left: auto;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--clr-dark);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0.3rem;
+}
+
+.raw {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  word-break: break-all;
+  margin: 0 0 0.5rem;
+}
+
+.partHeader {
+  color: var(--part-header);
+}
+
+.partPayload {
+  color: var(--part-payload);
+}
+
+.partSig {
+  color: var(--part-sig);
+}
+
+.legend {
+  font-size: 0.88rem;
+  margin: 0 0 0.75rem;
+}
+
+.decoded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+}
+
+.jsonBlock {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+
+.jsonTitle {
+  display: block;
+  font-family: var(--ff-secondary);
+  font-size: 0.9rem;
+  letter-spacing: var(--spacing);
+  margin-bottom: 0.3rem;
+}
+
+.claims {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.75rem;
+  border-left: 2px solid var(--line);
+}
+
+.claim {
+  padding: 0.1rem 0.25rem;
+  border-radius: 4px;
+}
+
+.claimHighlight {
+  background: var(--clr-background-major);
+  outline: 1px solid var(--hot);
+}
+
+.claimLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.35rem;
+}
+
+.claimKey {
+  font: inherit;
+  color: var(--part-payload);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.jsonBlock:first-child .claimKey {
+  color: var(--part-header);
+}
+
+.claimKeyPlain {
+  opacity: 1;
+}
+
+.claimValue {
+  word-break: break-all;
+}
+
+.claimTime {
+  font-family: var(--ff-primary);
+  font-size: 0.84rem;
+  opacity: 1;
+}
+
+.claimText {
+  font-family: var(--ff-primary);
+  font-size: 0.88rem;
+  letter-spacing: var(--spacing);
+  line-height: 1.5;
+  margin: 0.2rem 0 0.4rem;
+}
+
+/* Checkpoints and summary */
+.checkpoint {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--hot);
+  border-radius: var(--radius);
+}
+
+.checkpoint p {
+  margin: 0 0 0.4rem;
+  line-height: 1.6;
+}
+
+.checkpoint ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  line-height: 1.6;
+}
+
+.checkpointTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--ff-secondary);
+  font-size: 1.1rem;
+}
+
+.summaryBox {
+  background: var(--clr-background-minor);
+}
+
+/* Glossary and sources */
+.glossary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 0.9rem 1.5rem;
+  margin: 1rem 0 0;
+}
+
+.sources {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.sources ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.sources a {
+  display: inline-block;
+  padding: 0.15rem 0;
+  color: var(--clr-dark);
+  text-decoration: underline;
+}
+
+.disclaimer {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  margin: 0 0 1rem;
+}
+
+.disclaimer svg {
+  flex: none;
+  margin-top: 0.3rem;
+}
+
+.flowCard:focus-visible,
+.preset:focus-visible,
+.pill:focus-visible,
+.navButton:focus-visible,
+.rowButton:focus-visible,
+.tick:focus-visible,
+.claimKey:focus-visible,
+.linkButton:focus-visible,
+.wire:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .stage,
+  .inspectorGrid,
+  .decoded {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .introList > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .chapter {
+    padding: 1.1rem;
+  }
+
+  .inspector {
+    padding: 1rem;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* System map: the main view. Systems placed like an architecture sketch; the current
+   message travels along a highlighted arrow, earlier connections stay as thin lines. */
+.mapWrap {
+  overflow-x: auto;
+  background: var(--clr-background-major);
+  border-radius: var(--radius);
+}
+
+.map {
+  position: relative;
+  min-width: 40rem;
+  aspect-ratio: 1000 / 560;
+}
+
+.mapSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pastPath {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.curPath {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.dashedPath {
+  stroke-dasharray: 8 6;
+}
+
+.toneError .curPath {
+  stroke: var(--bad);
+}
+
+.markerHot {
+  fill: var(--hot);
+}
+
+.toneError .markerHot {
+  fill: var(--bad);
+}
+
+.markerPast {
+  fill: var(--line);
+  opacity: 0.6;
+}
+
+.packet {
+  fill: var(--hot);
+  stroke: var(--clr-background-major);
+  stroke-width: 2;
+}
+
+.toneError .packet {
+  fill: var(--bad);
+}
+
+.pastNo {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-family: var(--ff-secondary);
+  background: var(--clr-background-major);
+  border: 1px solid var(--line);
+  opacity: 1;
+}
+
+.packetLabel {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  max-width: 15rem;
+  padding: 0.3rem 0.7rem 0.35rem;
+  font-family: var(--ff-secondary);
+  font-size: 0.9rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--clr-background-major);
+  background: var(--hot);
+  border-radius: 8px;
+  box-shadow: var(--default-btn-shadow);
+}
+
+.toneError .packetLabel {
+  background: var(--bad);
+}
+
+.packetNo {
+  position: absolute;
+  top: -0.6rem;
+  left: -0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  color: var(--hot);
+  background: var(--clr-background-major);
+  border: 2px solid var(--hot);
+}
+
+.packetCarries {
+  font-family: var(--ff-primary);
+  font-size: 0.82rem;
+}
+
+.browserFrame {
+  position: absolute;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  transition: var(--transition-fast);
+}
+
+.browserBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  border-radius: 8px 8px 0 0;
+  background: var(--clr-background-minor);
+}
+
+.browserDots {
+  width: 2rem;
+  height: 0.5rem;
+  background: radial-gradient(circle, var(--line) 0.22rem, transparent 0.25rem) 0 0 / 0.66rem 0.5rem repeat-x;
+  align-self: center;
+}
+
+.browserHolds {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.5rem;
+}
+
+.sysCard {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 0.15rem;
+  min-height: 17%;
+  padding: 0.5rem 0.6rem;
+  background: var(--clr-background-minor);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--default-box-shadow);
+  transition: var(--transition-fast);
+}
+
+.sysActive {
+  border-color: var(--hot);
+  box-shadow: 0 0 0 3px var(--clr-background-major), 0 0 0 5px var(--hot);
+}
+
+.browserFrame.sysActive {
+  box-shadow: none;
+  border-color: var(--hot);
+}
+
+.sysError.sysActive {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 3px var(--clr-background-major), 0 0 0 5px var(--bad);
+}
+
+.sysHead {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sysName {
+  font-family: var(--ff-secondary);
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.sysRole {
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+
+.sysHolds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-top: 0.2rem;
+}
+
+.chip {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  padding: 0 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 50px;
+  white-space: nowrap;
+}
+
+.sysBusy {
+  margin-top: 0.25rem;
+  font-family: var(--ff-secondary);
+  font-size: 0.82rem;
+  line-height: 1.25;
+  color: var(--clr-background-major);
+  background: var(--hot);
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+}
+
+.sysError .sysBusy {
+  background: var(--bad);
+}
+
+.sysProcessing {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 0 3px var(--clr-background-major), 0 0 0 8px var(--hot); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sysProcessing {
+    animation: none;
+  }
+}
+
+.overview {
+  margin: 0 0 1.25rem;
+}
+
+.overview summary {
+  cursor: pointer;
+  font-family: var(--ff-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.overviewHead .note {
+  margin: 0 0 0.6rem;
+}
+
+.detailHead {
+  margin-top: 0.5rem;
+}
+
+.stage {
+  margin-bottom: 1.25rem;
+}
+
+/* Readability: body text in the regular cut, a little more line height. */
+.lab p,
+.lab dd,
+.lab li {
+  line-height: 1.65;
+}
+
+/* Language switch, top right of the intro */
+.labTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.labTop .intro {
+  flex: 1;
+}
+
+.langSwitch {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--clr-dark);
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.langButton {
+  font-family: var(--ff-secondary);
+  font-size: 0.9rem;
+  letter-spacing: var(--spacing-big);
+  color: var(--clr-dark);
+  background: transparent;
+  border: 0;
+  padding: 0.35rem 0.85rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.langButton[aria-pressed="true"] {
+  background: var(--clr-dark);
+  color: var(--clr-background-major);
+}
+
+.optionHelp {
+  max-width: 26rem;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Slim navigation that stays at the bottom of the screen while the player is in view. */
+.stickyNav {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.25rem auto 0;
+  max-width: 40rem;
+  padding: 0.4rem 0.5rem;
+  background: var(--clr-background-major);
+  border: 1px solid var(--clr-dark);
+  border-radius: 50px;
+  box-shadow: var(--default-btn-shadow);
+}
+
+.stickyNav .navButton {
+  font-size: 0.9rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.9rem;
+  border-width: 1px;
+}
+
+.stickyNav .counter {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.stickyTitle {
+  font-size: 0.86rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Terms with popups */
+.popWrap {
+  position: relative;
+  display: inline;
+}
+
+.term {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.term:hover,
+.term[aria-expanded="true"] {
+  text-decoration-style: solid;
+}
+
+.infoTip {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-left: 0.25rem;
+  vertical-align: -0.15rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  cursor: help;
+}
+
+.pop {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 0.35rem;
+  width: min(23rem, 88vw);
+  padding: 0.85rem 1rem 0.9rem;
+  font-family: var(--ff-primary);
+  font-size: 0.92rem;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1.55;
+  letter-spacing: var(--spacing);
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  color: var(--clr-dark);
+  background: var(--clr-background-major);
+  border: 1px solid var(--clr-dark);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.popClose {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--clr-dark);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.popTitle {
+  display: block;
+  font-family: var(--ff-secondary);
+  font-size: 1rem;
+  padding-right: 1.5rem;
+}
+
+.popFull {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.popText,
+.popWhy {
+  display: block;
+}
+
+.termEntry dt {
+  font-family: var(--ff-secondary);
+}
+
+.termEntry dd {
+  margin: 0;
+}
+
+.termFull {
+  font-family: var(--ff-primary);
+  font-size: 0.88rem;
+}
+
+/* "What the values mean" below a message */
+.fields {
+  margin-top: 1rem;
+}
+
+.fields dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.fields dt code {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+
+.fields dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.95rem;
+}
+
+.term:focus-visible,
+.infoTip:focus-visible,
+.popClose:focus-visible,
+.langButton:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .labTop {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+
+  .stickyNav {
+    bottom: 0.5rem;
+  }
+
+  .stickyTitle {
+    display: none;
+  }
+}
+
+.termChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.termChips li {
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 50px;
+  font-size: 0.92rem;
+}
+
+/* "Start here" chapter */
+.overviewSummary {
+  cursor: pointer;
+  font-family: var(--ff-secondary);
+  font-size: 1.4rem;
+  line-height: 1.3;
+  margin-bottom: 0.75rem;
+}
+
+.overviewSummary .flowNo {
+  font-size: 1.1rem;
+  margin-right: 0.4rem;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+}
+
+.chapter .overviewH {
+  font-family: var(--ff-secondary);
+  font-size: 1.1rem;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: var(--spacing);
+  margin: 1.25rem 0 0.6rem;
+  color: var(--clr-dark);
+}
+
+.roleList,
+.tokenKinds,
+.deprecated {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.roleList li {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.roleIcon {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+
+.roleText {
+  display: block;
+}
+
+.guide {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.guide th,
+.guide td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide th {
+  font-family: var(--ff-secondary);
+  font-weight: normal;
+}
+
+.guideLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font: inherit;
+  font-family: var(--ff-secondary);
+  color: var(--clr-dark);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.guideLink:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 2px;
+}
+
+.deprecated li {
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.deprecated svg {
+  margin-top: 0.3rem;
+  color: var(--bad);
+}
+
+@media (max-width: 900px) {
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.overviewSummary .overviewTitle {
+  display: inline;
+  font-family: var(--ff-secondary);
+  font-size: 1.4rem;
+  line-height: 1.3;
+  margin: 0;
+  color: var(--clr-dark);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: var(--spacing);
+}
+
+.swipeHint {
+  display: none;
+  position: sticky;
+  left: 0;
+  margin: 0;
+  padding: 0.4rem 0.75rem 0;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 700px) {
+  .swipeHint {
+    display: block;
+  }
+}
+
+/* Raw messages: the site's code look (dark block, violet text), with a lighter
+   violet for contrast. Two classes plus the element beat .blog-template pre. */
+.lab pre.wire {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(40, 40, 40);
+  color: rgb(200, 168, 228);
+  overflow: auto;
+  scrollbar-width: thin;
+}

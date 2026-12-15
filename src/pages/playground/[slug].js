@@ -22,6 +22,10 @@ const TOOL_COMPONENTS = {
     () => import("../../components/Playground/EvalLab"),
     { ssr: false, loading: loadingTool }
   ),
+  "oauth-flows": dynamic(
+    () => import("../../components/Playground/OAuthLab"),
+    { ssr: false, loading: loadingTool }
+  ),
 };
 
 const NotImplemented = ({ title }) => (

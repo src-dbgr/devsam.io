@@ -1,0 +1,280 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Info } from "lucide-react";
+import { LOCALES, LOCALE_NAMES, LocaleProvider, localize, useLocale, useT } from "../../../i18n";
+import FLOWS from "./flows";
+import FlowPlayer from "./ui/FlowPlayer";
+import Overview from "./ui/Overview";
+import { GlossaryContext, Rich } from "./ui/Popover";
+import { createSigningKey } from "./engine/crypto";
+import { GLOSSARY, normalizeEntry } from "./engine/glossary";
+import { WORLD } from "./engine/world";
+import { MESSAGES } from "./i18n";
+import styles from "./OAuthLab.module.css";
+
+const SOURCES = [
+  { label: "RFC 6749: The OAuth 2.0 Authorization Framework", href: "https://www.rfc-editor.org/rfc/rfc6749" },
+  { label: "RFC 7636: Proof Key for Code Exchange (PKCE)", href: "https://www.rfc-editor.org/rfc/rfc7636" },
+  { label: "RFC 7523: JWT Profile for OAuth 2.0 Client Authentication and Authorization Grants", href: "https://www.rfc-editor.org/rfc/rfc7523" },
+  { label: "RFC 8628: OAuth 2.0 Device Authorization Grant", href: "https://www.rfc-editor.org/rfc/rfc8628" },
+  { label: "RFC 9700: Best Current Practice for OAuth 2.0 Security (2025)", href: "https://www.rfc-editor.org/rfc/rfc9700" },
+  { label: "OAuth 2.0 for Browser-Based Applications (RFC 10017, 2026)", href: "https://datatracker.ietf.org/doc/draft-ietf-oauth-browser-based-apps/" },
+  { label: "OAuth 2.1 (draft)", href: "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/" },
+  { label: "OpenID Connect Core 1.0", href: "https://openid.net/specs/openid-connect-core-1_0.html" },
+  { label: "Microsoft identity platform: authorization code flow", href: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow" },
+  { label: "Microsoft identity platform: client credentials flow", href: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow" },
+  { label: "Microsoft identity platform: On-Behalf-Of flow", href: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow" },
+  { label: "Microsoft identity platform: device code flow", href: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code" },
+  { label: "Microsoft identity platform: access token claims", href: "https://learn.microsoft.com/en-us/entra/identity-platform/access-token-claims-reference" },
+  { label: "Microsoft Entra: workload identity federation", href: "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation" },
+  { label: "GitHub Docs: OpenID Connect in GitHub Actions", href: "https://docs.github.com/en/actions/reference/security/oidc" },
+];
+
+// Reads and writes ?flow=…&step=…&<option>=… so any state can be shared as a link.
+// The language (?lang=) is handled by the LocaleProvider. The lab renders only in
+// the browser (dynamic import with ssr: false).
+function readUrl() {
+  const p = new URLSearchParams(window.location.search);
+  const flow = FLOWS.find((f) => f.id === p.get("flow")) || FLOWS[0];
+  const opts = {};
+  for (const o of flow.options || []) {
+    const v = p.get(o.id);
+    opts[o.id] = o.choices.some((c) => c.value === v) ? v : o.default;
+  }
+  const step = Math.max(0, (parseInt(p.get("step"), 10) || 1) - 1);
+  return { flowId: flow.id, opts, step };
+}
+
+function writeUrl({ flowId, opts, step }, locale) {
+  const url = new URL(window.location.href);
+  const flow = FLOWS.find((f) => f.id === flowId);
+  // Remove only the lab's own parameters; anything else in the URL stays.
+  const own = new Set(["flow", "step", "lang", ...FLOWS.flatMap((f) => (f.options || []).map((o) => o.id))]);
+  for (const k of [...url.searchParams.keys()]) if (own.has(k)) url.searchParams.delete(k);
+  if (flowId !== FLOWS[0].id) url.searchParams.set("flow", flowId);
+  for (const o of flow.options || []) if (opts[o.id] !== o.default) url.searchParams.set(o.id, opts[o.id]);
+  if (step > 0) url.searchParams.set("step", String(step + 1));
+  if (locale !== "en") url.searchParams.set("lang", locale);
+  if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+}
+
+const defaultsOf = (flow) => Object.fromEntries((flow.options || []).map((o) => [o.id, o.default]));
+
+function LanguageSwitch() {
+  const { locale, setLocale } = useLocale();
+  const t = useT(MESSAGES);
+  return (
+    <div className={styles.langSwitch} role="group" aria-label={t("language")}>
+      {LOCALES.map((l) => (
+        <button
+          key={l}
+          type="button"
+          lang={l}
+          className={styles.langButton}
+          aria-pressed={locale === l}
+          onClick={() => setLocale(l)}
+          title={LOCALE_NAMES[l]}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Intro({ flow }) {
+  const t = useT(MESSAGES);
+  const rows = [
+    [t("whatItIs"), flow.intro.what],
+    [t("whenToUse"), flow.intro.when],
+    [t("inPractice"), flow.intro.today],
+    [t("crypto"), flow.intro.crypto],
+    [t("libraries"), flow.intro.libraries],
+  ];
+  return (
+    <div className={styles.introCard}>
+      <dl className={styles.introList}>
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd><Rich text={v} /></dd>
+          </div>
+        ))}
+      </dl>
+      {flow.intro.box && (
+        <div className={`${styles.achieved} ${styles.introBox}`}>
+          <Info size={18} aria-hidden="true" />
+          <p><strong>{flow.intro.box.title}.</strong> <Rich text={flow.intro.box.text} /></p>
+        </div>
+      )}
+      {flow.compare && (
+        <div className={styles.checkpoint}>
+          <p className={styles.checkpointTitle}>{flow.compare.title}</p>
+          <ul>{flow.compare.items.map((c) => <li key={c}><Rich text={c} /></li>)}</ul>
+        </div>
+      )}
+      {flow.setup && (
+        <details className={styles.setup}>
+          <summary>{t("setupTitle")}</summary>
+          <dl className={styles.introList}>
+            {flow.setup.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd><Rich text={v} /></dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function Glossary() {
+  const t = useT(MESSAGES);
+  const { locale } = useLocale();
+  const entries = useMemo(() => {
+    const all = { ...Object.assign({}, ...FLOWS.map((f) => f.glossary || {})), ...GLOSSARY };
+    return Object.entries(all)
+      .map(([id, e]) => [id, localize(normalizeEntry(e), locale)])
+      .sort((a, b) => String(a[1].term).localeCompare(String(b[1].term), locale));
+  }, [locale]);
+  return (
+    <details className={`${styles.chapter} ${styles.glossary}`}>
+      <summary>{t("glossary")}</summary>
+      <dl>
+        {entries.map(([id, e]) => (
+          <div key={id} className={styles.termEntry}>
+            <dt>
+              {e.term}
+              {e.full && <span className={styles.termFull}> · {e.full}</span>}
+            </dt>
+            <dd>
+              <Rich text={e.text} />
+              {e.why && <> <strong>{t("whyItMatters")}</strong> <Rich text={e.why} /></>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
+function Lab() {
+  const t = useT(MESSAGES);
+  const { locale } = useLocale();
+  const [ctx, setCtx] = useState(null);
+  const [error, setError] = useState(() => (window.crypto?.subtle ? null : "noCrypto"));
+  const [state, setState] = useState(readUrl);
+
+  useEffect(() => {
+    if (!window.crypto?.subtle) return;
+    createSigningKey()
+      .then((entra) => setCtx({ keys: { entra } }))
+      .catch(() => setError("keyError"));
+  }, []);
+
+  useEffect(() => writeUrl(state, locale), [state, locale]);
+
+  const flow = FLOWS.find((f) => f.id === state.flowId);
+  const lflow = useMemo(() => localize(flow, locale), [flow, locale]);
+  // Stable object per option combination, so the flow is only rebuilt when an option changes.
+  const optsKey = JSON.stringify(state.opts);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const values = useMemo(() => state.opts, [optsKey]);
+
+  const selectFlow = (id) => {
+    if (id === state.flowId) return;
+    const f = FLOWS.find((x) => x.id === id);
+    setState({ flowId: id, opts: defaultsOf(f), step: 0 });
+  };
+  const pickFromOverview = (id) => {
+    selectFlow(id);
+    requestAnimationFrame(() => document.getElementById("oauth-flow-title")?.scrollIntoView({ block: "start" }));
+  };
+  const flowTitles = useMemo(
+    () => FLOWS.map((f) => ({ id: f.id, title: localize(f.title, locale) })),
+    [locale]
+  );
+  const onOption = useCallback((id, v) => setState((s) => ({ ...s, opts: { ...s.opts, [id]: v }, step: 0 })), []);
+  const onStep = useCallback((i) => setState((s) => ({ ...s, step: i })), []);
+
+  return (
+    <div className={styles.lab} lang={locale}>
+      <div className={styles.labTop}>
+        <p className={styles.intro}><Rich text={t("intro")} /></p>
+        <LanguageSwitch />
+      </div>
+
+      <Overview flows={flowTitles} onPick={pickFromOverview} />
+
+      <nav className={styles.flowNav} aria-label={t("flows")}>
+        {FLOWS.map((f, i) => {
+          const lf = localize({ title: f.title, subtitle: f.subtitle, status: f.status }, locale);
+          return (
+            <button
+              key={f.id}
+              type="button"
+              className={styles.flowCard}
+              aria-pressed={f.id === state.flowId}
+              onClick={() => selectFlow(f.id)}
+            >
+              <span className={styles.flowNo}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={styles.flowTitle}>{lf.title}</span>
+              <span className={styles.flowSub}>{lf.subtitle}</span>
+              <span className={styles.flowStatus}>{lf.status}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <GlossaryContext.Provider value={lflow.glossary || {}}>
+        <section className={styles.chapter} aria-labelledby="oauth-flow-title">
+          <div className={styles.chapterHeader}>
+            <h2 id="oauth-flow-title" className={styles.chapterTitle}>
+              {lflow.title}: {lflow.subtitle}
+            </h2>
+          </div>
+          <p className={styles.lead}><Rich text={lflow.tagline} /></p>
+          <Intro flow={lflow} />
+          {error && <p className={styles.errorText}>{t(error)}</p>}
+          {!error && !ctx && <p className={styles.loading}>{t("loadingKeys")}</p>}
+          {ctx && (
+            <FlowPlayer
+              key={flow.id}
+              flow={flow}
+              ctx={ctx}
+              values={values}
+              onOption={onOption}
+              step={state.step}
+              onStep={onStep}
+            />
+          )}
+        </section>
+      </GlossaryContext.Provider>
+
+      <Glossary />
+
+      <div className={styles.sources}>
+        <p className={styles.disclaimer}>
+          <Info size={16} aria-hidden="true" /> {t("disclaimer", { company: WORLD.company })}
+        </p>
+        <strong>{t("sources")}</strong>
+        <ul>
+          {SOURCES.map((s) => (
+            <li key={s.href}>
+              <a href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export default function OAuthLab() {
+  return (
+    <LocaleProvider>
+      <Lab />
+    </LocaleProvider>
+  );
+}

@@ -136,7 +136,7 @@ const TOOLS = [
   {
     name: "list_playground_tools",
     description:
-      "List the interactive tools in the playground (machine learning and AI evaluation) with a short description and URL.",
+      "List the interactive tools in the playground (machine learning, AI evaluation, OAuth and identity) with a short description and URL.",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true },
     execute: async () => text({ tools: playground() }),
