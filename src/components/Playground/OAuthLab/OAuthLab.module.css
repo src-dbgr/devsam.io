@@ -1891,13 +1891,28 @@
   scrollbar-width: thin;
 }
 
-/* Colour roles: body text in a calm neutral, headings and labels in green, and
-   everything clickable keeps the site's green accent (--clr-dark). The popup
+/* Colour roles: body text in a calm neutral, headings and labels set apart (green
+   in the dark theme, grey in the light theme, see below), and everything clickable
+   keeps the site's accent (--clr-dark). The popup
    lives outside .lab (portal), so it gets the same roles. */
 .lab,
 .pop {
   --text: rgb(28, 30, 29);
   --heading: rgb(15, 62, 41);
+}
+
+/* Light theme: the site uses no green here, and its beige-grey surfaces leave
+   little contrast room, so headings, labels and text all looked the same.
+   Inside the lab the surfaces are a little lighter, body text is near-black and
+   headings and labels are a lighter grey; links and buttons keep the site's
+   slate. Every text keeps at least 4.5:1. */
+:global(body:not(.dark-theme)) .lab,
+:global(body:not(.dark-theme)) .pop {
+  --clr-background-major: rgb(208, 205, 195);
+  --clr-background-minor: rgb(196, 194, 186);
+  --clr-background-minor-light: rgb(202, 200, 192);
+  --heading: rgb(64, 66, 65);
+  --text: rgb(18, 20, 19);
 }
 
 :global(.dark-theme) .lab,

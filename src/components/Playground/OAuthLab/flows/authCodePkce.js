@@ -26,10 +26,10 @@ const first = (u) => u.name.split(" ")[0];
 
 const flow = {
   id: "auth-code-pkce",
-  title: "Authorization Code + PKCE",
+  title: "Authorization Code Flow + PKCE",
   subtitle: { en: "SPA and API with Entra ID", de: "SPA und API mit Entra ID" },
   tagline: { en: "A person signs in to a web app, and the app calls its [[api|API]] as that person.", de: "Eine Person meldet sich bei einer Web-App an, und die App ruft in ihrem Namen ihre [[api|API]] auf." },
-  status: { en: "Recommended", de: "Empfohlen" },
+  status: { en: "Standard", de: "Standard" },
 
   options: [
     {
@@ -69,13 +69,17 @@ const flow = {
       : ["user", "browser", "spa", "entra", "api"],
 
   intro: {
+    names: {
+      en: "Authorization Code Grant ([[rfc|RFC]] 6749 §4.1) with [[pkce|PKCE]] ([[rfc|RFC]] 7636); in OpenID Connect the Authorization Code Flow. Microsoft: \"auth code flow with PKCE\".",
+      de: "Authorization Code Grant ([[rfc|RFC]] 6749 §4.1) mit [[pkce|PKCE]] ([[rfc|RFC]] 7636); in OpenID Connect der Authorization Code Flow. Microsoft: \"auth code flow with PKCE\".",
+    },
     what: {
       en: "The standard way for a person to sign in to an app and for that app to call an [[api|API]] in their name. The app never sees the password. [[pkce|PKCE]] makes the one-time code that travels through the browser useless to anyone who intercepts it.",
       de: "Der Standardweg, wie sich eine Person bei einer App anmeldet und die App danach in ihrem Namen eine [[api|API]] aufruft. Die App sieht das Passwort nie. [[pkce|PKCE]] macht den Einmal-Code, der durch den Browser reist, für jeden wertlos, der ihn abfängt.",
     },
     when: {
-      en: "Every app with a user: [[spa|single-page apps]], mobile and desktop apps, server-rendered web apps. OAuth 2.1 requires [[pkce|PKCE]] for public clients and recommends it for all others.",
-      de: "Jede App mit Benutzer: [[spa|Single-Page-Apps]], Mobile- und Desktop-Apps, serverseitig gerenderte Web-Apps. OAuth 2.1 verlangt [[pkce|PKCE]] für Public Clients und empfiehlt es für alle anderen.",
+      en: "Every app with a user: [[spa|single-page apps]], mobile and desktop apps, server-rendered web apps. The OAuth 2.1 draft requires [[pkce|PKCE]] for every client, with one narrow exception for confidential clients that check the OpenID Connect nonce; [[rfc|RFC]] 9700 already requires it for public clients. Mobile and desktop apps run the same flow in the system browser and receive the code on a loopback address or a claimed https address ([[rfc|RFC]] 8252); at Entra a broker app such as Microsoft Authenticator can take over the sign-in.",
+      de: "Jede App mit Benutzer: [[spa|Single-Page-Apps]], Mobile- und Desktop-Apps, serverseitig gerenderte Web-Apps. Der Entwurf von OAuth 2.1 verlangt [[pkce|PKCE]] für jeden Client, mit einer engen Ausnahme für Confidential Clients, die die OpenID-Connect-nonce prüfen; [[rfc|RFC]] 9700 verlangt es bereits für Public Clients. Mobile- und Desktop-Apps führen denselben Ablauf im System-Browser aus und erhalten den Code über eine Loopback-Adresse oder eine registrierte https-Adresse ([[rfc|RFC]] 8252); bei Entra kann eine Broker-App wie Microsoft Authenticator die Anmeldung übernehmen.",
     },
     today: {
       en: "\"Sign in with Microsoft\" in nearly every company app connected to Entra ID. The same pattern runs at Google, Okta, Auth0 and Keycloak.",
@@ -387,7 +391,7 @@ const flow = {
         { name: "302 Found + Location", text: { en: "A [[redirect]]: \"browser, load this address next\".", de: "Ein [[redirect|Redirect]]: \"Browser, lade als Nächstes diese Adresse\"." } },
         { name: "#code=…", text: { en: "The [[authorization-code|authorization code]], after the # so it never reaches a server log.", de: "Der [[authorization-code|Authorization Code]], nach dem #, damit er nie in einem Server-Log landet." } },
         { name: "state", text: { en: "Must be exactly the value from step 3.", de: "Muss exakt der Wert aus Schritt 3 sein." } },
-        { name: "session_state", text: { en: "Identifies the sign-in session at Entra, for sign-out. The [[spa|SPA]] does not need to check it.", de: "Kennzeichnet die Anmeldesitzung bei Entra, für die Abmeldung. Die [[spa|SPA]] muss ihn nicht prüfen." } },
+        { name: "session_state", text: { en: "Identifies the sign-in session at Entra, for [[sign-out|sign-out]]. The [[spa|SPA]] does not need to check it.", de: "Kennzeichnet die Anmeldesitzung bei Entra, für die [[sign-out|Abmeldung]]. Die [[spa|SPA]] muss ihn nicht prüfen." } },
       ],
       reaction: { en: "The [[spa|SPA]] compares state with the value it stored. A mismatch would mean the answer belongs to someone else's request.", de: "Die [[spa|SPA]] vergleicht state mit dem gespeicherten Wert. Eine Abweichung hiesse, dass die Antwort zur Anfrage eines anderen gehört." },
       achieved: { en: "The [[spa|SPA]] holds a voucher and knows the answer belongs to its own request.", de: "Die [[spa|SPA]] hält einen Gutschein und weiss, dass die Antwort zu ihrer eigenen Anfrage gehört." },

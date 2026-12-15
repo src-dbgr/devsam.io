@@ -42,13 +42,13 @@ const newAtNotes = (inGroup) => ({
 
 const flow = {
   id: "refresh-token",
-  title: { en: "Refresh token and token lifetime", de: "Refresh Token und Token-Laufzeit" },
+  title: { en: "Refresh Token Grant and token lifetimes", de: "Refresh Token Grant und Token-Laufzeiten" },
   subtitle: { en: "Staying signed in", de: "Angemeldet bleiben" },
   tagline: {
     en: "The access token expires, and the [[spa|SPA]] gets a new one without bothering the user.",
     de: "Das Access Token läuft ab, und die [[spa|SPA]] holt ein neues, ohne die Benutzerin zu stören.",
   },
-  status: { en: "Recommended", de: "Empfohlen" },
+  status: { en: "Fundamental", de: "Grundlage" },
 
   options: [
     {
@@ -70,6 +70,10 @@ const flow = {
   parties: () => ["user", "browser", "spa", "entra", "api"],
 
   intro: {
+    names: {
+      en: "Refresh Token Grant ([[rfc|RFC]] 6749 §6, grant_type=refresh_token). Microsoft: refresh tokens; in [[msal|MSAL]] acquireTokenSilent.",
+      de: "Refresh Token Grant ([[rfc|RFC]] 6749 §6, grant_type=refresh_token). Microsoft: Refresh Tokens; in [[msal|MSAL]] acquireTokenSilent.",
+    },
     what: {
       en: "Continues the first flow: Mia is signed in and the [[spa|SPA]] holds tokens. [[access-token|Access tokens]] expire after about an hour, so a stolen one is not useful for long. The [[refresh-token|refresh token]] lets the SPA fetch new ones quietly, without asking Mia to sign in again.",
       de: "Setzt den ersten Ablauf fort: Mia ist angemeldet, und die [[spa|SPA]] hält Tokens. [[access-token|Access Tokens]] laufen nach etwa einer Stunde ab, damit ein gestohlenes nicht lange nützt. Mit dem [[refresh-token|Refresh Token]] holt die SPA still neue, ohne dass sich Mia neu anmelden muss.",
@@ -101,10 +105,10 @@ const flow = {
       },
     ],
     [
-      { en: "Lifetimes (not configurable)", de: "Laufzeiten (nicht einstellbar)" },
+      { en: "Lifetimes (defaults)", de: "Laufzeiten (Standardwerte)" },
       {
-        en: "[[token-lifetime|Access token]]: random, 60 to 90 minutes. [[refresh-token-lifetime|Refresh token]]: for a [[spa|SPA]] 24 hours from sign-in, fixed; for other apps 90 days, and it also expires when unused for a long time ([[aadsts|AADSTS700082]]: refresh token expired because it was not used).",
-        de: "[[token-lifetime|Access Token]]: zufällig, 60 bis 90 Minuten. [[refresh-token-lifetime|Refresh Token]]: für eine [[spa|SPA]] 24 Stunden ab Anmeldung, fix; für andere Apps 90 Tage, und es verfällt auch, wenn es lange nicht benutzt wird ([[aadsts|AADSTS700082]]: Refresh Token wegen Nichtbenutzung abgelaufen).",
+        en: "[[token-lifetime|Access token]]: by default random, 60 to 90 minutes; an admin can set 10 minutes to 1 day with a token lifetime policy, and [[cae|CAE]] tokens live up to 28 hours. [[refresh-token-lifetime|Refresh token]] (not configurable): for a [[spa|SPA]] 24 hours from sign-in, fixed; for other apps no fixed end, but it expires after 90 days without use ([[aadsts|AADSTS700082]]), and every use returns a fresh one.",
+        de: "[[token-lifetime|Access Token]]: standardmässig zufällig, 60 bis 90 Minuten; ein Admin kann mit einer Token-Lifetime-Policy 10 Minuten bis 1 Tag festlegen, und [[cae|CAE]]-Tokens leben bis zu 28 Stunden. [[refresh-token-lifetime|Refresh Token]] (nicht einstellbar): für eine [[spa|SPA]] 24 Stunden ab Anmeldung, fix; für andere Apps ohne festes Ende, aber es verfällt nach 90 Tagen ohne Nutzung ([[aadsts|AADSTS700082]]), und jede Nutzung liefert ein frisches.",
       },
     ],
     [
@@ -122,7 +126,7 @@ const flow = {
       title: { en: "Token expires", de: "Token läuft ab" },
       checkpoint: {
         have: { en: "The [[spa|SPA]] still holds an access token, but it has expired, and the [[api|API]] has refused it.", de: "Die [[spa|SPA]] hält noch ein Access Token, aber es ist abgelaufen, und die [[api|API]] hat es abgelehnt." },
-        secured: [{ en: "A stolen access token is worthless once its expiry time (exp) has passed: at most about 90 minutes after it was issued.", de: "Ein gestohlenes Access Token ist wertlos, sobald seine Ablaufzeit (exp) vorbei ist: höchstens etwa 90 Minuten nach der Ausstellung." }],
+        secured: [{ en: "A stolen access token is worthless once its expiry time (exp) has passed: with Entra's defaults at most about 90 minutes after it was issued.", de: "Ein gestohlenes Access Token ist wertlos, sobald seine Ablaufzeit (exp) vorbei ist: mit den Standardwerten von Entra höchstens etwa 90 Minuten nach der Ausstellung." }],
         missing: { en: "A valid access token, without making Mia sign in again.", de: "Ein gültiges Access Token, ohne dass sich Mia neu anmelden muss." },
       },
     },
@@ -159,7 +163,7 @@ const flow = {
   ],
 
   checklist: [
-    { id: "short", label: { en: "A stolen access token expires within about 90 minutes", de: "Ein gestohlenes Access Token läuft nach spätestens etwa 90 Minuten ab" } },
+    { id: "short", label: { en: "A stolen access token expires soon (by default within about 90 minutes)", de: "Ein gestohlenes Access Token läuft bald ab (standardmässig nach spätestens etwa 90 Minuten)" } },
     { id: "bound", label: { en: "A refresh token only works for its own app", de: "Ein Refresh Token funktioniert nur für seine eigene App" } },
     { id: "silent", label: { en: "New tokens without bothering the user", de: "Neue Tokens, ohne die Person zu stören" } },
     { id: "fresh", label: { en: "Roles are worked out again at every renewal", de: "Rollen werden bei jeder Erneuerung neu berechnet" } },
@@ -167,8 +171,8 @@ const flow = {
 
   summary: {
     achieved: {
-      en: "The [[spa|SPA]] has a valid access token again without disturbing Mia. A stolen access token is worthless after about 90 minutes at most, and changes to permissions take effect at the next renewal at the latest, because the new token's roles are worked out again.",
-      de: "Die [[spa|SPA]] hat wieder ein gültiges Access Token, ohne Mia zu stören. Ein gestohlenes Access Token ist nach spätestens etwa 90 Minuten wertlos, und Änderungen an Berechtigungen wirken spätestens bei der nächsten Erneuerung, weil die Rollen im neuen Token neu berechnet werden.",
+      en: "The [[spa|SPA]] has a valid access token again without disturbing Mia. A stolen access token is worthless after about 90 minutes at most with the default lifetimes, and changes to permissions take effect at the next renewal at the latest, because the new token's roles are worked out again.",
+      de: "Die [[spa|SPA]] hat wieder ein gültiges Access Token, ohne Mia zu stören. Ein gestohlenes Access Token ist mit den Standard-Laufzeiten nach spätestens etwa 90 Minuten wertlos, und Änderungen an Berechtigungen wirken spätestens bei der nächsten Erneuerung, weil die Rollen im neuen Token neu berechnet werden.",
     },
     protects: [
       { en: "Long-term misuse of a stolen access token ([[token-lifetime|short lifetime]])", de: "Langer Missbrauch eines gestohlenen Access Tokens ([[token-lifetime|kurze Laufzeit]])" },
@@ -186,16 +190,16 @@ const flow = {
     "token-lifetime": {
       term: { en: "Token lifetime", de: "Token-Laufzeit" },
       text: {
-        en: "How long a token is accepted; the end is in its exp [[claim|claim]]. Entra gives access tokens a random lifetime between 60 and 90 minutes.",
-        de: "Wie lange ein Token akzeptiert wird; das Ende steht im [[claim|Claim]] exp. Entra gibt Access Tokens eine zufällige Laufzeit zwischen 60 und 90 Minuten.",
+        en: "How long a token is accepted; the end is in its exp [[claim|claim]]. By default Entra gives access tokens a random lifetime between 60 and 90 minutes; a token lifetime policy can set 10 minutes to 1 day.",
+        de: "Wie lange ein Token akzeptiert wird; das Ende steht im [[claim|Claim]] exp. Standardmässig gibt Entra Access Tokens eine zufällige Laufzeit zwischen 60 und 90 Minuten; eine Token-Lifetime-Policy kann 10 Minuten bis 1 Tag festlegen.",
       },
       why: { en: "Whoever steals an access token can use it only until then.", de: "Wer ein Access Token stiehlt, kann es nur bis dahin benutzen." },
     },
     "refresh-token-lifetime": {
       term: { en: "Refresh token lifetime", de: "Laufzeit des Refresh Tokens" },
       text: {
-        en: "At Entra: 24 hours for single-page apps, counted from sign-in and not extended by renewals; 90 days for other apps, and earlier if unused for a long time. Not configurable.",
-        de: "Bei Entra: 24 Stunden für Single-Page-Apps, ab der Anmeldung gezählt und durch Erneuerungen nicht verlängert; 90 Tage für andere Apps, und früher, wenn es lange unbenutzt bleibt. Nicht einstellbar.",
+        en: "At Entra: 24 hours for single-page apps, counted from sign-in and not extended by renewals; for other apps no fixed end: it expires after 90 days without use, and each use returns a new one. Not configurable.",
+        de: "Bei Entra: 24 Stunden für Single-Page-Apps, ab der Anmeldung gezählt und durch Erneuerungen nicht verlängert; für andere Apps kein festes Ende: Es verfällt nach 90 Tagen ohne Nutzung, und jede Nutzung liefert ein neues. Nicht einstellbar.",
       },
       why: { en: "A token stored in the browser is easier to steal, so it lives shorter there.", de: "Ein im Browser gespeichertes Token ist leichter zu stehlen, darum lebt es dort kürzer." },
     },
@@ -239,8 +243,8 @@ const flow = {
     "third-party-cookies": {
       term: { en: "Third-party cookies", de: "Third-Party-Cookies" },
       text: {
-        en: "[[cookie|Cookies]] of a site that is embedded in another site, for example Entra's cookie inside an iframe on expenses.example.com. Safari and Firefox block them to stop tracking across sites; Chrome still allows them by default.",
-        de: "[[cookie|Cookies]] einer Website, die in eine andere eingebettet ist, etwa das Cookie von Entra in einem iframe auf expenses.example.com. Safari und Firefox blockieren sie, um seitenübergreifendes Tracking zu verhindern; Chrome erlaubt sie standardmässig noch.",
+        en: "[[cookie|Cookies]] of a site that is embedded in another site, for example Entra's cookie inside an iframe on expenses.example.com. Safari and Firefox block them to stop tracking across sites; Chrome still allowed them by default in December 2026.",
+        de: "[[cookie|Cookies]] einer Website, die in eine andere eingebettet ist, etwa das Cookie von Entra in einem iframe auf expenses.example.com. Safari und Firefox blockieren sie, um seitenübergreifendes Tracking zu verhindern; Chrome erlaubte sie im Dezember 2026 standardmässig noch.",
       },
     },
   },
@@ -402,7 +406,7 @@ const flow = {
         { name: "client_id", text: { en: "The [[spa|SPA]]'s [[client-id|client ID]]. Must be the app the refresh token was issued to.", de: "Die [[client-id|Client-ID]] der [[spa|SPA]]. Muss die App sein, für die das Refresh Token ausgestellt wurde." } },
         { name: "grant_type=refresh_token", text: { en: "\"I am redeeming a refresh token.\"", de: "\"Ich löse ein Refresh Token ein.\"" } },
         { name: "refresh_token", text: { en: "Refresh token #1, as Entra sent it. The [[spa|SPA]] cannot read it.", de: "Refresh Token #1, so wie Entra es geschickt hat. Die [[spa|SPA]] kann es nicht lesen." } },
-        { name: "scope", text: { en: "The same permissions as at sign-in. A refresh token can only bring back what was granted then.", de: "Dieselben Berechtigungen wie bei der Anmeldung. Ein Refresh Token kann nur zurückholen, was damals erlaubt wurde." } },
+        { name: "scope", text: { en: "The same permissions as at sign-in. A refresh token can only get permissions the app has consent for; at Entra that includes other [[api|APIs]] the app was granted, which is how [[msal|MSAL]] silently gets a Graph token with it.", de: "Dieselben Berechtigungen wie bei der Anmeldung. Ein Refresh Token holt nur Berechtigungen, für die die App eine Einwilligung hat; bei Entra gehören auch andere [[api|APIs]] dazu, die der App erlaubt wurden. So holt [[msal|MSAL]] damit still ein Graph-Token." } },
         { name: "Origin", text: { en: "Set by the browser. It shows Entra that the request comes from the [[spa|SPA]]'s page in a browser.", de: "Vom Browser gesetzt. Es zeigt Entra, dass die Anfrage von der Seite der [[spa|SPA]] in einem Browser kommt." } },
       ],
       tokens: [{ label: { en: "Refresh token #1", de: "Refresh Token #1" }, kind: "opaque", value: oldRt, note: { en: "Encrypted by Microsoft and unreadable for the [[spa|SPA]]: never try to parse it. Only Entra knows what is inside.", de: "Von Microsoft verschlüsselt und für die [[spa|SPA]] unlesbar: nie auszuwerten versuchen. Nur Entra weiss, was drinsteht." } }],
@@ -422,8 +426,8 @@ const flow = {
         : { en: "Entra decrypts the refresh token, checks it and works out Mia's [[claim|claims]] afresh.", de: "Entra entschlüsselt das Refresh Token, prüft es und stellt Mias [[claim|Claims]] neu zusammen." },
       detail: old
         ? {
-            en: "A [[spa|SPA]]'s refresh token lives 24 hours, counted from sign-in. Every renewal hands out a new refresh token, but it keeps that same deadline. Other apps get 90 days. Neither can be changed. See [[refresh-token-lifetime|refresh token lifetime]].",
-            de: "Das Refresh Token einer [[spa|SPA]] lebt 24 Stunden, ab der Anmeldung gezählt. Jede Erneuerung gibt ein neues Refresh Token aus, aber mit derselben Frist. Andere Apps erhalten 90 Tage. Beides lässt sich nicht ändern. Siehe [[refresh-token-lifetime|Laufzeit des Refresh Tokens]].",
+            en: "A [[spa|SPA]]'s refresh token lives 24 hours, counted from sign-in. Every renewal hands out a new refresh token, but it keeps that same deadline. For other apps it expires only after 90 days without use. Neither can be changed. See [[refresh-token-lifetime|refresh token lifetime]].",
+            de: "Das Refresh Token einer [[spa|SPA]] lebt 24 Stunden, ab der Anmeldung gezählt. Jede Erneuerung gibt ein neues Refresh Token aus, aber mit derselben Frist. Bei anderen Apps verfällt es erst nach 90 Tagen ohne Nutzung. Beides lässt sich nicht ändern. Siehe [[refresh-token-lifetime|Laufzeit des Refresh Tokens]].",
           }
         : {
             en: `Entra checks that the refresh token belongs to this client ID, has not expired and has not been revoked (for example by "Revoke sessions", or by a password change if Mia signed in with her password). Then it builds the new access token from the directory as it is today, not from a copy of the old token.${roleChange ? ` Mia is no longer in ${group.name}, so ${api.userRole} drops out of roles.` : ` Mia is still in ${group.name}, so roles keeps ${api.userRole}.`}`,

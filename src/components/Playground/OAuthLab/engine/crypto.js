@@ -41,20 +41,24 @@ export async function createPkce() {
   return { verifier, challenge };
 }
 
-const RSA = {
-  name: "RSASSA-PKCS1-v1_5",
-  modulusLength: 2048,
-  publicExponent: new Uint8Array([1, 0, 1]),
-  hash: "SHA-256",
+// RS256 = RSASSA-PKCS1-v1_5, what Entra and GitHub sign their tokens with.
+// PS256 = RSASSA-PSS, what Microsoft documents for client assertions.
+const RSA_PARAMS = { modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" };
+const ALGS = {
+  RS256: { gen: { name: "RSASSA-PKCS1-v1_5", ...RSA_PARAMS }, sign: { name: "RSASSA-PKCS1-v1_5" } },
+  PS256: { gen: { name: "RSA-PSS", ...RSA_PARAMS }, sign: { name: "RSA-PSS", saltLength: 32 } },
 };
+const signParams = (cryptoKey) =>
+  cryptoKey.algorithm.name === "RSA-PSS" ? ALGS.PS256.sign : ALGS.RS256.sign;
 
 // A signing key as an identity provider would publish it: the public half as a JWK
 // with a key id (kid), the private half never leaves this module's caller.
-export async function createSigningKey() {
-  const pair = await crypto.subtle.generateKey(RSA, true, ["sign", "verify"]);
+export async function createSigningKey(alg = "RS256") {
+  const pair = await crypto.subtle.generateKey(ALGS[alg].gen, true, ["sign", "verify"]);
   const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
   const kid = (await sha256B64url(jwk.n)).slice(0, 27);
   return {
+    alg,
     kid,
     privateKey: pair.privateKey,
     publicKey: pair.publicKey,
@@ -63,9 +67,14 @@ export async function createSigningKey() {
 }
 
 export async function signJwt(header, payload, key) {
+  // A header that names another algorithm than the key uses would produce a token
+  // no JOSE library can verify; fail loudly instead.
+  if (header.alg && key.alg && header.alg !== key.alg) {
+    throw new Error(`signJwt: header alg ${header.alg} does not match the key (${key.alg})`);
+  }
   const fullHeader = { ...header, kid: key.kid };
   const input = `${b64urlJson(fullHeader)}.${b64urlJson(payload)}`;
-  const sig = await crypto.subtle.sign(RSA.name, key.privateKey, enc.encode(input));
+  const sig = await crypto.subtle.sign(signParams(key.privateKey), key.privateKey, enc.encode(input));
   return `${input}.${b64url(new Uint8Array(sig))}`;
 }
 
@@ -74,7 +83,7 @@ export async function verifyJwt(token, publicKey) {
   if (parts.length !== 3) return false;
   try {
     return await crypto.subtle.verify(
-      RSA.name,
+      signParams(publicKey),
       publicKey,
       b64urlToBytes(parts[2]),
       enc.encode(`${parts[0]}.${parts[1]}`)
@@ -101,10 +110,9 @@ export function tamper(token) {
   return `${h}.${p.slice(0, i)}${c}${p.slice(i + 1)}.${s}`;
 }
 
-// SHA-1 thumbprint for the x5t header of a client assertion signed with RS256,
-// as in Microsoft's certificate credential examples. Real thumbprints hash the
-// DER-encoded certificate; this simulation has no certificate and hashes the key.
-export async function thumbprintSha1(key) {
-  const digest = await crypto.subtle.digest("SHA-1", enc.encode(key.jwk.n));
-  return b64url(new Uint8Array(digest));
+// SHA-256 thumbprint for the x5t#S256 header of a client assertion signed with
+// PS256, as Microsoft documents it. Real thumbprints hash the DER-encoded
+// certificate; this simulation has no certificate and hashes the key.
+export async function thumbprintSha256(key) {
+  return sha256B64url(key.jwk.n);
 }

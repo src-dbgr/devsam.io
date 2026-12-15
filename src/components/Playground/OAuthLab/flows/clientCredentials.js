@@ -1,4 +1,4 @@
-import { createSigningKey, signJwt, thumbprintSha1, randomString } from "../engine/crypto";
+import { createSigningKey, signJwt, thumbprintSha256, randomString } from "../engine/crypto";
 import { WORLD, nowSeconds } from "../engine/world";
 import { appAccessToken } from "../engine/tokens";
 import { formBody, request, response, json, short, enc } from "../engine/http";
@@ -38,7 +38,7 @@ const FOR_API = { en: "for the Expenses API", de: "für die Expenses API" };
 
 const flow = {
   id: "client-credentials",
-  title: "Client Credentials",
+  title: "Client Credentials Grant",
   subtitle: { en: "Service to service, no user", de: "Dienst zu Dienst, ohne Benutzer" },
   tagline: { en: "A nightly job proves who it is and gets a token for itself. No person signs in.", de: "Ein Nachtjob weist sich aus und bekommt ein Token für sich selbst. Keine Person meldet sich an." },
   status: { en: "Recommended", de: "Empfohlen" },
@@ -81,6 +81,10 @@ const flow = {
   },
 
   intro: {
+    names: {
+      en: "Client Credentials Grant ([[rfc|RFC]] 6749 §4.4); the client authenticates with private_key_jwt ([[rfc|RFC]] 7523, OpenID Connect Core). Microsoft: \"client credentials flow\", daemon app, app-only access.",
+      de: "Client Credentials Grant ([[rfc|RFC]] 6749 §4.4); der Client weist sich mit private_key_jwt aus ([[rfc|RFC]] 7523, OpenID Connect Core). Microsoft: \"client credentials flow\", Daemon-App, App-only-Zugriff.",
+    },
     what: {
       en: "Service to service, with nobody signed in. The Expenses Exporter, a nightly job (a [[daemon]]), proves its own identity to Entra ID with a [[certificate]] or a [[client-secret|client secret]] and gets a token for itself. What it may do was decided beforehand by an admin.",
       de: "Dienst zu Dienst, ohne angemeldete Person. Der Expenses Exporter, ein Nachtjob (ein [[daemon|Daemon]]), weist sich bei Entra ID selbst aus, mit einem [[certificate|Zertifikat]] oder einem [[client-secret|Client Secret]], und bekommt ein Token für sich. Was er darf, hat vorher ein Admin festgelegt.",
@@ -94,8 +98,8 @@ const flow = {
       de: "Nächtliche Exporte und Abgleiche, Dienste, die [[microsoft-graph|Microsoft Graph]] mit [[application-permission|Application Permissions]] aufrufen, Aufrufe zwischen Microservices. In Azure meist über eine [[managed-identity|Managed Identity]] (siehe unten).",
     },
     crypto: {
-      en: "With a certificate, the job signs a short-lived [[jwt|JWT]], the [[client-assertion|client assertion]], with its private key ([[rs256|RS256]] here; Microsoft recommends [[ps256|PS256]], another [[rsa|RSA]] signature, together with a [[sha256|SHA-256]] thumbprint). Entra checks it against the public certificate registered for the Exporter. With a secret, the secret itself travels in the request, protected only by [[tls|TLS]]. Entra's access token is a JWT signed with RS256.",
-      de: "Mit Zertifikat signiert der Job ein kurzlebiges [[jwt|JWT]], die [[client-assertion|Client Assertion]], mit seinem privaten Schlüssel (hier [[rs256|RS256]]; Microsoft empfiehlt [[ps256|PS256]], eine andere [[rsa|RSA]]-Signatur, zusammen mit einem [[sha256|SHA-256]]-Thumbprint). Entra prüft sie gegen das öffentliche Zertifikat, das für den Exporter registriert ist. Mit Secret reist das Secret selbst in der Anfrage mit, geschützt nur durch [[tls|TLS]]. Das Access Token von Entra ist ein JWT, signiert mit RS256.",
+      en: "With a certificate, the job signs a short-lived [[jwt|JWT]], the [[client-assertion|client assertion]], with its private key: [[ps256|PS256]], an [[rsa|RSA]] signature, with the certificate named by its [[sha256|SHA-256]] thumbprint, as Microsoft documents it. Entra checks it against the public certificate registered for the Exporter. With a secret, the secret itself travels in the request, protected only by [[tls|TLS]]. Entra's access token is a JWT signed with RS256.",
+      de: "Mit Zertifikat signiert der Job ein kurzlebiges [[jwt|JWT]], die [[client-assertion|Client Assertion]], mit seinem privaten Schlüssel: [[ps256|PS256]], eine [[rsa|RSA]]-Signatur, und das Zertifikat wird über seinen [[sha256|SHA-256]]-Thumbprint benannt, wie Microsoft es dokumentiert. Entra prüft sie gegen das öffentliche Zertifikat, das für den Exporter registriert ist. Mit Secret reist das Secret selbst in der Anfrage mit, geschützt nur durch [[tls|TLS]]. Das Access Token von Entra ist ein JWT, signiert mit RS256.",
     },
     libraries: {
       en: "[[msal|MSAL]] confidential client (@azure/msal-node, MSAL.NET, MSAL Java, MSAL Python); Azure Identity (ClientCertificateCredential, ManagedIdentityCredential). Vendor-neutral: any OAuth client that supports private_key_jwt.",
@@ -216,7 +220,7 @@ const flow = {
     },
     thumbprint: {
       term: { en: "Thumbprint", de: "Thumbprint (Fingerabdruck)" },
-      text: { en: "A [[hash|hash]] of a certificate: a short, unique name for it. With an [[rs256|RS256]] signature the assertion header carries the SHA-1 thumbprint as x5t; with [[ps256|PS256]] Microsoft uses the [[sha256|SHA-256]] thumbprint, x5t#S256.", de: "Ein [[hash|Hash]] eines Zertifikats: ein kurzer, eindeutiger Name dafür. Bei einer [[rs256|RS256]]-Signatur trägt der Header der Assertion den SHA-1-Thumbprint als x5t; bei [[ps256|PS256]] verwendet Microsoft den [[sha256|SHA-256]]-Thumbprint, x5t#S256." },
+      text: { en: "A [[hash|hash]] of a certificate: a short, unique name for it. The assertion header carries the [[sha256|SHA-256]] thumbprint as x5t#S256. Older examples use the SHA-1 thumbprint x5t with [[rs256|RS256]]; SHA-1 is outdated.", de: "Ein [[hash|Hash]] eines Zertifikats: ein kurzer, eindeutiger Name dafür. Der Header der Assertion trägt den [[sha256|SHA-256]]-Thumbprint als x5t#S256. Ältere Beispiele verwenden mit [[rs256|RS256]] den SHA-1-Thumbprint x5t; SHA-1 ist veraltet." },
       why: { en: "An app can have several certificates registered; the thumbprint tells Entra which one to check against.", de: "Eine App kann mehrere Zertifikate registriert haben; der Thumbprint sagt Entra, gegen welches es prüfen soll." },
     },
     "private-key-jwt": {
@@ -258,9 +262,9 @@ const flow = {
     // The certificate registered with Entra (public part) and the key pair the job
     // actually signs with. In the error case the job signs with a renewed key whose
     // certificate was never uploaded, so Entra's check genuinely fails.
-    const registered = await createSigningKey();
-    const signer = useCert && failing ? await createSigningKey() : registered;
-    const assertionHeader = { alg: "RS256", typ: "JWT", x5t: await thumbprintSha1(signer) };
+    const registered = await createSigningKey("PS256");
+    const signer = useCert && failing ? await createSigningKey("PS256") : registered;
+    const assertionHeader = { alg: "PS256", typ: "JWT", "x5t#S256": await thumbprintSha256(signer) };
     const assertionPayload = {
       aud: TOKEN_ENDPOINT,
       exp: now + 600,
@@ -270,7 +274,7 @@ const flow = {
       sub: EXPORTER.clientId,
       iat: now,
     };
-    // kid: undefined drops the key ID signJwt would add: Entra finds the certificate by x5t.
+    // kid: undefined drops the key ID signJwt would add: Entra finds the certificate by x5t#S256.
     const assertion = useCert ? await signJwt(assertionHeader, assertionPayload, { ...signer, kid: undefined }) : null;
     // Shaped like an Entra secret: 40 characters with "8Q~" after the first three.
     const sentSecret = `${randomString(3).slice(0, 3)}8Q~${randomString(26).slice(0, 34)}`;
@@ -306,8 +310,8 @@ const flow = {
           de: "Der Thumbprint ist aus dem öffentlichen Schlüssel berechnet, der in deinem Browser entstanden ist; ein echter ist der [[hash|Hash]] des ganzen Zertifikats.",
         },
         fields: [
-          { name: "alg: RS256", text: { en: "How the assertion is signed: [[rs256|RS256]]. Microsoft recommends [[ps256|PS256]] instead, which this simulation does not use; with PS256 the header names the certificate with x5t#S256.", de: "Wie die Assertion signiert ist: [[rs256|RS256]]. Microsoft empfiehlt stattdessen [[ps256|PS256]], das diese Simulation nicht verwendet; mit PS256 nennt der Header das Zertifikat mit x5t#S256." } },
-          { name: "x5t", text: { en: "The SHA-1 [[thumbprint]] of the certificate, the partner of [[rs256|RS256]]: tells Entra which registered certificate to check the signature against.", de: "Der SHA-1-[[thumbprint|Thumbprint]] des Zertifikats, das Gegenstück zu [[rs256|RS256]]: sagt Entra, gegen welches registrierte Zertifikat es die Signatur prüfen soll." } },
+          { name: "alg: PS256", text: { en: "How the assertion is signed: [[ps256|PS256]], the method Microsoft documents for client assertions.", de: "Wie die Assertion signiert ist: [[ps256|PS256]], das Verfahren, das Microsoft für Client Assertions dokumentiert." } },
+          { name: "x5t#S256", text: { en: "The [[sha256|SHA-256]] [[thumbprint]] of the certificate: tells Entra which registered certificate to check the signature against.", de: "Der [[sha256|SHA-256]]-[[thumbprint|Thumbprint]] des Zertifikats: sagt Entra, gegen welches registrierte Zertifikat es die Signatur prüfen soll." } },
           { name: "iss, sub", text: { en: "Both the Exporter's [[client-id|client ID]]: the Exporter speaks for itself.", de: "Beide die [[client-id|Client-ID]] des Exporters: Der Exporter spricht für sich selbst." } },
           { name: "aud", text: { en: "Entra's [[token-endpoint|token endpoint]] for this [[tenant]]. Anywhere else the assertion is rejected.", de: "Der [[token-endpoint|Token-Endpunkt]] von Entra für diesen [[tenant|Tenant]]. Überall sonst wird die Assertion abgelehnt." } },
           { name: "jti", text: { en: "A random, unique ID, new for every assertion.", de: "Eine zufällige, eindeutige ID, für jede Assertion neu." } },

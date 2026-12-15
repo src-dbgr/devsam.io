@@ -104,6 +104,7 @@ export const GLOSSARY = {
   "client-secret": {
     term: { en: "Client secret", de: "Client Secret" },
     text: { en: "A password for an app, created in its app registration. It is sent with every token request, so anyone who copies it can act as the app until it expires or is revoked.", de: "Ein Passwort für eine App, in ihrer App-Registrierung erzeugt. Es wird bei jeder Token-Anfrage mitgeschickt; wer es kopiert, kann sich als die App ausgeben, bis es abläuft oder widerrufen wird." },
+    why: { en: "One more reason to prefer a certificate: a secret travels inside [[tls|TLS]], and recorded traffic may become readable one day; a signed assertion reveals nothing worth keeping.", de: "Ein weiterer Grund für ein Zertifikat: Ein Secret reist innerhalb von [[tls|TLS]], und aufgezeichneter Verkehr könnte eines Tages lesbar werden; eine signierte Assertion verrät nichts, was sich aufzubewahren lohnt." },
   },
   "service-principal": {
     term: { en: "Service principal", de: "Service Principal" },
@@ -190,10 +191,11 @@ export const GLOSSARY = {
   rsa: {
     term: "RSA",
     text: { en: "The best-known public-key method, named after Rivest, Shamir and Adleman. A private key signs, the matching public key checks.", de: "Das bekannteste Public-Key-Verfahren, benannt nach Rivest, Shamir und Adleman. Ein privater Schlüssel signiert, der passende öffentliche prüft." },
+    why: { en: "Safe against today's computers, but not forever: a large quantum computer or new mathematics could break it. [[rs256|RS256]] explains what would change in these flows.", de: "Gegen heutige Computer sicher, aber nicht für immer: Ein grosser Quantencomputer oder neue Mathematik könnte es brechen. [[rs256|RS256]] erklärt, was sich an diesen Abläufen ändern würde." },
   },
   ps256: {
     term: "PS256",
-    text: { en: "[[rsa|RSA]] signature over a [[sha256|SHA-256]] [[hash|hash]], using the newer PSS scheme instead of the older one in [[rs256|RS256]]. Microsoft recommends it for client assertions.", de: "[[rsa|RSA]]-Signatur über einen [[sha256|SHA-256]]-Hash, mit dem neueren PSS-Verfahren statt des älteren aus [[rs256|RS256]]. Microsoft empfiehlt sie für Client Assertions." },
+    text: { en: "[[rsa|RSA]] signature over a [[sha256|SHA-256]] [[hash|hash]], using the newer PSS scheme instead of the older one in [[rs256|RS256]]. Microsoft documents it for client assertions, and this lab uses it there.", de: "[[rsa|RSA]]-Signatur über einen [[sha256|SHA-256]]-Hash, mit dem neueren PSS-Verfahren statt des älteren aus [[rs256|RS256]]. Microsoft dokumentiert sie für Client Assertions, und dieses Lab verwendet sie dort." },
   },
   ssh: {
     term: "SSH",
@@ -356,7 +358,12 @@ export const GLOSSARY = {
   bearer: {
     term: { en: "Bearer token", de: "Bearer Token" },
     text: { en: "\"Bearer\" means: whoever holds the token can use it, like cash. It is sent as Authorization: Bearer <token>.", de: "\"Bearer\" heisst: Wer das Token hat, kann es benutzen, wie Bargeld. Es wird als Authorization: Bearer <token> mitgeschickt." },
-    why: { en: "That is why tokens are short-lived and must stay out of logs and [[url|URLs]].", de: "Darum leben Tokens kurz und gehören nie in Logs oder [[url|URLs]]." },
+    why: { en: "That is why tokens are short-lived and must stay out of logs and [[url|URLs]]. Sender-constrained tokens go further: the token is bound to a key the client holds, so a stolen copy is useless without it. The standards are DPoP ([[rfc|RFC]] 9449) and mutual-TLS-bound tokens ([[rfc|RFC]] 8705); Entra has its own variant (Token Protection), and these flows use plain bearer tokens.", de: "Darum leben Tokens kurz und gehören nie in Logs oder [[url|URLs]]. Sender-gebundene Tokens gehen weiter: Das Token ist an einen Schlüssel des Clients gebunden, eine gestohlene Kopie nützt ohne ihn nichts. Die Standards sind DPoP ([[rfc|RFC]] 9449) und an Mutual TLS gebundene Tokens ([[rfc|RFC]] 8705); Entra hat eine eigene Variante (Token Protection), und diese Abläufe verwenden gewöhnliche Bearer Tokens." },
+  },
+  "sign-out": {
+    term: { en: "Sign-out", de: "Abmeldung" },
+    text: { en: "Signing out of one app ends only that app's session. To end the session at Entra too, the app sends the browser to Entra's logout endpoint (RP-initiated logout); Entra can then tell the other apps of that session through their front-channel logout address, which is where the sid [[claim|claim]] helps them find it.", de: "Sich bei einer App abzumelden, beendet nur deren Sitzung. Um auch die Sitzung bei Entra zu beenden, schickt die App den Browser zum Logout-Endpunkt von Entra (RP-initiated Logout); Entra kann dann die anderen Apps dieser Sitzung über ihre Front-Channel-Logout-Adresse benachrichtigen, und der [[claim|Claim]] sid hilft ihnen, die Sitzung zu finden." },
+    why: { en: "Deleting the app's own tokens is not enough: Entra's session cookie would sign the person straight back in.", de: "Die eigenen Tokens zu löschen reicht nicht: Das Sitzungs-Cookie von Entra würde die Person sofort wieder anmelden." },
   },
   "app-role": {
     term: { en: "App role", de: "App-Rolle" },
@@ -378,14 +385,15 @@ export const GLOSSARY = {
       de: "Ein kurzer Wert fester Länge, den eine Funktion wie [[sha256|SHA-256]] aus beliebigen Daten berechnet. Dieses Lab nennt ihn Fingerabdruck: So wie ein Fingerabdruck eine Person erkennbar macht, ohne sonst etwas über sie zu verraten, macht ein Hash Daten erkennbar, ohne die Daten zu verraten. Gleiche Eingabe ergibt immer denselben Hash; ein einziges geändertes Zeichen ergibt einen völlig anderen; und vom Hash führt kein Weg zurück zur Eingabe.",
     },
     why: {
-      en: "You can show the fingerprint openly and later prove that you know the original: whoever has it can compute the same fingerprint. [[pkce|PKCE]] uses exactly this; certificate thumbprints (x5t) are fingerprints of certificates.",
-      de: "Man kann den Fingerabdruck offen zeigen und später beweisen, dass man das Original kennt: Wer es hat, kann denselben Fingerabdruck berechnen. Genau das nutzt [[pkce|PKCE]]; Zertifikats-Thumbprints (x5t) sind Fingerabdrücke von Zertifikaten.",
+      en: "You can show the fingerprint openly and later prove that you know the original: whoever has it can compute the same fingerprint. [[pkce|PKCE]] uses exactly this; certificate thumbprints (x5t#S256) are fingerprints of certificates.",
+      de: "Man kann den Fingerabdruck offen zeigen und später beweisen, dass man das Original kennt: Wer es hat, kann denselben Fingerabdruck berechnen. Genau das nutzt [[pkce|PKCE]]; Zertifikats-Thumbprints (x5t#S256) sind Fingerabdrücke von Zertifikaten.",
     },
   },
   sha256: {
     term: "SHA-256",
     full: "Secure Hash Algorithm, 256 bits",
-    text: { en: "The standard [[hash|hash]] function today. It turns any input into 256 bits (32 bytes); finding two inputs with the same hash is practically impossible.", de: "Die heute übliche [[hash|Hash]]-Funktion. Sie macht aus beliebigen Daten 256 Bit (32 Byte); zwei Eingaben mit gleichem Hash zu finden, ist praktisch unmöglich." },
+    text: { en: "The standard [[hash|hash]] function today. It turns any input into 256 bits (32 bytes). Nobody can find an input for a given hash, which is what [[pkce|PKCE]] relies on, nor two inputs with the same hash.", de: "Die heute übliche [[hash|Hash]]-Funktion. Sie macht aus beliebigen Daten 256 Bit (32 Byte). Niemand kann zu einem gegebenen Hash eine Eingabe finden, darauf stützt sich [[pkce|PKCE]], und auch keine zwei Eingaben mit gleichem Hash." },
+    why: { en: "Quantum computers do not meaningfully weaken hash functions like SHA-256: at worst they halve the security level, and 128 bits stay far out of reach. PKCE needs no replacement.", de: "Quantencomputer schwächen Hashfunktionen wie SHA-256 nicht wesentlich: Im schlimmsten Fall halbieren sie die Sicherheit, und 128 Bit bleiben weit ausser Reichweite. PKCE braucht keinen Ersatz." },
   },
   base64url: {
     term: "base64url",
@@ -394,6 +402,10 @@ export const GLOSSARY = {
   signature: {
     term: { en: "Digital signature", de: "Digitale Signatur" },
     text: { en: "A value computed with a private key over the data. Anyone with the matching public key can check that the data comes from the key's owner and was not changed.", de: "Ein Wert, der mit einem privaten Schlüssel über die Daten berechnet wird. Wer den passenden öffentlichen Schlüssel hat, kann prüfen, dass die Daten vom Schlüsselbesitzer stammen und nicht verändert wurden." },
+    why: {
+      en: "A signature proves something only while nobody else can compute the private key. A token recorded today cannot be forged later, because it has expired by then. The keys are a different matter: signing keys, the certificates behind client assertions and the certificates that secure the download of the [[jwks|JWKS]] live for months or years. On the day a signature method is broken, every key of that kind that has not been replaced can be forged. That is why issuers have to switch before that day, not after it.",
+      de: "Eine Signatur beweist nur so lange etwas, wie niemand sonst den privaten Schlüssel berechnen kann. Ein heute aufgezeichnetes Token lässt sich später nicht fälschen, weil es dann abgelaufen ist. Bei den Schlüsseln ist es anders: Signaturschlüssel, die Zertifikate hinter Client Assertions und die Zertifikate, die das Herunterladen der [[jwks|JWKS]] absichern, leben Monate oder Jahre. An dem Tag, an dem ein Signaturverfahren gebrochen wird, lässt sich jeder Schlüssel dieser Art fälschen, der nicht ersetzt wurde. Darum müssen Aussteller vor diesem Tag umstellen, nicht danach.",
+    },
   },
   "key-pair": {
     term: { en: "Key pair (public/private key)", de: "Schlüsselpaar (öffentlich/privat)" },
@@ -401,7 +413,11 @@ export const GLOSSARY = {
   },
   rs256: {
     term: "RS256",
-    text: { en: "The signature method in the token header: [[rsa|RSA]] signature over a [[sha256|SHA-256]] [[hash|hash]]. Entra signs with 2048-bit RSA keys.", de: "Das Signaturverfahren im Token-Header: [[rsa|RSA]]-Signatur über einen [[sha256|SHA-256]]-Hash. Entra signiert mit 2048-Bit-RSA-Schlüsseln." },
+    text: { en: "The signature method in the token header: [[rsa|RSA]] signature over a [[sha256|SHA-256]] [[hash|hash]].", de: "Das Signaturverfahren im Token-Header: [[rsa|RSA]]-Signatur über einen [[sha256|SHA-256]]-Hash." },
+    why: {
+      en: "When this lab was written (December 2026), Entra ID and GitHub signed tokens with RS256 and 2048-bit RSA keys. RSA and elliptic-curve methods rest on mathematical problems that are hard today. A large quantum computer would make them easy, and new mathematics, increasingly found with the help of AI, can weaken them too. Nobody knows when; standards bodies are shortening the time these methods remain approved. Replacements that rest on different mathematics are standardised for [[jwt|JWTs]] (such as ML-DSA). When an issuer switches, the alg value and the keys in its [[jwks|JWKS]] change and tokens get a few kilobytes longer. The flows stay the same.",
+      de: "Als dieses Lab geschrieben wurde (Dezember 2026), signierten Entra ID und GitHub Tokens mit RS256 und 2048-Bit-RSA-Schlüsseln. RSA und Verfahren mit elliptischen Kurven beruhen auf mathematischen Problemen, die heute schwer sind. Ein grosser Quantencomputer würde sie leicht machen, und auch neue Mathematik, zunehmend mit Hilfe von KI gefunden, kann sie schwächen. Niemand weiss, wann; Normungsgremien verkürzen die Zeit, in der diese Verfahren zugelassen bleiben. Ersatzverfahren, die auf anderer Mathematik beruhen, sind für [[jwt|JWTs]] standardisiert (etwa ML-DSA). Stellt ein Aussteller um, ändern sich der Wert von alg und die Schlüssel in seiner [[jwks|JWKS]], und Tokens werden einige Kilobyte länger. Die Abläufe bleiben gleich.",
+    },
   },
   jwks: {
     term: "JWKS",
@@ -416,6 +432,10 @@ export const GLOSSARY = {
     term: "TLS",
     full: "Transport Layer Security",
     text: { en: "The encryption behind https://. It protects every message on its way between two systems.", de: "Die Verschlüsselung hinter https://. Sie schützt jede Nachricht auf dem Weg zwischen zwei Systemen." },
+    why: {
+      en: "The key exchange in TLS is the most exposed part. It usually relies on elliptic curves, and someone can record encrypted traffic today and decrypt it once that method is broken, by a quantum computer or by new mathematics. That matters for secrets that stay valid for a long time, such as client secrets and passwords, and not for tokens that expire within the hour. A key exchange that adds a quantum-safe method is standardised and already widely used on the web; servers adopt it at different speeds. Nothing in these flows changes when a server switches.",
+      de: "Der Schlüsselaustausch in TLS ist der am stärksten gefährdete Teil. Er beruht meist auf elliptischen Kurven, und jemand kann verschlüsselten Verkehr heute aufzeichnen und entschlüsseln, sobald dieses Verfahren gebrochen ist, durch einen Quantencomputer oder durch neue Mathematik. Das betrifft Geheimnisse, die lange gültig bleiben, etwa Client Secrets und Passwörter, nicht Tokens, die innert einer Stunde ablaufen. Ein Schlüsselaustausch, der ein quantensicheres Verfahren ergänzt, ist standardisiert und im Web bereits verbreitet; Server stellen unterschiedlich schnell um. An diesen Abläufen ändert sich nichts, wenn ein Server umstellt.",
+    },
   },
   // HTTP and errors
   aadsts: {
