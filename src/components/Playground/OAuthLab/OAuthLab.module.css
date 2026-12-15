@@ -15,7 +15,7 @@
   max-width: 72rem;
   margin: 0 auto;
   padding: 0 0 2rem;
-  font-family: var(--ff-ternary);
+  font-family: var(--ff-primary);
   color: var(--clr-dark);
   letter-spacing: var(--spacing);
 }
@@ -47,7 +47,7 @@
   display: grid;
   gap: 0.15rem;
   text-align: left;
-  font-family: var(--ff-ternary);
+  font-family: var(--ff-primary);
   letter-spacing: var(--spacing);
   color: var(--clr-dark);
   background: var(--clr-background-minor);
@@ -66,7 +66,7 @@
 
 .flowNo {
   font-family: var(--ff-secondary);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--clr-green-major);
 }
 
@@ -77,11 +77,11 @@
 
 .flowSub,
 .flowStatus {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
 .flowStatus {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 /* Chapter frame, as in the Eval Lab */
@@ -197,7 +197,7 @@
 
 .preset,
 .pill {
-  font-family: var(--ff-ternary);
+  font-family: var(--ff-primary);
   font-size: 0.9rem;
   letter-spacing: var(--spacing);
   color: var(--clr-dark);
@@ -231,7 +231,7 @@
 }
 
 .progressTitle {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -305,7 +305,7 @@
 .stepNoHead {
   text-align: center;
   align-self: end;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
 }
 
 .laneHeads {
@@ -348,7 +348,7 @@
 }
 
 .laneRole {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   line-height: 1.2;
 }
 
@@ -425,7 +425,7 @@
   border-radius: 50%;
   border: 1px solid currentColor;
   font-family: var(--ff-secondary);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
 }
 
 .rowCanvas {
@@ -435,7 +435,7 @@
 
 .future .rowCanvas,
 .future .stepNo {
-  opacity: 0.3;
+  opacity: 0.45;
 }
 
 .done .rowCanvas,
@@ -521,7 +521,7 @@
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   line-height: 1.2;
   padding: 0 0.3rem;
   background: var(--clr-background-major);
@@ -573,7 +573,7 @@
   transform: translate(-50%, -50%);
   white-space: nowrap;
   padding: 0.05rem 0.5rem;
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   line-height: 1.25;
   text-align: center;
   background: var(--clr-background-minor);
@@ -594,8 +594,8 @@
   position: absolute;
   right: 0.25rem;
   top: 0.15rem;
-  font-size: 0.68rem;
-  opacity: 0.85;
+  font-size: 0.8rem;
+  opacity: 1;
 }
 
 /* Checklist */
@@ -638,12 +638,12 @@
 }
 
 .checkOpen {
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .checkStep {
-  font-size: 0.75rem;
-  opacity: 0.85;
+  font-size: 0.82rem;
+  opacity: 1;
 }
 
 .sideTitle {
@@ -697,7 +697,7 @@
 
 .keyHint {
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   margin: 0 0 1.25rem;
 }
 
@@ -722,7 +722,7 @@
   border: 1px solid currentColor;
   border-radius: 50px;
   padding: 0.1rem 0.6rem;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   white-space: nowrap;
 }
 
@@ -797,13 +797,13 @@
 }
 
 .carries {
-  font-family: var(--ff-ternary);
-  font-size: 0.82rem;
+  font-family: var(--ff-primary);
+  font-size: 0.88rem;
 }
 
 .wire {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   line-height: 1.5;
   letter-spacing: 0;
   white-space: pre-wrap;
@@ -818,13 +818,13 @@
 }
 
 .note {
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   margin: 0.4rem 0 1rem;
 }
 
 .mono {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   letter-spacing: 0;
   word-break: break-all;
 }
@@ -846,7 +846,7 @@
 }
 
 .kv dt {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   margin-top: 0.4rem;
 }
 
@@ -933,13 +933,13 @@
 }
 
 .tokenMeta {
-  font-size: 0.8rem;
+  font-size: 0.86rem;
 }
 
 .linkButton {
   margin-left: auto;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--clr-dark);
   background: none;
   border: 0;
@@ -950,7 +950,7 @@
 
 .raw {
   font-family: var(--mono);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   line-height: 1.5;
   letter-spacing: 0;
   word-break: break-all;
@@ -970,7 +970,7 @@
 }
 
 .legend {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   margin: 0 0 0.75rem;
 }
 
@@ -982,7 +982,7 @@
 
 .jsonBlock {
   font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   letter-spacing: 0;
 }
 
@@ -1034,7 +1034,7 @@
 }
 
 .claimKeyPlain {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .claimValue {
@@ -1042,13 +1042,13 @@
 }
 
 .claimTime {
-  font-family: var(--ff-ternary);
-  font-size: 0.78rem;
-  opacity: 0.9;
+  font-family: var(--ff-primary);
+  font-size: 0.84rem;
+  opacity: 1;
 }
 
 .claimText {
-  font-family: var(--ff-ternary);
+  font-family: var(--ff-primary);
   font-size: 0.88rem;
   letter-spacing: var(--spacing);
   line-height: 1.5;
@@ -1240,7 +1240,7 @@
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 50%;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-family: var(--ff-secondary);
   background: var(--clr-background-major);
   border: 1px solid var(--line);
@@ -1257,7 +1257,7 @@
   max-width: 15rem;
   padding: 0.3rem 0.7rem 0.35rem;
   font-family: var(--ff-secondary);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   line-height: 1.25;
   text-align: center;
   color: var(--clr-background-major);
@@ -1279,15 +1279,15 @@
   width: 1.3rem;
   height: 1.3rem;
   border-radius: 50%;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--hot);
   background: var(--clr-background-major);
   border: 2px solid var(--hot);
 }
 
 .packetCarries {
-  font-family: var(--ff-ternary);
-  font-size: 0.74rem;
+  font-family: var(--ff-primary);
+  font-size: 0.82rem;
 }
 
 .browserFrame {
@@ -1363,7 +1363,7 @@
 }
 
 .sysRole {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   line-height: 1.25;
 }
 
@@ -1375,7 +1375,7 @@
 }
 
 .chip {
-  font-size: 0.66rem;
+  font-size: 0.78rem;
   line-height: 1.3;
   padding: 0 0.35rem;
   border: 1px solid var(--line);
@@ -1386,7 +1386,7 @@
 .sysBusy {
   margin-top: 0.25rem;
   font-family: var(--ff-secondary);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   line-height: 1.25;
   color: var(--clr-background-major);
   background: var(--hot);
@@ -1432,4 +1432,266 @@
 
 .stage {
   margin-bottom: 1.25rem;
+}
+
+/* Readability: body text in the regular cut, a little more line height. */
+.lab p,
+.lab dd,
+.lab li {
+  line-height: 1.65;
+}
+
+/* Language switch, top right of the intro */
+.labTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.labTop .intro {
+  flex: 1;
+}
+
+.langSwitch {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--clr-dark);
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.langButton {
+  font-family: var(--ff-secondary);
+  font-size: 0.9rem;
+  letter-spacing: var(--spacing-big);
+  color: var(--clr-dark);
+  background: transparent;
+  border: 0;
+  padding: 0.35rem 0.85rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.langButton[aria-pressed="true"] {
+  background: var(--clr-dark);
+  color: var(--clr-background-major);
+}
+
+.optionHelp {
+  max-width: 26rem;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Slim navigation that stays at the bottom of the screen while the player is in view. */
+.stickyNav {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.25rem auto 0;
+  max-width: 40rem;
+  padding: 0.4rem 0.5rem;
+  background: var(--clr-background-minor-opaque);
+  border: 1px solid var(--clr-dark);
+  border-radius: 50px;
+  box-shadow: var(--default-btn-shadow);
+  backdrop-filter: blur(6px);
+}
+
+.stickyNav .navButton {
+  font-size: 0.9rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.9rem;
+  border-width: 1px;
+}
+
+.stickyNav .counter {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.stickyTitle {
+  font-size: 0.86rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Terms with popups */
+.popWrap {
+  position: relative;
+  display: inline;
+}
+
+.term {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.term:hover,
+.term[aria-expanded="true"] {
+  text-decoration-style: solid;
+}
+
+.infoTip {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-left: 0.25rem;
+  vertical-align: -0.15rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  cursor: help;
+}
+
+.pop {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 0.35rem;
+  width: min(23rem, 88vw);
+  padding: 0.85rem 1rem 0.9rem;
+  font-family: var(--ff-primary);
+  font-size: 0.92rem;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1.55;
+  letter-spacing: var(--spacing);
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  color: var(--clr-dark);
+  background: var(--clr-background-major);
+  border: 1px solid var(--clr-dark);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.popClose {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--clr-dark);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.popTitle {
+  display: block;
+  font-family: var(--ff-secondary);
+  font-size: 1rem;
+  padding-right: 1.5rem;
+}
+
+.popFull {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.popText,
+.popWhy {
+  display: block;
+}
+
+.termEntry dt {
+  font-family: var(--ff-secondary);
+}
+
+.termEntry dd {
+  margin: 0;
+}
+
+.termFull {
+  font-family: var(--ff-primary);
+  font-size: 0.88rem;
+}
+
+/* "What the values mean" below a message */
+.fields {
+  margin-top: 1rem;
+}
+
+.fields dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.fields dt code {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+
+.fields dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.95rem;
+}
+
+.term:focus-visible,
+.infoTip:focus-visible,
+.popClose:focus-visible,
+.langButton:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .labTop {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+
+  .stickyNav {
+    bottom: 0.5rem;
+  }
+
+  .stickyTitle {
+    display: none;
+  }
+}
+
+.termChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.termChips li {
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 50px;
+  font-size: 0.92rem;
 }

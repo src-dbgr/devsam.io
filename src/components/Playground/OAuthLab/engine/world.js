@@ -61,22 +61,24 @@ export const OPAQUE = {
 };
 
 // Parties as columns in the diagram. Order is fixed across flows so they stay recognisable.
+// name: shown on the map; role: OAuth role (string or { en, de }); term: glossary id
+// for the (i) popup next to the role.
 export const PARTIES = {
-  user: { name: "User", role: "Resource owner", icon: "User" },
-  attacker: { name: "Attacker", role: "Intercepted the code", icon: "Skull" },
-  phisher: { name: "Attacker", role: "Started the flow", icon: "Skull" },
-  browser: { name: "Browser", role: "User agent", icon: "Globe" },
-  spa: { name: "SPA", role: "Public client", icon: "Code" },
-  bff: { name: "BFF", role: "Confidential client", icon: "Server" },
-  daemon: { name: "Daemon", role: "Confidential client", icon: "Cog" },
-  cli: { name: "CLI", role: "Public client", icon: "Terminal" },
-  phone: { name: "Phone", role: "Second device", icon: "Smartphone" },
-  runner: { name: "CI runner", role: "Workload", icon: "GitBranch" },
-  gh: { name: "GitHub OIDC", role: "External issuer", icon: "Fingerprint" },
-  entra: { name: "Entra ID", role: "Authorization server · IdP", icon: "KeyRound" },
-  api: { name: "Expenses API", role: "Resource server", icon: "Database" },
-  graph: { name: "Microsoft Graph", role: "Resource server", icon: "Network" },
-  arm: { name: "Azure Resource Manager", role: "Resource server", icon: "Server" },
+  user: { name: "User", role: { en: "Resource owner", de: "Resource Owner" }, icon: "User", term: "resource-owner" },
+  attacker: { name: { en: "Attacker", de: "Angreifer" }, role: { en: "Intercepted the code", de: "Hat den Code abgefangen" }, icon: "Skull" },
+  phisher: { name: { en: "Attacker", de: "Angreifer" }, role: { en: "Started the flow", de: "Hat den Ablauf gestartet" }, icon: "Skull" },
+  browser: { name: "Browser", role: "User agent", icon: "Globe", term: "user-agent" },
+  spa: { name: "SPA", role: "Public client", icon: "Code", term: "spa" },
+  bff: { name: "BFF", role: "Confidential client", icon: "Server", term: "bff" },
+  daemon: { name: "Daemon", role: "Confidential client", icon: "Cog", term: "daemon" },
+  cli: { name: "CLI", role: "Public client", icon: "Terminal", term: "cli" },
+  phone: { name: { en: "Phone", de: "Handy" }, role: { en: "Second device", de: "Zweites Gerät" }, icon: "Smartphone" },
+  runner: { name: "CI runner", role: "Workload", icon: "GitBranch", term: "workload" },
+  gh: { name: "GitHub OIDC", role: { en: "External issuer", de: "Externer Aussteller" }, icon: "Fingerprint", term: "external-issuer" },
+  entra: { name: "Entra ID", role: "Authorization server · IdP", icon: "KeyRound", term: "idp" },
+  api: { name: "Expenses API", role: "Resource server", icon: "Database", term: "resource-server" },
+  graph: { name: "Microsoft Graph", role: "Resource server", icon: "Network", term: "microsoft-graph" },
+  arm: { name: "Azure Resource Manager", role: "Resource server", icon: "Server", term: "arm" },
 };
 
 export const nowSeconds = () => Math.floor(Date.now() / 1000);

@@ -3165,8 +3165,11 @@ PLAYGROUND VISUALIZER STYLES
 ==================================================
 */
 
+/* clip instead of hidden: it cuts off the same way, but is no scroll container,
+   so position: sticky inside a tool (the OAuth lab's step bar) keeps working. */
 .tool-content-wrapper {
   overflow: hidden;
+  overflow: clip;
 }
 
 .tool-loading {

@@ -1,5 +1,8 @@
 import React, { useMemo } from "react";
-import { PARTIES } from "../engine/world";
+import { useT } from "../../../../i18n";
+import { MESSAGES } from "../i18n";
+import { useParty } from "./Inspector";
+import { InfoTip, plain } from "./Popover";
 import { PartyIcon } from "./icons";
 import styles from "../OAuthLab.module.css";
 
@@ -53,7 +56,7 @@ function route(layout, step) {
 }
 
 function Card({ id, layout, active, holds, processing, outcome }) {
-  const party = PARTIES[id];
+  const party = useParty()(id);
   const p = layout[id];
   return (
     <div
@@ -64,7 +67,10 @@ function Card({ id, layout, active, holds, processing, outcome }) {
         <PartyIcon name={party.icon} size={18} strokeWidth={1.6} aria-hidden="true" />
         <span className={styles.sysName}>{party.name}</span>
       </span>
-      <span className={styles.sysRole}>{party.role}</span>
+      <span className={styles.sysRole}>
+        {party.role}
+        {party.term && <InfoTip id={party.term} label={party.name} />}
+      </span>
       {holds?.length > 0 && (
         <span className={styles.sysHolds}>
           {holds.map((h) => (
@@ -109,11 +115,13 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
   const tone = step.outcome === "error" ? styles.toneError : "";
   const browserActive = involved.has("browser");
 
-  const label = `${PARTIES[step.from].name}${step.kind === "internal" ? " processes" : ` to ${PARTIES[step.to].name}`}${step.via ? ` via ${PARTIES[step.via].name}` : ""}: ${step.label}`;
+  const party = useParty();
+  const t = useT(MESSAGES);
+  const label = `${party(step.from).name}${step.kind === "internal" ? ` ${t("processes")}` : ` ${t("to")} ${party(step.to).name}`}${step.via ? ` ${t("via")} ${party(step.via).name}` : ""}: ${plain(step.label)}`;
 
   return (
     <div className={styles.mapWrap}>
-      <div className={`${styles.map} ${tone}`} role="img" aria-label={`System map, step ${current + 1}. ${label}`}>
+      <div className={`${styles.map} ${tone}`} role="img" aria-label={t("systemMap", { n: current + 1, label })}>
         {frame && (
           <div
             className={`${styles.browserFrame} ${browserActive ? styles.sysActive : ""}`}
@@ -122,7 +130,10 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
             <span className={styles.browserBar}>
               <span className={styles.browserDots} aria-hidden="true" />
               <span className={styles.sysName}>Browser</span>
-              <span className={styles.sysRole}>user agent · the address bar is the front channel</span>
+              <span className={styles.sysRole}>
+                {t("browserRole")}
+                <InfoTip id="user-agent" label="Browser" />
+              </span>
             </span>
             {holds.browser?.length > 0 && (
               <span className={`${styles.sysHolds} ${styles.browserHolds}`}>
@@ -174,7 +185,7 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
               layout={layout}
               active={involved.has(p)}
               holds={holds[p]}
-              processing={step.kind === "internal" && step.from === p ? step.label : null}
+              processing={step.kind === "internal" && step.from === p ? plain(step.label) : null}
               outcome={step.outcome}
             />
           ))}
@@ -182,7 +193,7 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
         {cur && (
           <span className={styles.packetLabel} style={{ left: pct(cur.mid.x, W), top: pct(cur.mid.y, H) }}>
             <span className={styles.packetNo}>{current + 1}</span>
-            {step.label}
+            {plain(step.label)}
             {step.carries && <span className={styles.packetCarries}>{step.carries}</span>}
           </span>
         )}

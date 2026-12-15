@@ -1,6 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { PartyIcon } from "./icons";
-import { PARTIES } from "../engine/world";
+import { useT } from "../../../../i18n";
+import { MESSAGES } from "../i18n";
+import { useParty } from "./Inspector";
+import { InfoTip, plain } from "./Popover";
 import styles from "../OAuthLab.module.css";
 
 const center = (i, n) => ((i + 0.5) / n) * 100;
@@ -37,13 +40,13 @@ function Row({ step, index, parties, status, onSelect }) {
     const x = center(from, n);
     body = (
       <div className={styles.process} style={{ left: `${x}%` }}>
-        {step.label}
+        {plain(step.label)}
       </div>
     );
   } else if (twoLegs) {
     body = (
       <>
-        <Segment a={from} b={via} n={n} top="30%" dashed={dashed} active={active} label={step.label} />
+        <Segment a={from} b={via} n={n} top="30%" dashed={dashed} active={active} label={plain(step.label)} />
         <div
           className={`${styles.bounce} ${active ? styles.segmentActive : ""}`}
           style={{ left: `${center(via, n)}%` }}
@@ -52,15 +55,18 @@ function Row({ step, index, parties, status, onSelect }) {
       </>
     );
   } else {
-    body = <Segment a={from} b={to} n={n} top="58%" dashed={dashed} active={active} label={step.label} />;
+    body = <Segment a={from} b={to} n={n} top="58%" dashed={dashed} active={active} label={plain(step.label)} />;
   }
 
-  const fromName = PARTIES[step.from]?.name;
-  const toName = PARTIES[step.to]?.name;
+  const t = useT(MESSAGES);
+  const party = useParty();
+  const fromName = party(step.from)?.name;
+  const toName = party(step.to)?.name;
+  const label = plain(step.label);
   const a11y =
     step.kind === "internal"
-      ? `Step ${index + 1}: ${fromName} processes: ${step.label}`
-      : `Step ${index + 1}: ${fromName} to ${toName}${step.via ? ` via ${PARTIES[step.via].name}` : ""}: ${step.label}`;
+      ? `${t("stepN", { n: index + 1 })}: ${fromName} ${t("processes")}: ${label}`
+      : `${t("stepN", { n: index + 1 })}: ${fromName} ${t("to")} ${toName}${step.via ? ` ${t("via")} ${party(step.via).name}` : ""}: ${label}`;
 
   return (
     <li className={`${styles.row} ${twoLegs ? styles.rowTall : ""} ${styles[status]} ${step.outcome ? styles[step.outcome] || "" : ""}`}>
@@ -74,7 +80,7 @@ function Row({ step, index, parties, status, onSelect }) {
         <span className={styles.stepNo} aria-hidden="true">{index + 1}</span>
         <span className={styles.rowCanvas} aria-hidden="true">
           {body}
-          {step.channel === "front" && <span className={styles.channelTag}>via browser</span>}
+          {step.channel === "front" && <span className={styles.channelTag}>{t("viaBrowser")}</span>}
         </span>
       </button>
     </li>
@@ -82,6 +88,8 @@ function Row({ step, index, parties, status, onSelect }) {
 }
 
 export default function Diagram({ parties, steps, current, onSelect }) {
+  const t = useT(MESSAGES);
+  const partyOf = useParty();
   const listRef = useRef(null);
   const n = parties.length;
 
@@ -96,12 +104,12 @@ export default function Diagram({ parties, steps, current, onSelect }) {
 
   return (
     <div className={styles.diagramWrap}>
-      <div className={styles.diagram} role="group" aria-label="Sequence diagram">
+      <div className={styles.diagram} role="group" aria-label={t("sequenceDiagram")}>
         <div className={styles.lanes} style={{ "--lanes": n }}>
           <span className={styles.stepNoHead} aria-hidden="true">#</span>
           <div className={styles.laneHeads}>
             {parties.map((p) => {
-              const party = PARTIES[p];
+              const party = partyOf(p);
               const involved = steps[current] && [steps[current].from, steps[current].to, steps[current].via].includes(p);
               return (
                 <div key={p} className={`${styles.laneHead} ${involved ? styles.laneHeadActive : ""}`}>
@@ -109,7 +117,10 @@ export default function Diagram({ parties, steps, current, onSelect }) {
                     <PartyIcon name={party.icon} size={20} strokeWidth={1.5} aria-hidden="true" />
                   </span>
                   <span className={styles.laneName}>{party.name}</span>
-                  <span className={styles.laneRole}>{party.role}</span>
+                  <span className={styles.laneRole}>
+                    {party.role}
+                    {party.term && <InfoTip id={party.term} label={party.name} />}
+                  </span>
                 </div>
               );
             })}

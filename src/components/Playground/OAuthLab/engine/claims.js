@@ -1,62 +1,75 @@
-// One sentence per claim: what it is, then why it matters. Shown when a reader clicks a
-// claim in the token viewer. Flows can override an explanation per token where the
-// meaning differs (for example aud in an ID token vs. an access token).
+// What each claim stands for and why it matters. Shown in a popup when a reader
+// clicks a claim. Entry: { full, text }, each a string or { en, de }.
+// Flows can override the text per token (token.notes[claim]) where the meaning
+// differs, for example aud in an ID token vs. an access token.
 
 export const HEADER_CLAIMS = {
-  typ: "Type of the object: a JSON Web Token.",
-  alg: "Signature algorithm. RS256 = RSA signature over a SHA-256 hash. Validators must only accept the algorithms they expect.",
-  kid: "Key ID: which of the issuer's published keys signed this token. The receiver looks it up in the JWKS.",
-  x5t: "Thumbprint of the signing certificate (v1 tokens only). Same purpose as kid.",
-  "x5t#S256": "SHA-256 thumbprint of the certificate whose private key signed this assertion. Tells Entra which registered certificate to check against.",
+  typ: { full: "type", text: { en: "What kind of object this is: a JSON Web Token.", de: "Um welche Art Objekt es sich handelt: ein JSON Web Token." } },
+  alg: { full: "algorithm", text: { en: "How the token is signed. RS256 = RSA signature over a SHA-256 hash. A receiver accepts only the algorithms it expects, so nobody can switch to a weaker one.", de: "Wie das Token signiert ist. RS256 = RSA-Signatur über einen SHA-256-Hash. Ein Empfänger akzeptiert nur die erwarteten Verfahren, damit niemand auf ein schwächeres wechseln kann." } },
+  kid: { full: "key ID", text: { en: "Which of the issuer's published keys signed this token. The receiver looks it up in the issuer's JWKS.", de: "Welcher der veröffentlichten Schlüssel des Ausstellers dieses Token signiert hat. Der Empfänger sucht ihn in der JWKS des Ausstellers." } },
+  x5t: { full: "X.509 thumbprint", text: { en: "Fingerprint of the signing certificate (only in v1 tokens). Same purpose as kid.", de: "Fingerabdruck des Signaturzertifikats (nur in v1-Tokens). Gleicher Zweck wie kid." } },
+  "x5t#S256": { full: "X.509 thumbprint, SHA-256", text: { en: "SHA-256 fingerprint of the certificate whose private key signed this assertion. It tells Entra which registered certificate to check against.", de: "SHA-256-Fingerabdruck des Zertifikats, dessen privater Schlüssel diese Assertion signiert hat. Er sagt Entra, gegen welches hinterlegte Zertifikat es prüfen soll." } },
 };
 
 export const CLAIMS = {
-  iss: "Issuer: who created and signed the token. The receiver only accepts tokens from issuers it trusts.",
-  aud: "Audience: who the token is for. A receiver must reject tokens addressed to someone else, which stops a token for one app being replayed against another.",
-  sub: "Subject: a stable ID of the user, but pairwise: the same person has a different sub in every app, so apps cannot correlate users through it.",
-  oid: "Object ID of the user (or app) in the tenant. The same in every app. Together with tid, the right key to find a user in your own database.",
-  tid: "Tenant ID: which organization the user signed in from.",
-  iat: "Issued at (Unix time).",
-  nbf: "Not before: the token is not valid before this time.",
-  exp: "Expires: the token must be rejected after this time. Short lifetimes limit the damage of a stolen token.",
-  nonce: "The random value the app sent at sign-in, echoed back. The app checks it matches, which binds this ID token to this sign-in and blocks replays.",
-  name: "Display name. For greeting the user, never for access decisions: users or admins can change it.",
-  preferred_username: "Sign-in name, usually the email. Display only: it can change and is not unique over time.",
-  email: "Email address, if requested. Display only.",
-  ver: "Token format version. 2.0 here; v1.0 tokens use different claim names (appid, upn).",
-  aio: "Internal Microsoft data for token reuse. Opaque: do not parse or rely on it.",
-  rh: "Internal Microsoft refresh hint. Opaque.",
-  uti: "Unique token identifier, used internally for revocation and diagnostics. Opaque.",
-  sid: "Session ID of the sign-in session at Entra. Used for single sign-out.",
-  azp: "Authorized party: the client ID of the app that requested this token (here the SPA).",
-  azpacr: "How that app authenticated: 0 = public client (no secret), 1 = client secret, 2 = certificate or federated assertion.",
-  appid: "v1 name for azp: the app that requested the token.",
-  appidacr: "v1 name for azpacr.",
-  scp: "Scopes: what the app may do on behalf of the signed-in user (delegated permissions). Space-separated.",
-  roles: "App roles granted for this API: to the user directly or through a group (delegated tokens), or to the app itself (app-only tokens). This is what the API authorizes on.",
-  groups: "Object IDs of the user's groups, only if the app asked for them. Above 200 groups Entra sends a link to Microsoft Graph instead (overage).",
-  idtyp: "Optional claim: app for app-only tokens. Lets an API tell a token for a machine from a token for a person.",
-  upn: "User principal name (sign-in name).",
-  unique_name: "v1 display name of the user.",
-  amr: "Authentication methods used, for example pwd and mfa.",
-  jti: "Unique ID of this assertion, so it cannot be used twice.",
+  iss: { full: "issuer", text: { en: "Who created and signed the token. The receiver only accepts issuers it trusts, here the Example Corp tenant in Entra.", de: "Wer das Token erstellt und signiert hat. Der Empfänger akzeptiert nur Aussteller, denen er vertraut, hier den Example-Corp-Tenant in Entra." } },
+  aud: { full: "audience", text: { en: "Who the token is meant for. A receiver must reject tokens addressed to someone else, so a token for one app cannot be used against another.", de: "Für wen das Token bestimmt ist. Ein Empfänger muss Tokens für jemand anderen ablehnen, damit ein Token für eine App nicht bei einer anderen benutzt werden kann." } },
+  sub: { full: "subject", text: { en: "A stable ID of the user, but pairwise: the same person has a different sub in every app, so apps cannot track users across each other through it.", de: "Eine stabile ID der Person, aber paarweise: Dieselbe Person hat in jeder App eine andere sub, damit Apps Benutzer darüber nicht untereinander verfolgen können." } },
+  oid: { full: "object ID", text: { en: "The user's (or app's) ID in the tenant, the same in every app. Together with tid it is the right key to find a user in your own database.", de: "Die ID der Person (oder App) im Tenant, in jeder App gleich. Zusammen mit tid der richtige Schlüssel, um eine Person in der eigenen Datenbank zu finden." } },
+  tid: { full: "tenant ID", text: { en: "Which organization the user signed in from.", de: "Aus welcher Organisation sich die Person angemeldet hat." } },
+  iat: { full: "issued at", text: { en: "When the token was issued, in seconds since 1 January 1970 (Unix time).", de: "Wann das Token ausgestellt wurde, in Sekunden seit dem 1. Januar 1970 (Unix-Zeit)." } },
+  nbf: { full: "not before", text: { en: "The token is not valid before this time.", de: "Vor diesem Zeitpunkt ist das Token nicht gültig." } },
+  exp: { full: "expiration time", text: { en: "After this time the token must be rejected. Short lifetimes limit the damage a stolen token can do.", de: "Nach diesem Zeitpunkt muss das Token abgelehnt werden. Kurze Laufzeiten begrenzen den Schaden eines gestohlenen Tokens." } },
+  nonce: { full: "number used once", text: { en: "The random value the app sent at sign-in, echoed back. The app checks it matches; this binds the ID token to this sign-in and blocks replays.", de: "Der Zufallswert, den die App bei der Anmeldung mitschickte, zurückgegeben. Die App prüft, ob er passt; das bindet das ID-Token an diese Anmeldung und verhindert Wiederverwendung." } },
+  name: { full: "name", text: { en: "Display name. For greeting the user, never for access decisions: users or admins can change it.", de: "Anzeigename. Zum Begrüssen, nie für Zugriffsentscheide: Benutzer oder Admins können ihn ändern." } },
+  preferred_username: { full: "preferred username", text: { en: "The sign-in name, usually the email address. Display only: it can change and can be given to someone else later.", de: "Der Anmeldename, meist die E-Mail-Adresse. Nur zur Anzeige: Er kann sich ändern und später an jemand anderen vergeben werden." } },
+  email: { full: "email", text: { en: "Email address, if requested. Display only.", de: "E-Mail-Adresse, falls angefordert. Nur zur Anzeige." } },
+  ver: { full: "version", text: { en: "Token format version. 2.0 here; v1.0 tokens use some other claim names (appid, upn).", de: "Version des Token-Formats. Hier 2.0; v1.0-Tokens verwenden teils andere Claim-Namen (appid, upn)." } },
+  aio: { full: { en: "(internal)", de: "(intern)" }, text: { en: "Internal Microsoft data for reusing tokens. Opaque: do not read or rely on it.", de: "Interne Microsoft-Daten zur Wiederverwendung von Tokens. Undurchsichtig: nicht auswerten, nicht darauf verlassen." } },
+  rh: { full: "refresh hint", text: { en: "Internal Microsoft value. Opaque.", de: "Interner Microsoft-Wert. Undurchsichtig." } },
+  uti: { full: "unique token identifier", text: { en: "Internal ID of this token, used by Microsoft for revocation and diagnostics. Opaque.", de: "Interne ID dieses Tokens, von Microsoft für Widerruf und Diagnose verwendet. Undurchsichtig." } },
+  sid: { full: "session ID", text: { en: "ID of the sign-in session at Entra. Used to sign out of all apps at once.", de: "ID der Anmeldesitzung bei Entra. Dient dazu, sich in allen Apps gleichzeitig abzumelden." } },
+  azp: { full: "authorized party", text: { en: "The client ID of the app that requested this token.", de: "Die Client-ID der App, die dieses Token angefordert hat." } },
+  azpacr: { full: "authorized party authentication context class reference", text: { en: "How that app proved its identity: 0 = not at all (public client), 1 = client secret, 2 = certificate or federated assertion.", de: "Wie sich diese App ausgewiesen hat: 0 = gar nicht (Public Client), 1 = Client Secret, 2 = Zertifikat oder föderierte Assertion." } },
+  appid: { full: "application ID", text: { en: "v1 name for azp: the app that requested the token.", de: "v1-Name für azp: die App, die das Token angefordert hat." } },
+  appidacr: { full: "application authentication context class reference", text: { en: "v1 name for azpacr.", de: "v1-Name für azpacr." } },
+  scp: { full: "scope", text: { en: "What the app may do on behalf of the signed-in user (delegated permissions), separated by spaces.", de: "Was die App im Namen der angemeldeten Person tun darf (delegierte Berechtigungen), durch Leerzeichen getrennt." } },
+  roles: { full: "roles", text: { en: "App roles granted for this API: to the user directly or through a group (user tokens), or to the app itself (app-only tokens). APIs base their access decisions on this.", de: "App-Rollen für diese API: der Person direkt oder über eine Gruppe zugewiesen (Benutzer-Tokens) oder der App selbst (App-Tokens). Darauf stützen APIs ihre Zugriffsentscheide." } },
+  groups: { full: "groups", text: { en: "Object IDs of the user's groups, only if the app asked for them. Above 200 groups Entra sends a link to Microsoft Graph instead (overage).", de: "Objekt-IDs der Gruppen der Person, nur wenn die App sie verlangt. Ab 200 Gruppen schickt Entra stattdessen einen Verweis auf Microsoft Graph (Overage)." } },
+  idtyp: { full: "identity type", text: { en: "Optional claim: app for app-only tokens. Lets an API tell a token for a machine from a token for a person.", de: "Optionaler Claim: app bei App-Tokens. So unterscheidet eine API ein Token für eine Maschine von einem für eine Person." } },
+  upn: { full: "user principal name", text: { en: "The user's sign-in name.", de: "Der Anmeldename der Person." } },
+  unique_name: { full: "unique name", text: { en: "v1 display name of the user.", de: "v1-Anzeigename der Person." } },
+  amr: { full: "authentication methods references", text: { en: "Which methods were used to sign in, for example pwd (password) and mfa.", de: "Mit welchen Methoden angemeldet wurde, etwa pwd (Passwort) und mfa." } },
+  jti: { full: "JWT ID", text: { en: "A unique ID for this one token or assertion.", de: "Eine eindeutige ID für genau dieses Token oder diese Assertion." } },
   // GitHub Actions OIDC token
-  repository: "Repository the workflow runs in.",
-  repository_owner: "Owner (user or organization) of the repository.",
-  ref: "Git ref the workflow runs on.",
-  sha: "Commit the workflow runs on.",
-  workflow: "Name of the workflow.",
-  job_workflow_ref: "Exact workflow file and ref that runs the job.",
-  run_id: "ID of this workflow run.",
-  environment: "Deployment environment of the job, if any.",
-  event_name: "Event that triggered the workflow.",
-  actor: "GitHub user who triggered the run.",
-  runner_environment: "github-hosted or self-hosted.",
+  repository: { full: "repository", text: { en: "The repository the workflow runs in.", de: "Das Repository, in dem der Workflow läuft." } },
+  repository_owner: { full: "repository owner", text: { en: "The owner (user or organization) of the repository.", de: "Der Besitzer (Person oder Organisation) des Repositorys." } },
+  repository_id: { full: "repository ID", text: { en: "The repository's numeric ID, which stays the same when it is renamed.", de: "Die numerische ID des Repositorys; sie bleibt bei einer Umbenennung gleich." } },
+  repository_owner_id: { full: "repository owner ID", text: { en: "The owner's numeric ID.", de: "Die numerische ID des Besitzers." } },
+  ref: { full: "Git reference", text: { en: "The branch or tag the workflow runs on.", de: "Der Branch oder Tag, auf dem der Workflow läuft." } },
+  sha: { full: "commit SHA", text: { en: "The commit the workflow runs on.", de: "Der Commit, auf dem der Workflow läuft." } },
+  workflow: { full: "workflow", text: { en: "Name of the workflow.", de: "Name des Workflows." } },
+  job_workflow_ref: { full: "job workflow reference", text: { en: "The exact workflow file and ref that runs the job.", de: "Die genaue Workflow-Datei und Ref, die den Job ausführt." } },
+  run_id: { full: "run ID", text: { en: "ID of this workflow run.", de: "ID dieses Workflow-Laufs." } },
+  environment: { full: "environment", text: { en: "Deployment environment of the job, if any.", de: "Deployment-Umgebung des Jobs, falls vorhanden." } },
+  event_name: { full: "event name", text: { en: "The event that triggered the workflow, such as push.", de: "Das Ereignis, das den Workflow ausgelöst hat, etwa push." } },
+  actor: { full: "actor", text: { en: "The GitHub user who triggered the run.", de: "Die GitHub-Person, die den Lauf ausgelöst hat." } },
+  runner_environment: { full: "runner environment", text: { en: "github-hosted or self-hosted.", de: "github-hosted oder self-hosted." } },
 };
 
+// Returns { full?, text?, note? } for a claim, or null: the general meaning and,
+// if the flow adds one, what the claim means in this particular token.
+export function claimInfo(name, notes = {}, isHeader = false) {
+  const base = (isHeader ? HEADER_CLAIMS : CLAIMS)[name];
+  const note = notes?.[name];
+  if (!base && !note) return null;
+  return { full: base?.full, text: base?.text, note };
+}
+
+// Kept for older callers: just the text.
 export function explainClaim(name, overrides = {}, isHeader = false) {
-  if (overrides[name]) return overrides[name];
-  return (isHeader ? HEADER_CLAIMS[name] : CLAIMS[name]) || null;
+  const info = claimInfo(name, overrides, isHeader);
+  return info ? info.note || info.text || null : null;
 }
 
 export const TIME_CLAIMS = new Set(["iat", "nbf", "exp", "auth_time"]);

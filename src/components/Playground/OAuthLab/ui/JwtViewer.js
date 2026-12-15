@@ -1,37 +1,45 @@
 import React, { useState } from "react";
 import { CircleCheck, CircleX } from "lucide-react";
+import { localize, useLocale, useT } from "../../../../i18n";
 import { decodeJwt, verifyJwt, tamper } from "../engine/crypto";
-import { explainClaim, TIME_CLAIMS } from "../engine/claims";
+import { claimInfo, TIME_CLAIMS } from "../engine/claims";
+import { MESSAGES } from "../i18n";
+import { Popover, Rich } from "./Popover";
 import styles from "../OAuthLab.module.css";
 
-const fmtTime = (s) => new Date(s * 1000).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+const fmtTime = (s) => new Date(s * 1000).toISOString().replace("T", " ").slice(0, 19);
 
 function ClaimLine({ name, value, notes, isHeader, highlighted }) {
-  const [open, setOpen] = useState(false);
-  const text = explainClaim(name, notes, isHeader);
+  const { locale } = useLocale();
+  const t = useT(MESSAGES);
+  const info = localize(claimInfo(name, notes, isHeader), locale);
   const shown = JSON.stringify(value);
+  const key = `"${name}"`;
   return (
     <li className={`${styles.claim} ${highlighted ? styles.claimHighlight : ""}`}>
-      <div className={styles.claimLine}>
-        {text ? (
-          <button
-            type="button"
-            className={styles.claimKey}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-          >
-            &quot;{name}&quot;
-          </button>
+      <span className={styles.claimLine}>
+        {info ? (
+          <Popover trigger={key} triggerClassName={styles.claimKey}>
+            <span className={styles.popTitle}>
+              <code>{name}</code>
+              {info.full && <> · {info.full}</>}
+            </span>
+            {info.text && <span className={styles.popText}><Rich text={info.text} /></span>}
+            {info.note && (
+              <span className={styles.popWhy}>
+                <strong>{t("inThisToken")}</strong> <Rich text={info.note} />
+              </span>
+            )}
+          </Popover>
         ) : (
-          <span className={styles.claimKeyPlain}>&quot;{name}&quot;</span>
+          <span className={styles.claimKeyPlain}>{key}</span>
         )}
         <span className={styles.claimColon}>:</span>
         <span className={styles.claimValue}>{shown}</span>
         {TIME_CLAIMS.has(name) && typeof value === "number" && (
-          <span className={styles.claimTime}>{fmtTime(value)}</span>
+          <span className={styles.claimTime}>{t("readable", { time: fmtTime(value) })}</span>
         )}
-      </div>
-      {open && text && <p className={styles.claimText}>{text}</p>}
+      </span>
     </li>
   );
 }
@@ -50,30 +58,26 @@ function JsonBlock({ title, obj, notes, isHeader, highlight = [], colorClass }) 
 }
 
 export function SignatureCheck({ token, publicKey, issuer = "Entra ID" }) {
+  const t = useT(MESSAGES);
   const [result, setResult] = useState(null);
   const run = async (tampered) => {
-    const t = tampered ? tamper(token) : token;
-    const ok = await verifyJwt(t, publicKey);
+    const ok = await verifyJwt(tampered ? tamper(token) : token, publicKey);
     setResult({ ok, tampered });
   };
   return (
     <div className={styles.sigCheck}>
       <div className={styles.sigButtons}>
         <button type="button" className={styles.pill} onClick={() => run(false)}>
-          Verify signature with {issuer}&apos;s public key
+          {t("verifyWith", { issuer })}
         </button>
         <button type="button" className={styles.pill} onClick={() => run(true)}>
-          Change one character, then verify
+          {t("tamperVerify")}
         </button>
       </div>
       {result && (
         <p className={`${styles.sigResult} ${result.ok ? styles.ok : styles.bad}`} role="status">
           {result.ok ? <CircleCheck size={18} aria-hidden="true" /> : <CircleX size={18} aria-hidden="true" />}
-          {result.ok
-            ? "Valid: this token was signed with the private key behind the published key, and nothing was changed."
-            : result.tampered
-              ? "Invalid: one changed character in the payload breaks the signature. Nobody can alter a claim without the issuer's private key."
-              : "Invalid signature."}
+          {result.ok ? t("sigValid") : result.tampered ? t("sigTampered") : t("sigInvalid")}
         </p>
       )}
     </div>
@@ -84,16 +88,18 @@ export function SignatureCheck({ token, publicKey, issuer = "Entra ID" }) {
 // are not meant to be validated by anyone but their audience (Microsoft Graph tokens).
 // hideEncoded starts with the encoded form collapsed, for comparing decoded claims.
 export default function JwtViewer({ label, audience, value, notes = {}, highlight = [], publicKey, issuer, verifyNote, hideEncoded }) {
+  const t = useT(MESSAGES);
   const [showRaw, setShowRaw] = useState(!hideEncoded);
   const { parts, header, payload } = decodeJwt(value);
+  const offId = `${String(label).replace(/\W+/g, "-")}-verify-off`;
   return (
     <div className={styles.token}>
       <div className={styles.tokenHead}>
         <span className={styles.tokenLabel}>{label}</span>
         {audience && <span className={styles.badge}>{audience}</span>}
-        <span className={styles.tokenMeta}>JWT · {value.length} characters</span>
+        <span className={styles.tokenMeta}>{t("jwtMeta", { n: value.length })}</span>
         <button type="button" className={styles.linkButton} onClick={() => setShowRaw((v) => !v)} aria-expanded={showRaw}>
-          {showRaw ? "Hide encoded" : "Show encoded"}
+          {showRaw ? t("hideEncoded") : t("showEncoded")}
         </button>
       </div>
       {showRaw && (
@@ -103,20 +109,19 @@ export default function JwtViewer({ label, audience, value, notes = {}, highligh
         </p>
       )}
       <p className={styles.legend}>
-        <span className={styles.partHeader}>Header</span> · <span className={styles.partPayload}>Payload</span> ·{" "}
-        <span className={styles.partSig}>Signature</span>: three base64url parts, separated by dots. Anyone can decode the
-        first two; click a claim to see what it means.
+        <span className={styles.partHeader}>{t("header")}</span> · <span className={styles.partPayload}>{t("payload")}</span> ·{" "}
+        <span className={styles.partSig}>{t("signature")}</span>: <Rich text={t("legend").replace("base64url", "[[base64url]]")} />
       </p>
       <div className={styles.decoded}>
-        <JsonBlock title="Header" obj={header} isHeader colorClass={styles.partHeader} />
-        <JsonBlock title="Payload" obj={payload} notes={notes} highlight={highlight} colorClass={styles.partPayload} />
+        <JsonBlock title={t("header")} obj={header} isHeader colorClass={styles.partHeader} />
+        <JsonBlock title={t("payload")} obj={payload} notes={notes} highlight={highlight} colorClass={styles.partPayload} />
       </div>
       {verifyNote ? (
         <div className={styles.sigCheck}>
-          <button type="button" className={styles.pill} disabled aria-describedby={`${label.replace(/\W+/g, "-")}-verify-off`}>
-            Verify signature
+          <button type="button" className={styles.pill} disabled aria-describedby={offId}>
+            {t("verifySignature")}
           </button>
-          <p id={`${label.replace(/\W+/g, "-")}-verify-off`} className={`${styles.legend} ${styles.sigOff}`}>{verifyNote}</p>
+          <p id={offId} className={`${styles.legend} ${styles.sigOff}`}><Rich text={verifyNote} /></p>
         </div>
       ) : (
         publicKey && <SignatureCheck token={value} publicKey={publicKey} issuer={issuer} />
@@ -126,14 +131,15 @@ export default function JwtViewer({ label, audience, value, notes = {}, highligh
 }
 
 export function OpaqueValue({ label, value, note }) {
+  const t = useT(MESSAGES);
   return (
     <div className={styles.token}>
       <div className={styles.tokenHead}>
         <span className={styles.tokenLabel}>{label}</span>
-        <span className={styles.tokenMeta}>opaque · {value.length} characters</span>
+        <span className={styles.tokenMeta}>{t("opaqueMeta", { n: value.length })}</span>
       </div>
       <p className={styles.raw}>{value}</p>
-      {note && <p className={styles.legend}>{note}</p>}
+      {note && <p className={styles.legend}><Rich text={note} /></p>}
     </div>
   );
 }
