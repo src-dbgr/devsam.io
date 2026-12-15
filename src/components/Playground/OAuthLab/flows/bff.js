@@ -105,8 +105,8 @@ const flow = {
 
   intro: {
     what: {
-      en: "A small server that belongs to the app, the [[bff|Backend for Frontend]], runs the sign-in, keeps the tokens and calls the [[api|API]]. The browser only gets a [[cookie]] that JavaScript cannot read, so a malicious script in the page ([[xss|XSS]]) finds no token to steal.",
-      de: "Ein kleiner Server, der zur App gehört, das [[bff|Backend for Frontend]], führt die Anmeldung durch, behält die Tokens und ruft die [[api|API]] auf. Der Browser bekommt nur ein [[cookie|Cookie]], das JavaScript nicht lesen kann. Ein bösartiges Script in der Seite ([[xss|XSS]]) findet so kein Token zum Stehlen.",
+      en: "A small server that belongs to the expenses app, the [[bff|Backend for Frontend]], runs the sign-in, keeps the tokens and calls the [[api|API]]. The browser only gets a [[cookie]] that JavaScript cannot read, so a malicious script in the page ([[xss|XSS]]) finds no token to steal.",
+      de: "Ein kleiner Server, der zur Spesen-App gehört, das [[bff|Backend for Frontend]], führt die Anmeldung durch, behält die Tokens und ruft die [[api|API]] auf. Der Browser bekommt nur ein [[cookie|Cookie]], das JavaScript nicht lesen kann. Ein bösartiges Script in der Seite ([[xss|XSS]]) findet so kein Token zum Stehlen.",
     },
     when: {
       en: "Browser apps that handle sensitive data. [[rfc|RFC]] 10017 (OAuth 2.0 for Browser-Based Applications, August 2026) recommends it first, ahead of a [[backend|backend]] that only fetches tokens for the browser and ahead of a pure browser app as in flow 1.",
@@ -129,7 +129,7 @@ const flow = {
   compare: {
     title: { en: "What changes compared with flow 1", de: "Was sich gegenüber Ablauf 1 ändert" },
     items: [
-      { en: "A new party: the [[bff|BFF]], a server that belongs to the app. In Entra it is registered with the platform \"Web\" instead of \"Single-page application\", as a [[confidential-client|confidential client]].", de: "Eine neue Partei: das [[bff|BFF]], ein Server, der zur App gehört. In Entra ist es mit der Plattform \"Web\" statt \"Single-page application\" registriert, als [[confidential-client|Confidential Client]]." },
+      { en: "A new party: the [[bff|BFF]], a server that belongs to the expenses app. In Entra it is registered with the platform \"Web\" instead of \"Single-page application\", as a [[confidential-client|confidential client]].", de: "Eine neue Partei: das [[bff|BFF]], ein Server, der zur Spesen-App gehört. In Entra ist es mit der Plattform \"Web\" statt \"Single-page application\" registriert, als [[confidential-client|Confidential Client]]." },
       { en: "The [[bff|BFF]] creates [[pkce|PKCE]], [[state]] and [[nonce]]. The browser only follows [[redirect|redirects]].", de: "Das [[bff|BFF]] erzeugt [[pkce|PKCE]], [[state]] und [[nonce]]. Der Browser folgt nur noch [[redirect|Redirects]]." },
       { en: "The [[bff|BFF]] redeems the code server to server, with [[pkce|PKCE]] and with proof of its own identity (a [[certificate]]).", de: "Das [[bff|BFF]] löst den Code von Server zu Server ein, mit [[pkce|PKCE]] und mit einem Nachweis seiner eigenen Identität (einem [[certificate|Zertifikat]])." },
       { en: "New step: the [[bff|BFF]] sets an [[httponly|HttpOnly]] [[session]] [[cookie|cookie]]. The tokens stay in the BFF's memory on the server.", de: "Neuer Schritt: Das [[bff|BFF]] setzt ein [[httponly|HttpOnly]]-[[session|Session]]-Cookie. Die Tokens bleiben im Speicher des BFF auf dem Server." },
@@ -153,7 +153,7 @@ const flow = {
       title: { en: "Sign in", de: "Anmelden" },
       checkpoint: {
         have: { en: "Entra knows who is at the keyboard. The [[bff|BFF]] holds the [[pkce|PKCE]] secret; the browser holds nothing of value.", de: "Entra weiss, wer an der Tastatur sitzt. Das [[bff|BFF]] hält das [[pkce|PKCE]]-Geheimnis; der Browser hält nichts von Wert." },
-        secured: [{ en: "The app never saw the password: Mia typed it at Entra.", de: "Die App hat das Passwort nie gesehen: Mia hat es bei Entra eingegeben." }],
+        secured: [{ en: "The expenses app never saw the password: Mia typed it at Entra.", de: "Die Spesen-App hat das Passwort nie gesehen: Mia hat es bei Entra eingegeben." }],
         missing: { en: "The [[bff|BFF]] needs proof of the sign-in and a token for the [[api|API]].", de: "Das [[bff|BFF]] braucht einen Nachweis der Anmeldung und ein Token für die [[api|API]]." },
       },
     },
@@ -194,7 +194,7 @@ const flow = {
   ],
 
   checklist: [
-    { id: "pw", label: { en: "The app never sees the password", de: "Die App sieht das Passwort nie" } },
+    { id: "pw", label: { en: "The expenses app never sees the password", de: "Die Spesen-App sieht das Passwort nie" } },
     { id: "authn", label: { en: "Entra has verified who the user is", de: "Entra hat geprüft, wer die Person ist" } },
     { id: "state", label: { en: "The response belongs to the BFF's own request", de: "Die Antwort gehört zur eigenen Anfrage des BFF" } },
     { id: "pkce", label: { en: "A stolen code is useless", de: "Ein gestohlener Code ist wertlos" } },
@@ -281,12 +281,12 @@ const flow = {
       to: "browser",
       kind: "user",
       label: { en: "opens expenses.example.com", de: "öffnet expenses.example.com" },
-      title: { en: `${name} types the app's address into the browser.`, de: `${name} tippt die Adresse der App in den Browser.` },
+      title: { en: `${name} types the expenses app's address into the browser.`, de: `${name} tippt die Adresse der Spesen-App in den Browser.` },
       detail: {
-        en: "The same start as in flow 1. What differs is behind the address: not just files for the browser, but a server that belongs to the app.",
-        de: "Derselbe Start wie in Ablauf 1. Anders ist, was hinter der Adresse steckt: nicht nur Dateien für den Browser, sondern ein Server, der zur App gehört.",
+        en: "The same start as in flow 1. What differs is behind the address: not just files for the browser, but a server that belongs to the expenses app.",
+        de: "Derselbe Start wie in Ablauf 1. Anders ist, was hinter der Adresse steckt: nicht nur Dateien für den Browser, sondern ein Server, der zur Spesen-App gehört.",
       },
-      achieved: { en: "Starting point: someone wants to use the app, and nobody knows who yet.", de: "Ausgangslage: Jemand will die App nutzen, und noch weiss niemand, wer." },
+      achieved: { en: "Starting point: someone wants to use the expenses app, and nobody knows who yet.", de: "Ausgangslage: Jemand will die Spesen-App nutzen, und noch weiss niemand, wer." },
       terms: ["resource-owner", "user-agent"],
     });
     add({
@@ -296,10 +296,10 @@ const flow = {
       kind: "request",
       channel: "back",
       label: { en: "GET / (no cookie)", de: "GET / (ohne Cookie)" },
-      title: { en: "The browser asks the app's own [[backend|backend]], the [[bff|BFF]], for the page.", de: "Der Browser fragt das eigene [[backend|Backend]] der App, das [[bff|BFF]], nach der Seite." },
+      title: { en: "The browser asks the expenses app's own [[backend|backend]], the [[bff|BFF]], for the page.", de: "Der Browser fragt das eigene [[backend|Backend]] der Spesen-App, das [[bff|BFF]], nach der Seite." },
       detail: {
-        en: "The [[bff|BFF]] serves the app and answers its [[api|API]] calls under the same address. The request carries no [[session]] [[cookie]], so the BFF knows that nobody is signed in in this browser.",
-        de: "Das [[bff|BFF]] liefert die App aus und beantwortet ihre [[api|API]]-Aufrufe unter derselben Adresse. Die Anfrage trägt kein [[session|Session]]-[[cookie|Cookie]], also weiss das BFF, dass in diesem Browser niemand angemeldet ist.",
+        en: "The [[bff|BFF]] serves the expenses app's page and answers its [[api|API]] calls under the same address. The request carries no [[session]] [[cookie]], so the BFF knows that nobody is signed in in this browser.",
+        de: "Das [[bff|BFF]] liefert die Seite der Spesen-App aus und beantwortet deren [[api|API]]-Aufrufe unter derselben Adresse. Die Anfrage trägt kein [[session|Session]]-[[cookie|Cookie]], also weiss das BFF, dass in diesem Browser niemand angemeldet ist.",
       },
       wire: request({ url: "/", host: "expenses.example.com", headers: { Accept: "text/html" } }),
       reaction: { en: "The [[bff|BFF]] finds no session and starts the sign-in itself.", de: "Das [[bff|BFF]] findet keine Session und startet die Anmeldung selbst." },
@@ -377,7 +377,7 @@ const flow = {
         en: "Entra checks the client, the registered [[redirect-uri|redirect URI]] and the [[scope|scopes]], and stores the challenge. A wrong redirect [[uri|URI]] would end here with [[aadsts|AADSTS50011]] (the redirect URI does not match the registration).",
         de: "Entra prüft den Client, die registrierte Redirect-URI und die [[scope|Scopes]] und speichert die Challenge. Eine falsche Redirect-URI würde hier mit [[aadsts|AADSTS50011]] enden (die Redirect-URI passt nicht zur Registrierung).",
       },
-      achieved: { en: "Entra knows which app wants which permissions and remembers the [[hash|fingerprint]] of the [[bff|BFF]]'s secret.", de: "Entra weiss, welche App welche Berechtigungen will, und merkt sich den [[hash|Fingerabdruck]] des Geheimnisses des [[bff|BFF]]." },
+      achieved: { en: "Entra knows which permissions the [[bff|BFF]] wants and remembers the [[hash|fingerprint]] of its secret.", de: "Entra weiss, welche Berechtigungen das [[bff|BFF]] will, und merkt sich den [[hash|Fingerabdruck]] seines Geheimnisses." },
       terms: ["authorization-server", "idp", "redirect", "redirect-uri", "scope", "front-channel"],
     });
     add({
@@ -406,7 +406,7 @@ const flow = {
       channel: "front",
       label: { en: "credentials + MFA", de: "Anmeldedaten + MFA" },
       carries: { en: "password or passkey", de: "Passwort oder Passkey" },
-      title: { en: `${name} proves her identity to Entra, not to the app.`, de: `${name} weist sich bei Entra aus, nicht bei der App.` },
+      title: { en: `${name} proves her identity to Entra, not to the expenses app.`, de: `${name} weist sich bei Entra aus, nicht bei der Spesen-App.` },
       detail: {
         en: "Password, passkey or authenticator app, as Entra's rules demand. [[conditional-access|Conditional Access]] can require [[mfa|MFA]] here, as in flow 1.",
         de: "Passwort, Passkey oder Authenticator-App, wie es die Regeln von Entra verlangen. [[conditional-access|Conditional Access]] kann hier wie in Ablauf 1 [[mfa|MFA]] verlangen.",
@@ -462,7 +462,7 @@ const flow = {
       achieved: { en: "The [[bff|BFF]] holds a voucher and knows the answer belongs to its own request.", de: "Das [[bff|BFF]] hält einen Gutschein und weiss, dass die Antwort zu seiner eigenen Anfrage gehört." },
       terms: ["authorization-code"],
       secures: ["state"],
-      tokens: [{ label: "Authorization code", kind: "opaque", value: code, note: { en: "Opaque: it means nothing to the app. Valid for about a minute, once.", de: "Undurchsichtig: Für die App bedeutet er nichts. Etwa eine Minute gültig, einmal." } }],
+      tokens: [{ label: "Authorization code", kind: "opaque", value: code, note: { en: "Opaque: it means nothing to the [[bff|BFF]]. Valid for about a minute, once.", de: "Undurchsichtig: Für das [[bff|BFF]] bedeutet er nichts. Etwa eine Minute gültig, einmal." } }],
     });
     add({
       phase: "tokens",
@@ -522,7 +522,7 @@ const flow = {
       pkce,
       pkceHolder: { en: "the [[bff|BFF]]", de: "dem [[bff|BFF]]" },
       fields: [
-        { name: "x5t", text: { en: "SHA-1 [[hash|fingerprint]] of the certificate that signed the assertion. Entra uses it to pick the right one of the app's registered certificates. With [[rs256|RS256]] Microsoft uses x5t; the [[sha256|SHA-256]] variant x5t#S256 goes with [[ps256|PS256]] signatures.", de: "SHA-1-Fingerabdruck des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate der App. Bei [[rs256|RS256]] verwendet Microsoft x5t; die [[sha256|SHA-256]]-Variante x5t#S256 gehört zu [[ps256|PS256]]-Signaturen." } },
+        { name: "x5t", text: { en: "SHA-1 [[hash|fingerprint]] of the certificate that signed the assertion. Entra uses it to pick the right one of the [[bff|BFF]]'s registered certificates. With [[rs256|RS256]] Microsoft uses x5t; the [[sha256|SHA-256]] variant x5t#S256 goes with [[ps256|PS256]] signatures.", de: "SHA-1-Fingerabdruck des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate des [[bff|BFF]]. Bei [[rs256|RS256]] verwendet Microsoft x5t; die [[sha256|SHA-256]]-Variante x5t#S256 gehört zu [[ps256|PS256]]-Signaturen." } },
         { name: "iss = sub = client_id", text: { en: "The [[bff|BFF]] speaks about itself: issuer and subject are its own client ID.", de: "Das [[bff|BFF]] spricht über sich selbst: Aussteller und Subjekt sind seine eigene Client-ID." } },
         { name: "aud", text: { en: "Must be Entra's [[token-endpoint|token endpoint]], so the assertion cannot be used elsewhere.", de: "Muss der Token-Endpunkt von Entra sein, damit die Assertion nirgends sonst taugt." } },
         { name: "jti, exp", text: { en: "A unique ID and a short lifetime. A copied assertion is only useful at Entra's [[token-endpoint|token endpoint]] (aud) and only until exp; a server may use jti to notice that one arrives twice.", de: "Eine eindeutige ID und eine kurze Lebensdauer. Eine kopierte Assertion taugt nur am Token-Endpunkt von Entra (aud) und nur bis exp; ein Server darf jti nutzen, um zu erkennen, dass eine zweimal ankommt." } },
@@ -603,8 +603,8 @@ const flow = {
       carries: { en: "session ID, no token", de: "Session-ID, kein Token" },
       title: { en: "The browser gets a session [[cookie|cookie]], and nothing else.", de: "Der Browser bekommt ein Session-Cookie, und sonst nichts." },
       detail: {
-        en: "The [[cookie]] holds a random ID that means nothing outside the [[bff|BFF]]. Its settings make sure that scripts cannot read it and that other websites cannot use it. Even if someone injected script into the page ([[xss|XSS]]), there would be no token to steal. The browser stores the cookie and loads the app.",
-        de: "Das [[cookie|Cookie]] enthält eine zufällige ID, die ausserhalb des [[bff|BFF]] nichts bedeutet. Seine Einstellungen sorgen dafür, dass Scripts es nicht lesen und fremde Websites es nicht nutzen können. Selbst wenn jemand Script in die Seite einschleuste ([[xss|XSS]]), gäbe es kein Token zu stehlen. Der Browser speichert das Cookie und lädt die App.",
+        en: "The [[cookie]] holds a random ID that means nothing outside the [[bff|BFF]]. Its settings make sure that scripts cannot read it and that other websites cannot use it. Even if someone injected script into the page ([[xss|XSS]]), there would be no token to steal. The browser stores the cookie and loads the expenses app.",
+        de: "Das [[cookie|Cookie]] enthält eine zufällige ID, die ausserhalb des [[bff|BFF]] nichts bedeutet. Seine Einstellungen sorgen dafür, dass Scripts es nicht lesen und fremde Websites es nicht nutzen können. Selbst wenn jemand Script in die Seite einschleuste ([[xss|XSS]]), gäbe es kein Token zu stehlen. Der Browser speichert das Cookie und lädt die Spesen-App.",
       },
       wire: response({
         status: "302 Found",
@@ -619,7 +619,7 @@ const flow = {
         { name: "Secure", text: { en: "Sent only over [[http|HTTPS]], never over an unencrypted connection.", de: "Wird nur über [[http|HTTPS]] geschickt, nie über eine unverschlüsselte Verbindung." } },
         { name: "HttpOnly", text: { en: "JavaScript cannot read it: document.cookie does not show it. See [[httponly|HttpOnly]].", de: "JavaScript kann es nicht lesen: document.cookie zeigt es nicht. Siehe [[httponly|HttpOnly]]." } },
         { name: "SameSite=Lax", text: { en: "Left off when another website loads something from here in the background or sends a form ([[http-method|POST]]) here ([[samesite|SameSite]]). It is still sent when Mia follows a normal link. Why not Strict: this [[cookie|cookie]] is set at the end of a redirect chain that began at login.microsoftonline.com, another website, and the browser could leave a Strict cookie off the next request to /, so the sign-in would start again. The X-CSRF header covers what Lax lets through.", de: "Bleibt weg, wenn eine andere Website im Hintergrund etwas von hier lädt oder ein Formular ([[http-method|POST]]) hierher schickt ([[samesite|SameSite]]). Folgt Mia einem normalen Link, wird es mitgeschickt. Warum nicht Strict: Dieses [[cookie|Cookie]] wird am Ende einer Redirect-Kette gesetzt, die bei login.microsoftonline.com begann, also auf einer anderen Website. Ein Strict-Cookie könnte der Browser bei der nächsten Anfrage an / weglassen, und die Anmeldung begänne von vorn. Was Lax durchlässt, deckt der Header X-CSRF ab." } },
-        { name: "Location: /", text: { en: "After the sign-in, back to the app's start page.", de: "Nach der Anmeldung zurück zur Startseite der App." } },
+        { name: "Location: /", text: { en: "After the sign-in, back to the expenses app's start page.", de: "Nach der Anmeldung zurück zur Startseite der Spesen-App." } },
       ],
       achieved: { en: "Mia's browser holds a session, not a token.", de: "Mias Browser hält eine Session, kein Token." },
       terms: ["cookie", "httponly", "samesite", "host-prefix", "xss"],
@@ -634,7 +634,7 @@ const flow = {
       channel: "back",
       label: { en: "GET /api/reports + cookie", de: "GET /api/reports + Cookie" },
       carries: { en: "session cookie", de: "Session-Cookie" },
-      title: { en: "The app's JavaScript asks its own [[bff|BFF]] for the reports; the browser adds the [[cookie|cookie]].", de: "Das JavaScript der App fragt das eigene [[bff|BFF]] nach den Spesen; der Browser fügt das [[cookie|Cookie]] an." },
+      title: { en: "The expenses app's JavaScript asks its own [[bff|BFF]] for the reports; the browser adds the [[cookie|cookie]].", de: "Das JavaScript der Spesen-App fragt das eigene [[bff|BFF]] nach den Spesen; der Browser fügt das [[cookie|Cookie]] an." },
       detail: {
         en: "The page calls the [[bff|BFF]] at its own address, without an Authorization header: it has no token to send. The browser adds the [[cookie|cookie]] by itself.",
         de: "Die Seite ruft das [[bff|BFF]] unter seiner eigenen Adresse auf, ohne Authorization-Header: Sie hat kein Token zum Mitschicken. Das [[cookie|Cookie]] fügt der Browser von selbst an.",

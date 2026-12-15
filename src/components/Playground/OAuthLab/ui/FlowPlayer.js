@@ -186,8 +186,8 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
       <div className={styles.player} onKeyDown={onKey}>
         <Options flow={flow} values={values} onChange={onOption} />
         <Progress flow={flow} steps={steps} current={current} />
-        {/* Side by side (wide screens, on request): the overview stays in view on
-            the left while the step in detail scrolls on the right. */}
+        {/* Side by side (wide screens, on request): the overview on the left, the
+            step in detail as tabs on the right, both columns of equal height. */}
         <div className={wide ? styles.split : undefined}>
           <div className={wide ? styles.splitLeft : undefined}>
             <div className={styles.overviewHead}>

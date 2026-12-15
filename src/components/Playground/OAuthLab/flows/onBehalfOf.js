@@ -89,7 +89,7 @@ const TOKEN_B_NOTES = {
   iss: { en: "The v1.0 issuer (sts.windows.net). Graph only takes v1.0 tokens: the [[api|API]] a token is for decides its format.", de: "Der v1.0-Aussteller (sts.windows.net). Graph nimmt nur v1.0-Tokens: Die [[api|API]], für die ein Token bestimmt ist, entscheidet über sein Format." },
   appid: { en: "The Expenses API: the app that asks Graph for Mia's data. In token A this place was taken by the [[spa|SPA]] (azp).", de: "Die Expenses API: die App, die Graph nach Mias Daten fragt. In Token A stand hier die [[spa|SPA]] (azp)." },
   appidacr: { en: "2: the Expenses API proved its identity with a certificate when it asked for this token.", de: "2: Die Expenses API hat sich beim Anfordern dieses Tokens mit einem Zertifikat ausgewiesen." },
-  app_displayname: { en: "Display name of the app acting for the user.", de: "Anzeigename der App, die für die Person handelt." },
+  app_displayname: { en: "Display name of the app acting for the user: here the Expenses API.", de: "Anzeigename der App, die für die Person handelt: hier die Expenses API." },
   scp: { en: "Only User.Read: what an admin allowed the Expenses API to do in Graph for a user.", de: "Nur User.Read: was ein Admin der Expenses API in Graph für eine Person erlaubt hat." },
   oid: { en: "Still Mia. The token was exchanged; the person stayed the same.", de: "Immer noch Mia. Das Token wurde getauscht, die Person ist dieselbe geblieben." },
   upn: { en: "Mia's sign-in name, as v1.0 tokens carry it. For display and lookup only, never for access decisions.", de: "Mias Anmeldename, wie ihn v1.0-Tokens tragen. Nur zur Anzeige und zum Nachschlagen, nie für Zugriffsentscheide." },
@@ -150,8 +150,8 @@ const ERRORS = {
       claims: '{"access_token":{"polids":{"essential":true,"values":["7d1c9e2a-3b4f-4a6d-8e5c-0f2b9a7d6c41"]}}}',
     },
     detail: {
-      en: "In this variant the Expenses app itself does not require [[mfa|MFA]], so Mia used only her password. The [[conditional-access|Conditional Access]] rule applies to Graph, not to the Expenses API, so it only shows up now. The [[api|API]] cannot do MFA for Mia: only Mia can, in her browser.",
-      de: "In dieser Variante verlangt die Expenses-App selbst kein [[mfa|MFA]], also hat Mia nur ihr Passwort verwendet. Die [[conditional-access|Conditional-Access]]-Regel gilt für Graph, nicht für die Expenses API, darum zeigt sie sich erst jetzt. Die [[api|API]] kann MFA nicht für Mia erledigen: Das kann nur Mia selbst, in ihrem Browser.",
+      en: "In this variant no rule requires [[mfa|MFA]] for the expenses app itself ([[spa|SPA]] and Expenses API), so Mia used only her password. The [[conditional-access|Conditional Access]] rule applies to Graph, not to the Expenses API, so it only shows up now. The [[api|API]] cannot do MFA for Mia: only Mia can, in her browser.",
+      de: "In dieser Variante verlangt keine Regel [[mfa|MFA]] für die Spesen-App selbst ([[spa|SPA]] und Expenses API), also hat Mia nur ihr Passwort verwendet. Die [[conditional-access|Conditional-Access]]-Regel gilt für Graph, nicht für die Expenses API, darum zeigt sie sich erst jetzt. Die [[api|API]] kann MFA nicht für Mia erledigen: Das kann nur Mia selbst, in ihrem Browser.",
     },
     fix: {
       en: "[[msal|MSAL]] in the [[spa|SPA]] sends Mia back to Entra with this challenge. She confirms with her second factor, the SPA gets a new token A, and the profile request is tried again.",
@@ -275,7 +275,7 @@ const flow = {
       title: { en: "Call Graph", de: "Graph aufrufen" },
       checkpoint: {
         have: { en: "Graph has returned Mia's photo, and the [[spa|SPA]] shows it.", de: "Graph hat Mias Foto herausgegeben, und die [[spa|SPA]] zeigt es an." },
-        secured: [{ en: "Graph knows that Mia is behind the request and which app asks in her name.", de: "Graph weiss, dass Mia hinter der Anfrage steht und welche App in ihrem Namen fragt." }],
+        secured: [{ en: "Graph knows that Mia is behind the request and that the Expenses API asks in her name.", de: "Graph weiss, dass Mia hinter der Anfrage steht und dass die Expenses API in ihrem Namen fragt." }],
         missing: "",
       },
     },
@@ -285,7 +285,7 @@ const flow = {
     { id: "aud", label: { en: "Each API only gets tokens meant for it", de: "Jede API bekommt nur Tokens, die für sie bestimmt sind" } },
     { id: "client", label: { en: "The API proved its own identity to Entra", de: "Die API hat sich bei Entra selbst ausgewiesen" } },
     { id: "limit", label: { en: "The API can do no more than Mia and the admin allowed", de: "Die API kann nicht mehr, als Mia und der Admin erlaubt haben" } },
-    { id: "both", label: { en: "Graph sees Mia and the app acting for her", de: "Graph sieht Mia und die App, die für sie handelt" } },
+    { id: "both", label: { en: "Graph sees Mia and the Expenses API acting for her", de: "Graph sieht Mia und die Expenses API, die für sie handelt" } },
   ],
 
   summary: {

@@ -45,8 +45,8 @@ const flow = {
   title: { en: "Refresh token and token lifetime", de: "Refresh Token und Token-Laufzeit" },
   subtitle: { en: "Staying signed in", de: "Angemeldet bleiben" },
   tagline: {
-    en: "The access token expires, and the app gets a new one without bothering the user.",
-    de: "Das Access Token läuft ab, und die App holt ein neues, ohne die Benutzerin zu stören.",
+    en: "The access token expires, and the [[spa|SPA]] gets a new one without bothering the user.",
+    de: "Das Access Token läuft ab, und die [[spa|SPA]] holt ein neues, ohne die Benutzerin zu stören.",
   },
   status: { en: "Recommended", de: "Empfohlen" },
 
@@ -71,8 +71,8 @@ const flow = {
 
   intro: {
     what: {
-      en: "Continues the first flow: Mia is signed in and the [[spa|SPA]] holds tokens. [[access-token|Access tokens]] expire after about an hour, so a stolen one is not useful for long. The [[refresh-token|refresh token]] lets the app fetch new ones quietly, without asking Mia to sign in again.",
-      de: "Setzt den ersten Ablauf fort: Mia ist angemeldet, und die [[spa|SPA]] hält Tokens. [[access-token|Access Tokens]] laufen nach etwa einer Stunde ab, damit ein gestohlenes nicht lange nützt. Mit dem [[refresh-token|Refresh Token]] holt die App still neue, ohne dass sich Mia neu anmelden muss.",
+      en: "Continues the first flow: Mia is signed in and the [[spa|SPA]] holds tokens. [[access-token|Access tokens]] expire after about an hour, so a stolen one is not useful for long. The [[refresh-token|refresh token]] lets the SPA fetch new ones quietly, without asking Mia to sign in again.",
+      de: "Setzt den ersten Ablauf fort: Mia ist angemeldet, und die [[spa|SPA]] hält Tokens. [[access-token|Access Tokens]] laufen nach etwa einer Stunde ab, damit ein gestohlenes nicht lange nützt. Mit dem [[refresh-token|Refresh Token]] holt die SPA still neue, ohne dass sich Mia neu anmelden muss.",
     },
     when: {
       en: "Every app with a signed-in user that runs longer than one access token lifetime. Libraries do the work; knowing how it works helps with expiry errors, sign-out and withdrawing access.",
@@ -297,7 +297,7 @@ const flow = {
         entra: [{ en: "session: Mia", de: "Sitzung: Mia" }, ...(roleChange ? [{ en: "Mia left the group", de: "Mia nicht mehr in der Gruppe" }] : [])],
       },
       title: old
-        ? { en: "Fast-forward: Mia signed in yesterday morning and has kept the app open since.", de: "Vorspulen: Mia hat sich gestern Morgen angemeldet und die App seither offen gelassen." }
+        ? { en: "Fast-forward: Mia signed in yesterday morning and has kept the expenses app ([[spa|SPA]]) open since.", de: "Vorspulen: Mia hat sich gestern Morgen angemeldet und die Spesen-App ([[spa|SPA]]) seither offen gelassen." }
         : { en: "Fast-forward 95 minutes: Mia comes back from a long meeting and clicks Reports.", de: "95 Minuten vorspulen: Mia kommt aus einer langen Sitzung zurück und klickt auf Spesenberichte." },
       detail: {
         en: `${old ? "Since then the SPA has quietly renewed its tokens about every hour, the last time 95 minutes ago. " : ""}The access token the [[spa|SPA]] holds was issued 95 minutes ago with a lifetime of ${lifeMins} minutes. Entra picks a random [[token-lifetime|lifetime]] between 60 and 90 minutes, so after 95 minutes every access token has expired.${roleChange ? ` Meanwhile an admin removed Mia from the [[group|group]] ${group.name}. The token the SPA holds still says she is an approver: a token is a snapshot of the moment it was issued.` : ""}`,
@@ -351,8 +351,8 @@ const flow = {
       label: "401 invalid_token",
       title: { en: "The [[api|API]] answers 401: the signature is fine, but the expiry time has passed.", de: "Die [[api|API]] antwortet mit 401: Die Signatur stimmt, aber die Ablaufzeit ist vorbei." },
       detail: {
-        en: "The [[api|API]] checks the expiry time (exp) in every [[validation|token check]], allowing a few minutes at most for clocks that run slightly apart. It does not ask Entra: it would refuse the token even if Entra were down. The answer [[http-401-403|401]] says \"I don't know who you are\" (no valid token), and the header tells the app why, so it knows a new token will help.",
-        de: "Die [[api|API]] prüft die Ablaufzeit (exp) bei jeder [[validation|Token-Prüfung]] und lässt höchstens ein paar Minuten Spielraum für Uhren, die leicht abweichen. Sie fragt Entra nicht: Sie würde das Token auch ablehnen, wenn Entra ausgefallen wäre. Die Antwort [[http-401-403|401]] heisst \"Ich weiss nicht, wer du bist\" (kein gültiges Token), und der Header sagt der App den Grund, damit sie weiss, dass ein neues Token hilft.",
+        en: "The [[api|API]] checks the expiry time (exp) in every [[validation|token check]], allowing a few minutes at most for clocks that run slightly apart. It does not ask Entra: it would refuse the token even if Entra were down. The answer [[http-401-403|401]] says \"I don't know who you are\" (no valid token), and the header tells the [[spa|SPA]] why, so it knows a new token will help.",
+        de: "Die [[api|API]] prüft die Ablaufzeit (exp) bei jeder [[validation|Token-Prüfung]] und lässt höchstens ein paar Minuten Spielraum für Uhren, die leicht abweichen. Sie fragt Entra nicht: Sie würde das Token auch ablehnen, wenn Entra ausgefallen wäre. Die Antwort [[http-401-403|401]] heisst \"Ich weiss nicht, wer du bist\" (kein gültiges Token), und der Header sagt der [[spa|SPA]] den Grund, damit sie weiss, dass ein neues Token hilft.",
       },
       wire: response({
         status: "401 Unauthorized",
@@ -401,12 +401,12 @@ const flow = {
       fields: [
         { name: "client_id", text: { en: "The [[spa|SPA]]'s [[client-id|client ID]]. Must be the app the refresh token was issued to.", de: "Die [[client-id|Client-ID]] der [[spa|SPA]]. Muss die App sein, für die das Refresh Token ausgestellt wurde." } },
         { name: "grant_type=refresh_token", text: { en: "\"I am redeeming a refresh token.\"", de: "\"Ich löse ein Refresh Token ein.\"" } },
-        { name: "refresh_token", text: { en: "Refresh token #1, as Entra sent it. The app cannot read it.", de: "Refresh Token #1, so wie Entra es geschickt hat. Die App kann es nicht lesen." } },
+        { name: "refresh_token", text: { en: "Refresh token #1, as Entra sent it. The [[spa|SPA]] cannot read it.", de: "Refresh Token #1, so wie Entra es geschickt hat. Die [[spa|SPA]] kann es nicht lesen." } },
         { name: "scope", text: { en: "The same permissions as at sign-in. A refresh token can only bring back what was granted then.", de: "Dieselben Berechtigungen wie bei der Anmeldung. Ein Refresh Token kann nur zurückholen, was damals erlaubt wurde." } },
         { name: "Origin", text: { en: "Set by the browser. It shows Entra that the request comes from the [[spa|SPA]]'s page in a browser.", de: "Vom Browser gesetzt. Es zeigt Entra, dass die Anfrage von der Seite der [[spa|SPA]] in einem Browser kommt." } },
       ],
-      tokens: [{ label: { en: "Refresh token #1", de: "Refresh Token #1" }, kind: "opaque", value: oldRt, note: { en: "Encrypted by Microsoft and unreadable for the app: never try to parse it. Only Entra knows what is inside.", de: "Von Microsoft verschlüsselt und für die App unlesbar: nie auszuwerten versuchen. Nur Entra weiss, was drinsteht." } }],
-      achieved: { en: "Entra receives the refresh token from the app it was issued to.", de: "Entra erhält das Refresh Token von der App, für die es ausgestellt wurde." },
+      tokens: [{ label: { en: "Refresh token #1", de: "Refresh Token #1" }, kind: "opaque", value: oldRt, note: { en: "Encrypted by Microsoft and unreadable for the [[spa|SPA]]: never try to parse it. Only Entra knows what is inside.", de: "Von Microsoft verschlüsselt und für die [[spa|SPA]] unlesbar: nie auszuwerten versuchen. Nur Entra weiss, was drinsteht." } }],
+      achieved: { en: "Entra receives the refresh token from the [[spa|SPA]], the app it was issued to.", de: "Entra erhält das Refresh Token von der [[spa|SPA]], für die es ausgestellt wurde." },
       terms: ["silent-renewal", "cors", "iframe", "third-party-cookies"],
     });
     add({
@@ -565,7 +565,7 @@ const flow = {
           { name: "#code=…", text: { en: "The one-time code, after the # so it never reaches a server log.", de: "Der Einmal-Code, nach dem #, damit er nie in einem Server-Log landet." } },
           { name: "state", text: { en: "Must match the value the [[spa|SPA]] sent with the redirect to Entra.", de: "Muss zum Wert passen, den die [[spa|SPA]] beim Redirect zu Entra mitgeschickt hat." } },
         ],
-        tokens: [{ label: { en: "Authorization code", de: "Authorization Code" }, kind: "opaque", value: code, note: { en: "Unreadable for the app. Valid for about a minute, once.", de: "Für die App unlesbar. Etwa eine Minute gültig, einmal." } }],
+        tokens: [{ label: { en: "Authorization code", de: "Authorization Code" }, kind: "opaque", value: code, note: { en: "Unreadable for the [[spa|SPA]]. Valid for about a minute, once.", de: "Für die [[spa|SPA]] unlesbar. Etwa eine Minute gültig, einmal." } }],
         achieved: { en: "The [[spa|SPA]] holds a fresh code.", de: "Die [[spa|SPA]] hält einen frischen Code." },
         terms: ["authorization-code"],
       });
@@ -601,7 +601,7 @@ const flow = {
           { name: "grant_type=authorization_code", text: { en: "\"I am redeeming an authorization code.\"", de: "\"Ich löse einen Authorization Code ein.\"" } },
           { name: "code_verifier", text: { en: "The secret behind the fingerprint. Entra [[hash|hashes]] it and compares.", de: "Das Geheimnis hinter dem Fingerabdruck. Entra [[hash|hasht]] es und vergleicht." } },
         ],
-        achieved: { en: "Entra can check that the app redeeming the code started this sign-in.", de: "Entra kann prüfen, ob die einlösende App diese Anmeldung gestartet hat." },
+        achieved: { en: "Entra can check that the [[spa|SPA]] redeeming the code is the one that started this sign-in.", de: "Entra kann prüfen, ob die [[spa|SPA]], die den Code einlöst, diese Anmeldung gestartet hat." },
         terms: ["token-endpoint"],
       });
       add({
@@ -637,7 +637,7 @@ const flow = {
           { name: "refresh_token", text: { en: "A new refresh token, valid for 24 hours from this sign-in.", de: "Ein neues Refresh Token, 24 Stunden ab dieser Anmeldung gültig." } },
           { name: "id_token", text: { en: "A fresh ID token for the [[spa|SPA]], because [[msal|MSAL]] always asks for openid.", de: "Ein frisches ID-Token für die [[spa|SPA]], weil [[msal|MSAL]] immer openid verlangt." } },
         ],
-        tokens: [newAtToken(["iat", "exp"]), newRtToken({ en: "Unreadable for the app. A new 24-hour window starts with this sign-in.", de: "Für die App unlesbar. Mit dieser Anmeldung beginnt ein neues 24-Stunden-Fenster." })],
+        tokens: [newAtToken(["iat", "exp"]), newRtToken({ en: "Unreadable for the [[spa|SPA]]. A new 24-hour window starts with this sign-in.", de: "Für die [[spa|SPA]] unlesbar. Mit dieser Anmeldung beginnt ein neues 24-Stunden-Fenster." })],
         achieved: { en: "The [[spa|SPA]] has valid tokens again, and Mia most likely noticed nothing.", de: "Die [[spa|SPA]] hat wieder gültige Tokens, und Mia hat sehr wahrscheinlich nichts gemerkt." },
         secures: ["silent", "fresh"],
       });
@@ -679,8 +679,8 @@ const flow = {
         tokens: [
           newAtToken(roleChange ? ["iat", "exp", "scp"] : ["iat", "exp", "roles"]),
           newRtToken({
-            en: "Unreadable for the app. Replaces refresh token #1, which the app deletes; Entra does not invalidate #1.",
-            de: "Für die App unlesbar. Ersetzt Refresh Token #1, das die App löscht; Entra macht #1 nicht ungültig.",
+            en: "Unreadable for the [[spa|SPA]]. Replaces refresh token #1, which the SPA deletes; Entra does not invalidate #1.",
+            de: "Für die [[spa|SPA]] unlesbar. Ersetzt Refresh Token #1, das die SPA löscht; Entra macht #1 nicht ungültig.",
           }),
         ],
         achieved: { en: "The [[spa|SPA]] has a valid access token again, without disturbing Mia.", de: "Die [[spa|SPA]] hat wieder ein gültiges Access Token, ohne Mia zu stören." },
@@ -700,8 +700,8 @@ const flow = {
       carries: "access_token #2",
       title: { en: "The [[spa|SPA]] repeats the call with the new token.", de: "Die [[spa|SPA]] wiederholt den Aufruf mit dem neuen Token." },
       detail: {
-        en: "[[msal|MSAL]] hands the app the new token, and the app repeats the request that failed. Mia only noticed a short delay.",
-        de: "[[msal|MSAL]] gibt der App das neue Token, und die App wiederholt die gescheiterte Anfrage. Mia hat höchstens eine kurze Verzögerung bemerkt.",
+        en: "[[msal|MSAL]] hands the new token to the code of the [[spa|SPA]], and the SPA repeats the request that failed. Mia only noticed a short delay.",
+        de: "[[msal|MSAL]] gibt das neue Token an den Code der [[spa|SPA]], und die SPA wiederholt die gescheiterte Anfrage. Mia hat höchstens eine kurze Verzögerung bemerkt.",
       },
       wire: request({ url: "/reports", host: "api.expenses.example.com", headers: { Authorization: `Bearer ${short(newAt.token, 40)}`, Origin: spa.origin } }),
       achieved: { en: "The [[api|API]] receives a fresh token.", de: "Die [[api|API]] erhält ein frisches Token." },

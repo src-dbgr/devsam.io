@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Info } from "lucide-react";
 import { localize, useLocale, useT } from "../../../../i18n";
@@ -9,8 +9,10 @@ import styles from "../OAuthLab.module.css";
 // Flow-specific glossary terms, provided by the player for the current flow.
 export const GlossaryContext = createContext({});
 
-// Inside a popup, marked terms render as plain emphasis: no popups in popups.
-const InPopup = createContext(false);
+// Lets a popup opened from inside another one keep its parent open: while the
+// pointer is in the child, and once the child is pinned by a click.
+const ParentPopup = createContext(null);
+
 
 // A small explanation that opens on hover (and closes again when the pointer
 // leaves) or on click (and then stays until closed with ×, Escape or a click
@@ -25,6 +27,7 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
   const id = useId();
   const t = useT(MESSAGES);
   const { locale } = useLocale();
+  const parent = useContext(ParentPopup);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -67,7 +70,8 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
       }
     };
     const onDown = (e) => {
-      if (pinned && !wrap.current?.contains(e.target) && !panel.current?.contains(e.target)) close();
+      // Clicks inside any popup (also a nested one opened from this one) keep it open.
+      if (pinned && !wrap.current?.contains(e.target) && !e.target.closest?.("[data-oauth-pop]")) close();
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
@@ -83,8 +87,16 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
 
   const show = () => {
     clearTimeout(timer.current);
+    parent?.keep();
     timer.current = setTimeout(() => setOpen(true), 120);
   };
+  const keep = useCallback(() => clearTimeout(timer.current), []);
+  const pinSelf = useCallback(() => {
+    clearTimeout(timer.current);
+    setOpen(true);
+    setPinned(true);
+  }, []);
+  const family = useMemo(() => ({ keep, pin: pinSelf }), [keep, pinSelf]);
   const hide = () => {
     clearTimeout(timer.current);
     if (!pinned) timer.current = setTimeout(() => setOpen(false), 200);
@@ -105,6 +117,7 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
           else {
             setOpen(true);
             setPinned(true);
+            parent?.pin();
           }
         }}
       >
@@ -116,11 +129,15 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
             id={id}
             ref={panel}
             role="dialog"
+            data-oauth-pop=""
             lang={locale}
             tabIndex={-1}
             aria-label={typeof trigger === "string" ? trigger : ariaLabel}
             className={styles.pop}
-            onPointerEnter={() => clearTimeout(timer.current)}
+            onPointerEnter={() => {
+              clearTimeout(timer.current);
+              parent?.keep();
+            }}
             onPointerLeave={hide}
           >
             {pinned && (
@@ -128,7 +145,7 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
                 <X size={14} aria-hidden="true" />
               </button>
             )}
-            <InPopup.Provider value>{children}</InPopup.Provider>
+            <ParentPopup.Provider value={family}>{children}</ParentPopup.Provider>
           </span>,
           document.body
         )}
@@ -187,11 +204,10 @@ export function InfoTip({ id, label }) {
 }
 
 // Renders text with [[id]] or [[id|shown text]] as terms with popups.
-// Nested Rich inside a popup does not open further popups, to keep it calm.
+// Terms inside a popup open their own popup; the outer one stays open.
 const TERM = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
 
 export function Rich({ text }) {
-  const inPopup = useContext(InPopup);
   if (typeof text !== "string") return text ?? null;
   const parts = [];
   let last = 0;
@@ -199,7 +215,7 @@ export function Rich({ text }) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     const [, id, shown] = m;
     parts.push(
-      inPopup ? <em key={m.index}>{shown || id}</em> : <Term key={m.index} id={id}>{shown}</Term>
+      <Term key={m.index} id={id}>{shown}</Term>
     );
     last = m.index + m[0].length;
   }

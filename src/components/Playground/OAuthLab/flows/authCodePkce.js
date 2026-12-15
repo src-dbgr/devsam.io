@@ -12,11 +12,11 @@ const SCOPES = `${api.appIdUri}/${api.scope} openid profile offline_access`;
 
 const ID_TOKEN_NOTES = {
   aud: { en: "The [[spa|SPA]]'s client ID. An ID token is always for the app that signed the user in, never for an [[api|API]].", de: "Die Client-ID der [[spa|SPA]]. Ein ID-Token ist immer für die App bestimmt, bei der man sich angemeldet hat, nie für eine [[api|API]]." },
-  sub: { en: "Mia's ID as seen by this app only (pairwise).", de: "Mias ID, wie nur diese App sie sieht (paarweise)." },
+  sub: { en: "Mia's ID as seen by the [[spa|SPA]] only (pairwise).", de: "Mias ID, wie nur die [[spa|SPA]] sie sieht (paarweise)." },
 };
 const ACCESS_TOKEN_NOTES = {
   aud: { en: "The Expenses API's client ID. The [[api|API]] rejects tokens with any other audience. The [[spa|SPA]] treats this token as opaque and just passes it on.", de: "Die Client-ID der Expenses API. Die [[api|API]] lehnt Tokens mit jedem anderen Empfänger ab. Die [[spa|SPA]] liest dieses Token nicht, sie reicht es nur weiter." },
-  azp: { en: "The [[spa|SPA]]'s client ID: the app that asked for the token on Mia's behalf.", de: "Die Client-ID der [[spa|SPA]]: die App, die das Token in Mias Namen angefordert hat." },
+  azp: { en: "The [[spa|SPA]]'s client ID: the SPA, which asked for the token on Mia's behalf.", de: "Die Client-ID der [[spa|SPA]]: die SPA, die das Token in Mias Namen angefordert hat." },
   azpacr: { en: "0: the [[spa|SPA]] is a public client and did not authenticate at all. [[pkce|PKCE]] does not change that: it only ensures that the code is redeemed by whoever started this sign-in.", de: "0: Die [[spa|SPA]] ist ein Public Client und hat sich gar nicht ausgewiesen. [[pkce|PKCE]] ändert daran nichts: Es stellt nur sicher, dass der Code von dem eingelöst wird, der diese Anmeldung gestartet hat." },
   roles: { en: "Present because Mia is in the group sg-expenses-approvers, which an admin assigned to the app role Expenses.Approver. The [[api|API]] bases its decision on this [[claim|claim]].", de: "Vorhanden, weil Mia in der Gruppe sg-expenses-approvers ist, die ein Admin der App-Rolle Expenses.Approver zugewiesen hat. Auf diesen [[claim|Claim]] stützt die [[api|API]] ihren Entscheid." },
   scp: { en: "The delegated permission Mia's sign-in granted to the [[spa|SPA]]: call the [[api|API]] as Mia.", de: "Die delegierte Berechtigung, die Mias Anmeldung der [[spa|SPA]] gegeben hat: die [[api|API]] als Mia aufrufen." },
@@ -44,7 +44,7 @@ const flow = {
     },
     {
       id: "assignment",
-      label: { en: "Assignment required on the app", de: "Zuweisung erforderlich für die App" },
+      label: { en: "Assignment required on the SPA", de: "Zuweisung erforderlich für die SPA" },
       choices: [
         { value: "off", label: { en: "Off: the API decides", de: "Aus: die API entscheidet" } },
         { value: "on", label: { en: "On: Entra decides at sign-in", de: "Ein: Entra entscheidet bei der Anmeldung" } },
@@ -103,9 +103,9 @@ const flow = {
       id: "signin",
       title: { en: "Sign in", de: "Anmelden" },
       checkpoint: {
-        have: { en: "Entra knows who is at the keyboard. The app still knows nothing about it.", de: "Entra weiss, wer an der Tastatur sitzt. Die App weiss davon noch nichts." },
-        secured: [{ en: "The app never saw the password: the user typed it at Entra, not into the app.", de: "Die App hat das Passwort nie gesehen: Die Benutzerin hat es bei Entra eingegeben, nicht in der App." }],
-        missing: { en: "The app needs proof of the sign-in, and a token for the [[api|API]].", de: "Die App braucht einen Nachweis der Anmeldung und ein Token für die [[api|API]]." },
+        have: { en: "Entra knows who is at the keyboard. The expenses app ([[spa|SPA]]) still knows nothing about it.", de: "Entra weiss, wer an der Tastatur sitzt. Die Spesen-App ([[spa|SPA]]) weiss davon noch nichts." },
+        secured: [{ en: "The [[spa|SPA]] never saw the password: the user typed it at Entra, not into the SPA.", de: "Die [[spa|SPA]] hat das Passwort nie gesehen: Die Benutzerin hat es bei Entra eingegeben, nicht in der SPA." }],
+        missing: { en: "The [[spa|SPA]] needs proof of the sign-in, and a token for the [[api|API]].", de: "Die [[spa|SPA]] braucht einen Nachweis der Anmeldung und ein Token für die [[api|API]]." },
       },
     },
     {
@@ -135,24 +135,24 @@ const flow = {
       title: { en: "Decide", de: "Entscheiden" },
       checkpoint: {
         have: { en: "A decision based on a role managed centrally in Entra.", de: "Ein Entscheid aufgrund einer Rolle, die zentral in Entra verwaltet wird." },
-        secured: [{ en: "Only members of the approvers group get in. Access is managed in Entra, not in the app.", de: "Nur Mitglieder der Approver-Gruppe kommen hinein. Der Zugriff wird in Entra verwaltet, nicht in der App." }],
+        secured: [{ en: "Only members of the approvers group get in. Access is managed in Entra, not in the expenses app ([[spa|SPA]]).", de: "Nur Mitglieder der Approver-Gruppe kommen hinein. Der Zugriff wird in Entra verwaltet, nicht in der Spesen-App ([[spa|SPA]])." }],
         missing: "",
       },
     },
   ],
 
   checklist: [
-    { id: "pw", label: { en: "The app never sees the password", de: "Die App sieht das Passwort nie" } },
+    { id: "pw", label: { en: "The SPA never sees the password", de: "Die SPA sieht das Passwort nie" } },
     { id: "authn", label: { en: "Entra has verified who the user is", de: "Entra hat geprüft, wer die Person ist" } },
-    { id: "state", label: { en: "The response belongs to the app's own request", de: "Die Antwort gehört zur eigenen Anfrage der App" } },
+    { id: "state", label: { en: "The response belongs to the SPA's own request", de: "Die Antwort gehört zur eigenen Anfrage der SPA" } },
     { id: "pkce", label: { en: "A stolen code is useless", de: "Ein gestohlener Code ist wertlos" } },
-    { id: "idtoken", label: { en: "The app knows who signed in", de: "Die App weiss, wer sich angemeldet hat" } },
+    { id: "idtoken", label: { en: "The SPA knows who signed in", de: "Die SPA weiss, wer sich angemeldet hat" } },
     { id: "valid", label: { en: "The API only accepts genuine tokens meant for it", de: "Die API akzeptiert nur echte Tokens, die für sie bestimmt sind" } },
     { id: "role", label: { en: "Only approvers get access", de: "Nur Approver erhalten Zugriff" } },
   ],
 
   summary: {
-    achieved: { en: "Mia is signed in without giving the app her password. The [[spa|SPA]] knows who she is, and the [[api|API]] knows who she is and what she may do.", de: "Mia ist angemeldet, ohne der App ihr Passwort zu geben. Die [[spa|SPA]] weiss, wer sie ist, und die [[api|API]] weiss, wer sie ist und was sie darf." },
+    achieved: { en: "Mia is signed in without giving the [[spa|SPA]] her password. The SPA knows who she is, and the [[api|API]] knows who she is and what she may do.", de: "Mia ist angemeldet, ohne der [[spa|SPA]] ihr Passwort zu geben. Die SPA weiss, wer sie ist, und die [[api|API]] weiss, wer sie ist und was sie darf." },
     protects: [
       { en: "Stolen authorization codes ([[pkce|PKCE]])", de: "Gestohlene Authorization Codes ([[pkce|PKCE]])" },
       { en: "Forged sign-in responses, [[csrf|CSRF]] ([[state]])", de: "Gefälschte Anmeldeantworten, [[csrf|CSRF]] ([[state]])" },
@@ -188,12 +188,12 @@ const flow = {
       to: "browser",
       kind: "user",
       label: { en: "opens expenses.example.com", de: "öffnet expenses.example.com" },
-      title: { en: `${name} types the app's address into the browser.`, de: `${name} tippt die Adresse der App in den Browser.` },
+      title: { en: `${name} types the address of the expenses app ([[spa|SPA]]) into the browser.`, de: `${name} tippt die Adresse der Spesen-App ([[spa|SPA]]) in den Browser.` },
       detail: {
-        en: "Nobody is signed in yet. The browser is the go-between for everything that follows: it carries the user back and forth between the app and Entra ID.",
-        de: "Noch ist niemand angemeldet. Der Browser ist bei allem Folgenden der Vermittler: Er trägt die Person zwischen App und Entra ID hin und her.",
+        en: "Nobody is signed in yet. The browser is the go-between for everything that follows: it carries the user back and forth between the expenses app ([[spa|SPA]]) and Entra ID.",
+        de: "Noch ist niemand angemeldet. Der Browser ist bei allem Folgenden der Vermittler: Er trägt die Person zwischen der Spesen-App ([[spa|SPA]]) und Entra ID hin und her.",
       },
-      achieved: { en: "Starting point: someone wants to use the app, and nobody knows who yet.", de: "Ausgangslage: Jemand will die App nutzen, und noch weiss niemand, wer." },
+      achieved: { en: "Starting point: someone wants to use the expenses app, and nobody knows who yet.", de: "Ausgangslage: Jemand will die Spesen-App nutzen, und noch weiss niemand, wer." },
       terms: ["resource-owner", "user-agent"],
     });
     add({
@@ -211,7 +211,7 @@ const flow = {
       },
       wire: request({ url: "/", host: "expenses.example.com", headers: { Accept: "text/html" } }),
       reaction: { en: "The [[spa|SPA]] starts and decides that the user must sign in.", de: "Die [[spa|SPA]] startet und stellt fest, dass sich die Person anmelden muss." },
-      achieved: { en: "The app runs, but it does not know who is using it.", de: "Die App läuft, weiss aber nicht, wer sie benutzt." },
+      achieved: { en: "The [[spa|SPA]] runs, but it does not know who is using it.", de: "Die [[spa|SPA]] läuft, weiss aber nicht, wer sie benutzt." },
       terms: ["spa", "public-client"],
     });
     add({
@@ -297,8 +297,8 @@ const flow = {
       label: { en: "sign-in page", de: "Anmeldeseite" },
       title: { en: "Entra shows its own sign-in page.", de: "Entra zeigt seine eigene Anmeldeseite." },
       detail: {
-        en: "The page belongs to login.microsoftonline.com, not to the app. If the user already has a session there from an earlier sign-in, this step is skipped: that is [[sso|single sign-on]].",
-        de: "Die Seite gehört zu login.microsoftonline.com, nicht zur App. Hat die Person dort schon eine Sitzung von einer früheren Anmeldung, entfällt dieser Schritt: Das ist [[sso|Single Sign-on]].",
+        en: "The page belongs to login.microsoftonline.com, not to the [[spa|SPA]]. If the user already has a session there from an earlier sign-in, this step is skipped: that is [[sso|single sign-on]].",
+        de: "Die Seite gehört zu login.microsoftonline.com, nicht zur [[spa|SPA]]. Hat die Person dort schon eine Sitzung von einer früheren Anmeldung, entfällt dieser Schritt: Das ist [[sso|Single Sign-on]].",
       },
       wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: "<!-- Entra ID sign-in page: email, then password or passkey -->" }),
       achieved: { en: "The user is talking to Entra directly.", de: "Die Person spricht direkt mit Entra." },
@@ -313,7 +313,7 @@ const flow = {
       channel: "front",
       label: { en: "credentials + MFA", de: "Anmeldedaten + MFA" },
       carries: { en: "password or passkey", de: "Passwort oder Passkey" },
-      title: { en: `${name} proves their identity to Entra, not to the app.`, de: `${name} weist sich bei Entra aus, nicht bei der App.` },
+      title: { en: `${name} proves their identity to Entra, not to the [[spa|SPA]].`, de: `${name} weist sich bei Entra aus, nicht bei der [[spa|SPA]].` },
       detail: {
         en: "Password, passkey or authenticator app, as Entra's rules demand. [[conditional-access|Conditional Access]] can require [[mfa|MFA]], a managed device or a trusted location at this point.",
         de: "Passwort, Passkey oder Authenticator-App, wie es die Regeln von Entra verlangen. [[conditional-access|Conditional Access]] kann hier [[mfa|MFA]], ein verwaltetes Gerät oder einen vertrauenswürdigen Ort verlangen.",
@@ -332,13 +332,13 @@ const flow = {
       label: blockedAtSignIn ? { en: "not assigned: stop", de: "nicht zugewiesen: Stopp" } : { en: "check user and assignment", de: "Person und Zuweisung prüfen" },
       holds: { entra: [{ en: `session: ${name}`, de: `Sitzung: ${name}` }] },
       title: blockedAtSignIn
-        ? { en: "Entra finds that Leo is not assigned to the app and stops here.", de: "Entra stellt fest, dass Leo der App nicht zugewiesen ist, und bricht hier ab." }
+        ? { en: "Entra finds that Leo is not assigned to the expenses app ([[spa|SPA]]) and stops here.", de: "Entra stellt fest, dass Leo der Spesen-App ([[spa|SPA]]) nicht zugewiesen ist, und bricht hier ab." }
         : { en: "Entra checks the credentials, the [[consent|consent]] and, if required, the assignment.", de: "Entra prüft die Anmeldedaten, den [[consent|Consent]] und, falls verlangt, die Zuweisung." },
       detail: assignmentOn
-        ? { en: "\"Assignment required\" is on: Entra checks whether the user is assigned to the app, directly or through a group. Leo is not.", de: "\"Zuweisung erforderlich\" ist ein: Entra prüft, ob die Person der App zugewiesen ist, direkt oder über eine Gruppe. Leo ist es nicht." }
-        : { en: "\"Assignment required\" is off: anyone in the [[tenant|tenant]] may sign in. Whether they may do anything is left to the [[api|API]].", de: "\"Zuweisung erforderlich\" ist aus: Jede Person im [[tenant|Tenant]] darf sich anmelden. Ob sie etwas tun darf, entscheidet die [[api|API]]." },
+        ? { en: "\"Assignment required\" is on: Entra checks whether the user is assigned to the [[spa|SPA]], directly or through a group. Leo is not.", de: "\"Zuweisung erforderlich\" ist ein: Entra prüft, ob die Person der [[spa|SPA]] zugewiesen ist, direkt oder über eine Gruppe. Leo ist es nicht." }
+        : { en: "The setting \"Assignment required\" is off for the expenses app ([[spa|SPA]]). That means: everyone with an Example Corp account (everyone in the company's [[tenant|tenant]]) can sign in to the expenses app and gets [[token|tokens]], even if nobody gave them access to the SPA. Entra only checks here that the person is who they claim to be. Whether they may actually see or file expenses is decided later by the [[api|API]], using the roles in the token: someone without a role signs in successfully, but every API request is then refused.", de: "Die Einstellung \"Zuweisung erforderlich\" ist für die Spesen-App ([[spa|SPA]]) ausgeschaltet. Das heisst: Alle mit einem Konto bei Example Corp (alle im [[tenant|Tenant]] der Firma) können sich bei der Spesen-App anmelden und bekommen [[token|Tokens]], auch wenn ihnen niemand den Zugang zur SPA gegeben hat. Entra prüft hier nur, ob die Person die ist, die sie vorgibt zu sein. Ob sie tatsächlich Spesen sehen oder erfassen darf, entscheidet erst später die [[api|API]] anhand der Rollen im Token: Wer keine Rolle hat, ist zwar angemeldet, aber jede Anfrage an die API wird abgelehnt." },
       reaction: blockedAtSignIn ? { en: "Entra will show an error instead of issuing a code.", de: "Entra zeigt einen Fehler, statt einen Code auszustellen." } : { en: "Entra will issue a code.", de: "Entra stellt einen Code aus." },
-      achieved: blockedAtSignIn ? { en: "Leo is authenticated, but not allowed to use the app.", de: "Leo ist angemeldet, darf die App aber nicht nutzen." } : { en: "Entra has verified who the user is and that the app may act for them.", de: "Entra hat geprüft, wer die Person ist und dass die App für sie handeln darf." },
+      achieved: blockedAtSignIn ? { en: "Leo is authenticated, but not allowed to use the expenses app.", de: "Leo ist angemeldet, darf die Spesen-App aber nicht nutzen." } : { en: "Entra has verified who the user is and that the [[spa|SPA]] may act for them.", de: "Entra hat geprüft, wer die Person ist und dass die [[spa|SPA]] für sie handeln darf." },
       terms: ["consent", "enterprise-app"],
       secures: ["authn"],
       outcome: blockedAtSignIn ? "error" : undefined,
@@ -353,10 +353,10 @@ const flow = {
         kind: "response",
         channel: "front",
         label: { en: "error AADSTS50105", de: "Fehler AADSTS50105" },
-        title: { en: "Leo sees an error page from Entra. The app never receives a code.", de: "Leo sieht eine Fehlerseite von Entra. Die App erhält nie einen Code." },
-        detail: { en: "[[aadsts|AADSTS50105]] means: the signed-in user is not assigned to a role for this application. The app does not even learn that Leo tried.", de: "[[aadsts|AADSTS50105]] bedeutet: Die angemeldete Person ist keiner Rolle dieser App zugewiesen. Die App erfährt nicht einmal, dass Leo es versucht hat." },
+        title: { en: "Leo sees an error page from Entra. The [[spa|SPA]] never receives a code.", de: "Leo sieht eine Fehlerseite von Entra. Die [[spa|SPA]] erhält nie einen Code." },
+        detail: { en: "[[aadsts|AADSTS50105]] means: the signed-in user is not assigned to a role for this application. The [[spa|SPA]] does not even learn that Leo tried.", de: "[[aadsts|AADSTS50105]] bedeutet: Die angemeldete Person ist keiner Rolle dieser App zugewiesen. Die [[spa|SPA]] erfährt nicht einmal, dass Leo es versucht hat." },
         wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: "AADSTS50105: Your administrator has configured the application Example Expenses to block users unless they are specifically granted ('assigned') access to the application." }),
-        achieved: { en: "Access was refused centrally, before the app was involved.", de: "Der Zugriff wurde zentral verweigert, bevor die App beteiligt war." },
+        achieved: { en: "Access was refused centrally, before the [[spa|SPA]] was involved.", de: "Der Zugriff wurde zentral verweigert, bevor die [[spa|SPA]] beteiligt war." },
         terms: ["aadsts"],
         outcome: "error",
         end: true,
@@ -374,7 +374,7 @@ const flow = {
       label: { en: "redirect with code", de: "Redirect mit Code" },
       holds: { spa: ["code"], browser: [{ en: "[[url|URL]] with code", de: "[[url|URL]] mit Code" }] },
       carries: "code, state",
-      title: { en: "Entra sends the browser back to the app with a one-time code.", de: "Entra schickt den Browser mit einem Einmal-Code zur App zurück." },
+      title: { en: "Entra sends the browser back to the [[spa|SPA]] with a one-time code.", de: "Entra schickt den Browser mit einem Einmal-Code zur [[spa|SPA]] zurück." },
       detail: {
         en: "The code travels through the browser, so it may leak: browser history, an extension, a malicious app on a phone that claims the redirect. That is acceptable only because the code is short-lived (about a minute at Entra), works once and is useless without the [[pkce|PKCE]] secret.",
         de: "Der Code reist durch den Browser, er kann also durchsickern: Verlauf, eine Erweiterung, eine bösartige App auf dem Handy, die den Redirect abfängt. Das ist nur vertretbar, weil der Code kurzlebig ist (bei Entra etwa eine Minute), nur einmal funktioniert und ohne das [[pkce|PKCE]]-Geheimnis wertlos ist.",
@@ -393,7 +393,7 @@ const flow = {
       achieved: { en: "The [[spa|SPA]] holds a voucher and knows the answer belongs to its own request.", de: "Die [[spa|SPA]] hält einen Gutschein und weiss, dass die Antwort zu ihrer eigenen Anfrage gehört." },
       terms: ["authorization-code", "redirect"],
       secures: ["state"],
-      tokens: [{ label: "Authorization code", kind: "opaque", value: code, note: { en: "Opaque to the app. Valid for about a minute, once.", de: "Für die App undurchsichtig. Etwa eine Minute gültig, einmal." } }],
+      tokens: [{ label: "Authorization code", kind: "opaque", value: code, note: { en: "Opaque to the [[spa|SPA]]. Valid for about a minute, once.", de: "Für die [[spa|SPA]] undurchsichtig. Etwa eine Minute gültig, einmal." } }],
     });
 
     if (o.attack === "on") {
@@ -459,8 +459,8 @@ const flow = {
       carries: "code + code_verifier",
       title: { en: "The [[spa|SPA]] redeems the code directly at Entra's [[token-endpoint|token endpoint]] and reveals the secret.", de: "Die [[spa|SPA]] löst den Code direkt am Token-Endpunkt von Entra ein und verrät das Geheimnis." },
       detail: {
-        en: "A direct [[http|HTTPS]] request from the browser ([[back-channel|back channel]], allowed by [[cors|CORS]]), not a redirect. There is no client secret: a public client cannot keep one. The code_verifier proves this is the same app that started the sign-in.",
-        de: "Eine direkte [[http|HTTPS]]-Anfrage aus dem Browser ([[back-channel|Back Channel]], erlaubt durch [[cors|CORS]]), kein Redirect. Es gibt kein Client Secret: Ein Public Client kann keines bewahren. Der code_verifier beweist, dass es dieselbe App ist, die die Anmeldung gestartet hat.",
+        en: "A direct [[http|HTTPS]] request from the browser ([[back-channel|back channel]], allowed by [[cors|CORS]]), not a redirect. There is no client secret: a public client cannot keep one. The code_verifier proves this is the same [[spa|SPA]] that started the sign-in.",
+        de: "Eine direkte [[http|HTTPS]]-Anfrage aus dem Browser ([[back-channel|Back Channel]], erlaubt durch [[cors|CORS]]), kein Redirect. Es gibt kein Client Secret: Ein Public Client kann keines bewahren. Der code_verifier beweist, dass es dieselbe [[spa|SPA]] ist, die die Anmeldung gestartet hat.",
       },
       wire: request({
         method: "POST",
@@ -500,7 +500,7 @@ const flow = {
       },
       widget: "pkce-verify",
       pkce,
-      achieved: { en: "Entra knows the redeemer is the app that started the sign-in.", de: "Entra weiss, dass die einlösende App dieselbe ist, die die Anmeldung gestartet hat." },
+      achieved: { en: "Entra knows the redeemer is the same [[spa|SPA]] that started the sign-in.", de: "Entra weiss, dass die einlösende [[spa|SPA]] dieselbe ist, die die Anmeldung gestartet hat." },
       terms: ["sha256"],
       secures: ["pkce"],
     });
@@ -543,7 +543,7 @@ const flow = {
       tokens: [
         { label: { en: "ID token", de: "ID-Token" }, kind: "jwt", value: id, audience: { en: "for the SPA", de: "für die SPA" }, notes: ID_TOKEN_NOTES },
         { label: "Access token", kind: "jwt", value: at.token, audience: { en: "for the Expenses API", de: "für die Expenses API" }, notes: ACCESS_TOKEN_NOTES },
-        { label: "Refresh token", kind: "opaque", value: rt, note: { en: "Encrypted by Microsoft and opaque to the app. Never parse it. In a [[spa|SPA]] it lives 24 hours at most.", de: "Von Microsoft verschlüsselt und für die App undurchsichtig. Nie auswerten. In einer [[spa|SPA]] lebt es höchstens 24 Stunden." } },
+        { label: "Refresh token", kind: "opaque", value: rt, note: { en: "Encrypted by Microsoft and opaque to the [[spa|SPA]]. Never parse it. In a SPA it lives 24 hours at most.", de: "Von Microsoft verschlüsselt und für die [[spa|SPA]] undurchsichtig. Nie auswerten. In einer SPA lebt es höchstens 24 Stunden." } },
       ],
     });
     add({
@@ -555,13 +555,13 @@ const flow = {
       holds: { spa: [{ en: `signed in: ${name}`, de: `angemeldet: ${name}` }] },
       title: { en: `The [[spa|SPA]] checks the ID token and greets ${name}.`, de: `Die [[spa|SPA]] prüft das ID-Token und begrüsst ${name}.` },
       detail: {
-        en: "[[msal|MSAL]] checks the [[signature]], the [[issuer]] (this [[tenant|tenant]]), that the [[audience]] is the [[spa|SPA]]'s own client ID, that the token has not expired, and that nonce matches the value from step 3. Then the app can show the user's name.",
-        de: "[[msal|MSAL]] prüft die [[signature|Signatur]], den [[issuer|Aussteller]] (diesen [[tenant|Tenant]]), ob der [[audience|Empfänger]] die eigene Client-ID der [[spa|SPA]] ist, ob das Token nicht abgelaufen ist und ob nonce zum Wert aus Schritt 3 passt. Dann kann die App den Namen anzeigen.",
+        en: "[[msal|MSAL]] checks the [[signature]], the [[issuer]] (this [[tenant|tenant]]), that the [[audience]] is the [[spa|SPA]]'s own client ID, that the token has not expired, and that nonce matches the value from step 3. Then the SPA can show the user's name.",
+        de: "[[msal|MSAL]] prüft die [[signature|Signatur]], den [[issuer|Aussteller]] (diesen [[tenant|Tenant]]), ob der [[audience|Empfänger]] die eigene Client-ID der [[spa|SPA]] ist, ob das Token nicht abgelaufen ist und ob nonce zum Wert aus Schritt 3 passt. Dann kann die SPA den Namen anzeigen.",
       },
       widget: "verify",
       verifyToken: id,
       tokens: [{ label: { en: "ID token", de: "ID-Token" }, kind: "jwt", value: id, audience: { en: "for the SPA", de: "für die SPA" }, notes: ID_TOKEN_NOTES, highlight: ["iss", "aud", "exp", "nonce", "oid"] }],
-      achieved: { en: "The [[spa|SPA]] knows reliably who signed in: signed by Entra, for this app, from this sign-in.", de: "Die [[spa|SPA]] weiss verlässlich, wer sich angemeldet hat: von Entra signiert, für diese App, aus dieser Anmeldung." },
+      achieved: { en: "The [[spa|SPA]] knows reliably who signed in: signed by Entra, for this SPA, from this sign-in.", de: "Die [[spa|SPA]] weiss verlässlich, wer sich angemeldet hat: von Entra signiert, für diese SPA, aus dieser Anmeldung." },
       terms: ["claim", "issuer", "audience", "signature"],
       secures: ["idtoken"],
     });

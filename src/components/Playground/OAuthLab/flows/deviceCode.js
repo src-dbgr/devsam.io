@@ -311,7 +311,7 @@ const flow = {
     const pollFields = [
       { name: "/8f2c…/oauth2/v2.0/token", text: { en: "Entra's [[token-endpoint|token endpoint]], the same one every flow uses to hand out tokens.", de: "Der [[token-endpoint|Token-Endpunkt]] von Entra, derselbe, über den jeder Ablauf Tokens ausgibt." } },
       { name: "grant_type", text: { en: "urn:ietf:params:oauth:grant-type:device_code: \"I am collecting the tokens for a device code.\" (%3A is the [[url|URL]] encoding of a colon.)", de: "urn:ietf:params:oauth:grant-type:device_code: \"Ich hole die Tokens für einen Device Code ab.\" (%3A ist die [[url|URL]]-Codierung eines Doppelpunkts.)" } },
-      { name: "client_id", text: { en: "The same app as in the first request.", de: "Dieselbe App wie in der ersten Anfrage." } },
+      { name: "client_id", text: { en: `The same client ID as in the first request, that of the ${CLI.name}.`, de: `Dieselbe Client-ID wie in der ersten Anfrage, die des ${CLI.name}.` } },
       { name: "device_code", text: { en: "The secret pickup ticket. It alone links this request to the sign-in on the phone.", de: "Der geheime Abholschein. Er allein verbindet diese Anfrage mit der Anmeldung auf dem Handy." } },
     ];
     const errorResponse = (error, description) =>
@@ -368,17 +368,17 @@ const flow = {
         carries: "client_id, scope",
         title: { en: "The [[cli|CLI]] asks Entra for a code.", de: "Das [[cli|CLI]] fragt Entra nach einem Code." },
         detail: {
-          en: "A direct [[http|HTTPS]] request to the device authorization [[endpoint|endpoint]]. It names only the app (client_id) and the permissions it wants (scope). There is no secret: the [[cli|CLI]] is a [[public-client|public client]].",
-          de: "Eine direkte [[http|HTTPS]]-Anfrage an den Device-Endpunkt. Sie nennt nur die App (client_id) und die gewünschten Berechtigungen (scope). Ein Geheimnis gibt es nicht: Das [[cli|CLI]] ist ein [[public-client|Public Client]].",
+          en: "A direct [[http|HTTPS]] request to the device authorization [[endpoint|endpoint]]. It names only the [[cli|CLI]] (client_id) and the permissions it wants (scope). There is no secret: the CLI is a [[public-client|public client]].",
+          de: "Eine direkte [[http|HTTPS]]-Anfrage an den Device-Endpunkt. Sie nennt nur das [[cli|CLI]] (client_id) und die gewünschten Berechtigungen (scope). Ein Geheimnis gibt es nicht: Das CLI ist ein [[public-client|Public Client]].",
         },
         wire: devicecodeRequest(),
         wireNote: lineBreaks,
         fields: devicecodeFields,
         reaction: {
-          en: "Entra checks that the app exists and may ask for these [[scope|scopes]]. Whether the app allows public client flows is checked when the code is redeemed at the [[token-endpoint|token endpoint]].",
-          de: "Entra prüft, ob die App existiert und diese [[scope|Scopes]] verlangen darf. Ob die App Public-Client-Abläufe erlaubt, prüft Entra beim Einlösen am Token-Endpunkt.",
+          en: "Entra checks that the [[cli|CLI]] is registered and may ask for these [[scope|scopes]]. Whether its app registration allows public client flows is checked when the code is redeemed at the [[token-endpoint|token endpoint]].",
+          de: "Entra prüft, ob das [[cli|CLI]] registriert ist und diese [[scope|Scopes]] verlangen darf. Ob seine App-Registrierung Public-Client-Abläufe erlaubt, prüft Entra beim Einlösen am Token-Endpunkt.",
         },
-        achieved: { en: "Entra knows which app wants which permissions, for whoever will sign in.", de: "Entra weiss, welche App welche Berechtigungen will, für wen auch immer sich anmelden wird." },
+        achieved: { en: "Entra knows that the [[cli|CLI]] wants these permissions, for whoever will sign in.", de: "Entra weiss, dass das [[cli|CLI]] diese Berechtigungen will, für wen auch immer sich anmelden wird." },
         terms: ["device-flow", "public-client", "public-client-flows", "scope"],
       });
     }
@@ -587,8 +587,8 @@ const flow = {
       carries: "user_code",
       title: { en: `Mia types ${userCode} on the phone.`, de: `Mia tippt ${userCode} auf dem Handy ein.` },
       detail: {
-        en: "Entra looks up which waiting device flow this user_code belongs to, and with it which app started the flow and which permissions it asked for.",
-        de: "Entra sucht, zu welchem wartenden Device-Ablauf dieser user_code gehört, und damit, welche App den Ablauf gestartet hat und welche Berechtigungen sie will.",
+        en: `Entra looks up which waiting device flow this user_code belongs to, and with it the client ID that started the flow (that of the ${CLI.name}) and the permissions it asked for.`,
+        de: `Entra sucht, zu welchem wartenden Device-Ablauf dieser user_code gehört, und damit, mit welcher Client-ID der Ablauf gestartet wurde (der des ${CLI.name}) und welche Berechtigungen verlangt wurden.`,
       },
       wire: request({ method: "POST", url: "/common/oauth2/deviceauth", host, headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `otc=${userCode}` }),
       wireNote: { en: "Simplified. The real page uses several internal requests.", de: "Vereinfacht. Die echte Seite verwendet mehrere interne Anfragen." },
@@ -631,8 +631,8 @@ const flow = {
       title: { en: `Entra asks: are you trying to sign in to ${CLI.name}?`, de: `Entra fragt: Versuchen Sie, sich bei ${CLI.name} anzumelden?` },
       detail: pick(
         {
-          en: "Entra names the app that started the flow. Mia started it herself a minute ago in her terminal, so she continues.",
-          de: "Entra nennt die App, die den Ablauf gestartet hat. Mia hat ihn vor einer Minute selbst im Terminal gestartet, also macht sie weiter.",
+          en: `Entra names the ${CLI.name} as the one that started the flow. Mia started it herself a minute ago in her terminal, so she continues.`,
+          de: `Entra nennt das ${CLI.name} als das Programm, das den Ablauf gestartet hat. Mia hat ihn vor einer Minute selbst im Terminal gestartet, also macht sie weiter.`,
         },
         {
           en: "This is the moment to stop: no device in front of Mia is showing her this code. But the question sounds reasonable, the page is genuine, and she does use the expense system, so she continues.",
@@ -644,7 +644,7 @@ const flow = {
         en: "Simplified. Depending on the account and session, Entra may ask this before or after the sign-in.",
         de: "Vereinfacht. Je nach Konto und Sitzung stellt Entra diese Frage vor oder nach der Anmeldung.",
       },
-      achieved: { en: "Mia sees which app is asking for her account.", de: "Mia sieht, welche App ihr Konto haben will." },
+      achieved: { en: `Mia sees that the ${CLI.name} wants access to her account.`, de: `Mia sieht, dass das ${CLI.name} Zugriff auf ihr Konto will.` },
       terms: phishing ? ["device-code-phishing"] : undefined,
       outcome: phishing ? "error" : undefined,
     });

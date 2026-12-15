@@ -96,23 +96,39 @@ function Fields({ fields }) {
 }
 
 // Tabs for the side-by-side view, so the step fits next to the overview
-// without a scrolling box. Hidden panes are skipped; an unavailable tab falls
-// back to the first one.
+// without a scrolling box. All panes stay mounted (results such as a computed
+// hash survive a tab switch); only the active one is shown. Hidden panes are
+// skipped; an unavailable tab falls back to the first one. Arrow keys, Home and
+// End move between tabs (ARIA tabs pattern).
 function Tabs({ tab, onTab, panes }) {
   const shown = panes.filter((p) => !p.hidden);
   const active = shown.find((p) => p.id === tab) || shown[0];
   const base = useId();
+  const onKey = (e) => {
+    const i = shown.findIndex((p) => p.id === active.id);
+    const next =
+      e.key === "ArrowRight" ? (i + 1) % shown.length
+      : e.key === "ArrowLeft" ? (i - 1 + shown.length) % shown.length
+      : e.key === "Home" ? 0
+      : e.key === "End" ? shown.length - 1
+      : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    onTab(shown[next].id);
+    document.getElementById(`${base}-tab-${shown[next].id}`)?.focus();
+  };
   return (
     <div className={styles.tabs}>
-      <div role="tablist" className={styles.tabList}>
+      <div role="tablist" className={styles.tabList} onKeyDown={onKey}>
         {shown.map((p) => (
           <button
             key={p.id}
             type="button"
             role="tab"
-            id={`${base}-${p.id}`}
+            id={`${base}-tab-${p.id}`}
             aria-selected={p.id === active.id}
-            aria-controls={`${base}-panel`}
+            aria-controls={`${base}-panel-${p.id}`}
+            tabIndex={p.id === active.id ? 0 : -1}
             className={styles.tab}
             onClick={() => onTab(p.id)}
           >
@@ -120,9 +136,19 @@ function Tabs({ tab, onTab, panes }) {
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-${active.id}`} className={styles.tabPanel}>
-        {active.body}
-      </div>
+      {shown.map((p) => (
+        <div
+          key={p.id}
+          role="tabpanel"
+          id={`${base}-panel-${p.id}`}
+          aria-labelledby={`${base}-tab-${p.id}`}
+          tabIndex={0}
+          hidden={p.id !== active.id}
+          className={styles.tabPanel}
+        >
+          {p.body}
+        </div>
+      ))}
     </div>
   );
 }
@@ -193,7 +219,9 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
     <>
       {step.wire && (
         <>
-          {!tabbed && (
+          {tabbed ? (
+            step.carries && <p className={styles.carries}>{t("carries")} {plain(step.carries)}</p>
+          ) : (
             <p className={styles.sideTitle}>
               {step.kind === "internal" ? t("state") : t("onTheWire")}
               {step.carries && <span className={styles.carries}> {t("carries")} {plain(step.carries)}</span>}
@@ -216,13 +244,14 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
   // In the tabbed view one token at a time (except side-by-side comparisons),
   // so the tab stays within the overview's height.
   const pickable = tabbed && !step.compareTokens && step.tokens?.length > 1;
-  const shownTokens = pickable ? [step.tokens[Math.min(tokenIndex, step.tokens.length - 1)]] : step.tokens;
+  const ti = Math.min(tokenIndex, (step.tokens?.length || 1) - 1);
+  const shownTokens = pickable ? [step.tokens[ti]] : step.tokens;
   const tokens = step.tokens?.length > 0 && (
     <>
     {pickable && (
       <div className={styles.presets} role="group" aria-label={t("tabTokens", { n: step.tokens.length })}>
         {step.tokens.map((tk, i) => (
-          <button key={i} type="button" className={styles.preset} aria-pressed={i === tokenIndex} onClick={() => setTokenIndex(i)}>
+          <button key={i} type="button" className={styles.preset} aria-pressed={i === ti} onClick={() => setTokenIndex(i)}>
             {plain(tk.label)}
           </button>
         ))}

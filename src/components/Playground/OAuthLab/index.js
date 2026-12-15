@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Info } from "lucide-react";
 import { LOCALES, LOCALE_NAMES, LocaleProvider, localize, useLocale, useT } from "../../../i18n";
 import FLOWS from "./flows";
@@ -91,6 +91,16 @@ const readLayout = () => {
     return false;
   }
 };
+
+// True while the window is at least 1100px wide; follows resizes and rotation.
+const WIDE_QUERY = "(min-width: 1100px)";
+const subscribeWide = (cb) => {
+  const mq = window.matchMedia(WIDE_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const useWideScreen = () =>
+  useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
 
 function LayoutSwitch({ wide, onChange }) {
   const t = useT(MESSAGES);
@@ -191,7 +201,9 @@ function Lab() {
   const [ctx, setCtx] = useState(null);
   const [error, setError] = useState(() => (window.crypto?.subtle ? null : "noCrypto"));
   const [state, setState] = useState(readUrl);
-  const [wide, setWide] = useState(readLayout);
+  const [wideChoice, setWide] = useState(readLayout);
+  // The side-by-side choice only applies where it fits; narrower screens stack.
+  const wide = useWideScreen() && wideChoice;
   const changeLayout = useCallback((next) => {
     setWide(next);
     try {
@@ -268,7 +280,7 @@ function Lab() {
             <h2 id="oauth-flow-title" className={styles.chapterTitle}>
               {plain(lflow.title)}: {plain(lflow.subtitle)}
             </h2>
-            <LayoutSwitch wide={wide} onChange={changeLayout} />
+            <LayoutSwitch wide={wideChoice} onChange={changeLayout} />
           </div>
           <p className={styles.lead}><Rich text={lflow.tagline} /></p>
           <Intro flow={lflow} />
