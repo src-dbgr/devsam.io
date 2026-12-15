@@ -172,8 +172,8 @@ const flow = {
     [
       { en: "Limits", de: "Grenzen" },
       {
-        en: "At most 20 federated credentials per app: one for each branch, [[gh-environment|environment]] or pull request rule you want to trust. Flexible federated credentials with wildcard matching (claimsMatchingExpression) exist only as a preview.",
-        de: "Höchstens 20 Federated Credentials pro App: einer für jeden Branch, jedes [[gh-environment|Environment]] oder jede Pull-Request-Regel, der man vertrauen will. Flexible Federated Credentials mit Platzhaltern (claimsMatchingExpression) gibt es erst als Preview.",
+        en: "At most 20 federated credentials per app: one for each branch, [[gh-environment|environment]] or pull request rule you want to trust. Flexible federated credentials with wildcard matching (claimsMatchingExpression) were still a preview in December 2026.",
+        de: "Höchstens 20 Federated Credentials pro App: einer für jeden Branch, jedes [[gh-environment|Environment]] oder jede Pull-Request-Regel, der man vertrauen will. Flexible Federated Credentials mit Platzhaltern (claimsMatchingExpression) waren im Dezember 2026 noch eine Preview.",
       },
     ],
     [
@@ -605,8 +605,8 @@ const flow = {
         ? { en: "Entra finds a federated credential on expenses-deploy whose issuer, subject and audience match exactly.", de: "Entra findet in expenses-deploy einen Federated Credential, dessen Issuer, Subject und Audience exakt passen." }
         : { en: `Entra finds no federated credential for this subject: the run is for ${run.short.en}, the credential trusts only main.`, de: `Entra findet keinen Federated Credential für dieses Subject: Der Lauf ist für ${run.short.de}, der Credential vertraut nur main.` },
       detail: {
-        en: "The comparison is exact, character by character: no wildcards, no prefixes. Each branch, [[gh-environment|environment]] or pull request rule needs its own [[federated-credential|federated credential]], at most 20 per app. A job that uses an environment gets the subject …:environment:<name> instead of the branch. Flexible federated credentials with wildcards exist only as a preview.",
-        de: "Der Vergleich ist exakt, Zeichen für Zeichen: keine Platzhalter, keine Präfixe. Jeder Branch, jedes [[gh-environment|Environment]] und jede Pull-Request-Regel braucht einen eigenen [[federated-credential|Federated Credential]], höchstens 20 pro App. Ein Job, der ein Environment verwendet, bekommt das Subject …:environment:<Name> statt des Branches. Flexible Federated Credentials mit Platzhaltern gibt es erst als Preview.",
+        en: "The comparison is exact, character by character: no wildcards, no prefixes. Each branch, [[gh-environment|environment]] or pull request rule needs its own [[federated-credential|federated credential]], at most 20 per app. A job that uses an environment gets the subject …:environment:<name> instead of the branch. Flexible federated credentials with wildcards were still a preview in December 2026.",
+        de: "Der Vergleich ist exakt, Zeichen für Zeichen: keine Platzhalter, keine Präfixe. Jeder Branch, jedes [[gh-environment|Environment]] und jede Pull-Request-Regel braucht einen eigenen [[federated-credential|Federated Credential]], höchstens 20 pro App. Ein Job, der ein Environment verwendet, bekommt das Subject …:environment:<Name> statt des Branches. Flexible Federated Credentials mit Platzhaltern waren im Dezember 2026 noch eine Preview.",
       },
       wire: compare,
       wireNote: { en: "✓ = identical, ✗ = different.", de: "✓ = identisch, ✗ = verschieden." },
@@ -629,31 +629,31 @@ const flow = {
         to: "runner",
         kind: "response",
         channel: "back",
-        label: { en: "400 AADSTS70021", de: "400 AADSTS70021" },
+        label: { en: "400 AADSTS700213", de: "400 AADSTS700213" },
         title: {
-          en: "Entra refuses with [[aadsts|AADSTS70021]] (no matching federated credential). The run gets no Azure token and the deploy step fails.",
-          de: "Entra lehnt mit [[aadsts|AADSTS70021]] ab (kein passender Federated Credential). Der Lauf bekommt kein Azure-Token, und der Deploy-Schritt schlägt fehl.",
+          en: "Entra refuses with [[aadsts|AADSTS700213]] (no matching federated credential). The run gets no Azure token and the deploy step fails.",
+          de: "Entra lehnt mit [[aadsts|AADSTS700213]] ab (kein passender Federated Credential). Der Lauf bekommt kein Azure-Token, und der Deploy-Schritt schlägt fehl.",
         },
         detail: run.event === "pull_request"
           ? {
-              en: "Entra answers [[aadsts|AADSTS70021]]: no federated credential matches this token. A pull request run has the subject …:pull_request, not a branch. That is good: code from a pull request that nobody has merged yet cannot deploy. To allow it on purpose you would add a separate credential with that subject.",
-              de: "Entra antwortet mit [[aadsts|AADSTS70021]]: Kein Federated Credential passt zu diesem Token. Ein Lauf für einen Pull Request hat das Subject …:pull_request, keinen Branch. Das ist gut so: Code aus einem Pull Request, den noch niemand gemergt hat, kann nicht deployen. Will man das bewusst erlauben, braucht es einen eigenen Credential mit diesem Subject.",
+              en: "Entra answers [[aadsts|AADSTS700213]]: no federated credential matches this token. A pull request run has the subject …:pull_request, not a branch. That is good: code from a pull request that nobody has merged yet cannot deploy. To allow it on purpose you would add a separate credential with that subject.",
+              de: "Entra antwortet mit [[aadsts|AADSTS700213]]: Kein Federated Credential passt zu diesem Token. Ein Lauf für einen Pull Request hat das Subject …:pull_request, keinen Branch. Das ist gut so: Code aus einem Pull Request, den noch niemand gemergt hat, kann nicht deployen. Will man das bewusst erlauben, braucht es einen eigenen Credential mit diesem Subject.",
             }
           : {
-              en: "Entra answers [[aadsts|AADSTS70021]]: no federated credential matches this token. A push to feature/x produces a different subject. That is the point: only the branch you trust can deploy. Trusting another branch takes another federated credential.",
-              de: "Entra antwortet mit [[aadsts|AADSTS70021]]: Kein Federated Credential passt zu diesem Token. Ein Push auf feature/x ergibt ein anderes Subject. Genau darum geht es: Nur der Branch, dem man vertraut, kann deployen. Einem weiteren Branch zu vertrauen braucht einen weiteren Federated Credential.",
+              en: "Entra answers [[aadsts|AADSTS700213]]: no federated credential matches this token. A push to feature/x produces a different subject. That is the point: only the branch you trust can deploy. Trusting another branch takes another federated credential.",
+              de: "Entra antwortet mit [[aadsts|AADSTS700213]]: Kein Federated Credential passt zu diesem Token. Ein Push auf feature/x ergibt ein anderes Subject. Genau darum geht es: Nur der Branch, dem man vertraut, kann deployen. Einem weiteren Branch zu vertrauen braucht einen weiteren Federated Credential.",
             },
         wire: response({
           status: "400 Bad Request",
           headers: { "Content-Type": "application/json" },
           body: json({
             error: "invalid_request",
-            error_description: `AADSTS70021: No matching federated identity record found for presented assertion. Assertion Issuer: '${GITHUB_ISSUER}'. Assertion Subject: '${run.subject}'. Assertion Audience: '${EXCHANGE_AUDIENCE}'.`,
+            error_description: `AADSTS700213: No matching federated identity record found for presented assertion subject '${run.subject}'. Assertion Issuer: '${GITHUB_ISSUER}'. Assertion Subject: '${run.subject}'. Assertion Audience: '${EXCHANGE_AUDIENCE}'.`,
           }),
         }),
         fields: [
           { name: "400 Bad Request", text: { en: "[[http|HTTP]] status: the request was refused, here because the proof does not fit any rule.", de: "[[http|HTTP]]-Status: Die Anfrage wurde abgelehnt, hier weil der Nachweis zu keiner Regel passt." } },
-          { name: "AADSTS70021", text: { en: "Entra's code for \"no matching federated credential\". The message lists issuer, subject and audience of the token, so you can compare them with the credential.", de: "Der Code von Entra für \"kein passender Federated Credential\". Die Meldung nennt Issuer, Subject und Audience des Tokens, damit man sie mit dem Credential vergleichen kann." } },
+          { name: "AADSTS700213", text: { en: "Entra's code for \"no federated credential matches the subject\". Entra names the field that does not match: 700211 issuer, 700212 audience, 700213 subject; older messages used AADSTS70021 for all three. Matching is exact and case-sensitive. The message lists issuer, subject and audience of the token, so you can compare them with the credential.", de: "Der Code von Entra für \"kein Federated Credential passt zum Subject\". Entra nennt das Feld, das nicht passt: 700211 Issuer, 700212 Audience, 700213 Subject; ältere Meldungen verwendeten AADSTS70021 für alle drei. Verglichen wird exakt, mit Gross- und Kleinschreibung. Die Meldung nennt Issuer, Subject und Audience des Tokens, damit man sie mit dem Credential vergleichen kann." } },
         ],
         achieved: { en: `A run for ${run.short.en} cannot deploy, although its GitHub token is perfectly valid.`, de: `Ein Lauf für ${run.short.de} kann nicht deployen, obwohl sein GitHub-Token völlig gültig ist.` },
         terms: ["aadsts"],

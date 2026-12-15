@@ -2,7 +2,7 @@
 // Mia's token A and exchanges it at Entra for token B, which is for Microsoft Graph and
 // still in Mia's name. Texts are { en, de }; [[id]] marks a glossary term.
 
-import { createSigningKey, signJwt, thumbprintSha1 } from "../engine/crypto";
+import { createSigningKey, signJwt, thumbprintSha256, randomString } from "../engine/crypto";
 import { WORLD, OPAQUE, nowSeconds, accessTokenLifetime } from "../engine/world";
 import { userAccessToken } from "../engine/tokens";
 import { formBody, request, response, json, short, enc } from "../engine/http";
@@ -23,7 +23,7 @@ const SUB_FOR_GRAPH = "hV4mQ8zL1cX7nB2pK9sT5wR0yF3gJ6dA-eUoN_iQtMb";
 async function graphAccessToken(key, { user, now, lifetime }) {
   const [given, family] = user.name.split(" ");
   const token = await signJwt(
-    { typ: "JWT", alg: "RS256", x5t: key.kid, kid: key.kid },
+    { typ: "JWT", nonce: randomString(32), alg: "RS256", x5t: key.kid, kid: key.kid },
     {
       aud: GRAPH,
       iss: WORLD.issuerV1,
@@ -57,10 +57,10 @@ async function graphAccessToken(key, { user, now, lifetime }) {
 
 // Client assertion (RFC 7523): a short JWT the API signs with its certificate's private
 // key to prove to Entra who it is. Entra checks it against the registered certificate.
-// Microsoft pairs RS256 with the SHA-1 thumbprint x5t (x5t#S256 goes with PS256).
+// PS256 with the SHA-256 thumbprint x5t#S256, as Microsoft documents client assertions.
 async function clientAssertion(certKey, thumbprint, now) {
   return signJwt(
-    { alg: "RS256", typ: "JWT", x5t: thumbprint },
+    { alg: "PS256", typ: "JWT", "x5t#S256": thumbprint },
     {
       aud: TOKEN_URL,
       iss: api.clientId,
@@ -112,8 +112,8 @@ const ASSERTION_NOTES = {
 };
 
 const GRAPH_VERIFY_NOTE = {
-  en: "Greyed out on purpose. Microsoft says tokens for Graph are meant for Graph alone: their format may change, and nobody else should validate them. The Expenses API just passes token B on; only Graph checks it.",
-  de: "Absichtlich ausgegraut. Laut Microsoft sind Tokens für Graph nur für Graph bestimmt: Ihr Format kann sich ändern, und niemand sonst soll sie prüfen. Die Expenses API reicht Token B nur weiter; prüfen tut es allein Graph.",
+  en: "Greyed out on purpose. Microsoft says tokens for Graph are meant for Graph alone: their format may change, and nobody else should validate them. The nonce in the header is one reason: Graph checks the signature in its own way, so a standard check by anyone else fails. The Expenses API just passes token B on; only Graph checks it.",
+  de: "Absichtlich ausgegraut. Laut Microsoft sind Tokens für Graph nur für Graph bestimmt: Ihr Format kann sich ändern, und niemand sonst soll sie prüfen. Die nonce im Header ist ein Grund dafür: Graph prüft die Signatur auf eigene Weise, eine gewöhnliche Prüfung durch andere schlägt fehl. Die Expenses API reicht Token B nur weiter; prüfen tut es allein Graph.",
 };
 
 const ERRORS = {
@@ -214,8 +214,8 @@ const flow = {
       de: "[[backend|Backends]], die Profil, Mails, Kalender oder Dateien der Person aus Graph lesen; [[api|APIs]], die mit der Identität der Person weitere interne APIs aufrufen. Verwandt mit dem Standard Token Exchange ([[rfc|RFC]] 8693), aber eine eigene Variante von Microsoft mit eigenen Parametern.",
     },
     crypto: {
-      en: "Token A and token B are [[jwt|JWTs]] signed by Entra with [[rs256|RS256]]. The [[api|API]] proves its identity with a [[client-assertion|client assertion]]: a JWT signed with the private key of its [[certificate]] ([[rfc|RFC]] 7523).",
-      de: "Token A und Token B sind [[jwt|JWTs]], von Entra mit [[rs256|RS256]] signiert. Die [[api|API]] weist sich mit einer [[client-assertion|Client Assertion]] aus: einem JWT, signiert mit dem privaten Schlüssel ihres [[certificate|Zertifikats]] ([[rfc|RFC]] 7523).",
+      en: "Token A and token B are [[jwt|JWTs]] signed by Entra with [[rs256|RS256]]. The [[api|API]] proves its identity with a [[client-assertion|client assertion]]: a JWT signed with [[ps256|PS256]] and the private key of its [[certificate]] ([[rfc|RFC]] 7523).",
+      de: "Token A und Token B sind [[jwt|JWTs]], von Entra mit [[rs256|RS256]] signiert. Die [[api|API]] weist sich mit einer [[client-assertion|Client Assertion]] aus: einem JWT, signiert mit [[ps256|PS256]] und dem privaten Schlüssel ihres [[certificate|Zertifikats]] ([[rfc|RFC]] 7523).",
     },
     libraries: {
       en: "Microsoft.Identity.Web (.NET, EnableTokenAcquisitionToCallDownstreamApi), @azure/msal-node (acquireTokenOnBehalfOf), [[msal|MSAL4J]] and MSAL Python.",
@@ -345,8 +345,8 @@ const flow = {
     const err = ERRORS[result];
     const now = nowSeconds();
     const key = ctx.keys.entra;
-    const certKey = await createSigningKey();
-    const thumbprint = await thumbprintSha1(certKey);
+    const certKey = await createSigningKey("PS256");
+    const thumbprint = await thumbprintSha256(certKey);
     const a = await userAccessToken(key, { user, now: now - 300 });
     const b = await graphAccessToken(key, { user, now, lifetime: accessTokenLifetime() });
     const assertion = await clientAssertion(certKey, thumbprint, now);

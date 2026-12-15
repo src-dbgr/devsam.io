@@ -74,8 +74,8 @@ const flow = {
       de: "Der Standardweg, wie sich eine Person bei einer App anmeldet und die App danach in ihrem Namen eine [[api|API]] aufruft. Die App sieht das Passwort nie. [[pkce|PKCE]] macht den Einmal-Code, der durch den Browser reist, für jeden wertlos, der ihn abfängt.",
     },
     when: {
-      en: "Every app with a user: [[spa|single-page apps]], mobile and desktop apps, server-rendered web apps. OAuth 2.1 requires [[pkce|PKCE]] for public clients and recommends it for all others.",
-      de: "Jede App mit Benutzer: [[spa|Single-Page-Apps]], Mobile- und Desktop-Apps, serverseitig gerenderte Web-Apps. OAuth 2.1 verlangt [[pkce|PKCE]] für Public Clients und empfiehlt es für alle anderen.",
+      en: "Every app with a user: [[spa|single-page apps]], mobile and desktop apps, server-rendered web apps. The OAuth 2.1 draft requires [[pkce|PKCE]] for every client, with one narrow exception for confidential clients that check the OpenID Connect nonce; [[rfc|RFC]] 9700 already requires it for public clients.",
+      de: "Jede App mit Benutzer: [[spa|Single-Page-Apps]], Mobile- und Desktop-Apps, serverseitig gerenderte Web-Apps. Der Entwurf von OAuth 2.1 verlangt [[pkce|PKCE]] für jeden Client, mit einer engen Ausnahme für Confidential Clients, die die OpenID-Connect-nonce prüfen; [[rfc|RFC]] 9700 verlangt es bereits für Public Clients.",
     },
     today: {
       en: "\"Sign in with Microsoft\" in nearly every company app connected to Entra ID. The same pattern runs at Google, Okta, Auth0 and Keycloak.",

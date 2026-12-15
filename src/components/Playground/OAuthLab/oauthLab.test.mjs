@@ -12,6 +12,7 @@ import {
   createSigningKey,
   signJwt,
   verifyJwt,
+  thumbprintSha256,
   decodeJwt,
   tamper,
 } from "./engine/crypto.js";
@@ -44,6 +45,19 @@ test("a signed JWT verifies, decodes, and fails after one changed character", as
   assert.equal(await verifyJwt(tamper(token), key.publicKey), false);
   const other = await createSigningKey();
   assert.equal(await verifyJwt(token, other.publicKey), false);
+});
+
+test("a PS256 client assertion key signs with RSA-PSS and has a SHA-256 thumbprint", async () => {
+  const key = await createSigningKey("PS256");
+  assert.equal(key.alg, "PS256");
+  const token = await signJwt({ alg: "PS256", typ: "JWT" }, { sub: "app" }, key);
+  assert.equal(decodeJwt(token).header.alg, "PS256");
+  assert.equal(await verifyJwt(token, key.publicKey), true);
+  assert.equal(await verifyJwt(tamper(token), key.publicKey), false);
+  const rsKey = await createSigningKey();
+  assert.equal(await verifyJwt(token, rsKey.publicKey), false);
+  const thumb = await thumbprintSha256(key);
+  assert.match(thumb, /^[A-Za-z0-9_-]{43}$/);
 });
 
 test("localize picks the language, falls back to English, keeps keys and functions", async () => {

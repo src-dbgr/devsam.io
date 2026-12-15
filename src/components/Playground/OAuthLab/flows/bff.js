@@ -2,7 +2,7 @@
 // (engine/glossary.js or GLOSSARY below). Same sign-in as flow 1, but a server-side BFF
 // holds the tokens and the browser only gets a session cookie.
 
-import { createPkce, createSigningKey, randomString, signJwt, thumbprintSha1 } from "../engine/crypto";
+import { createPkce, createSigningKey, randomString, signJwt, thumbprintSha256 } from "../engine/crypto";
 import { WORLD, nowSeconds } from "../engine/world";
 import { idToken, userAccessToken, opaqueRefreshToken, authorizationCode } from "../engine/tokens";
 import { urlWithParams, formBody, request, response, json, short, enc } from "../engine/http";
@@ -117,8 +117,8 @@ const flow = {
       de: "Web-Apps mit eigenem Server (ASP.NET Core, Spring Boot, Node.js), die Benutzer mit einer [[cookie|Cookie]]-Session anmelden, und eigene [[bff|BFF]]-Komponenten vor Single-Page-Apps.",
     },
     crypto: {
-      en: "As in flow 1: [[pkce|PKCE]] with [[sha256|SHA-256]], tokens signed with [[rs256|RS256]]. New: the [[bff|BFF]] proves who it is with a [[client-assertion|client assertion]], a [[jwt|JWT]] signed with the private key of its [[certificate]]. The [[cookie|cookie]] holds only a random session ID.",
-      de: "Wie in Ablauf 1: [[pkce|PKCE]] mit [[sha256|SHA-256]], Tokens mit [[rs256|RS256]] signiert. Neu: Das [[bff|BFF]] weist sich mit einer [[client-assertion|Client Assertion]] aus, einem [[jwt|JWT]], signiert mit dem privaten Schlüssel seines [[certificate|Zertifikats]]. Das [[cookie|Cookie]] enthält nur eine zufällige Session-ID.",
+      en: "As in flow 1: [[pkce|PKCE]] with [[sha256|SHA-256]], tokens signed with [[rs256|RS256]]. New: the [[bff|BFF]] proves who it is with a [[client-assertion|client assertion]], a [[jwt|JWT]] signed with [[ps256|PS256]] and the private key of its [[certificate]]. The [[cookie|cookie]] holds only a random session ID.",
+      de: "Wie in Ablauf 1: [[pkce|PKCE]] mit [[sha256|SHA-256]], Tokens mit [[rs256|RS256]] signiert. Neu: Das [[bff|BFF]] weist sich mit einer [[client-assertion|Client Assertion]] aus, einem [[jwt|JWT]], signiert mit [[ps256|PS256]] und dem privaten Schlüssel seines [[certificate|Zertifikats]]. Das [[cookie|Cookie]] enthält nur eine zufällige Session-ID.",
     },
     libraries: {
       en: "@azure/msal-node (Node.js), Microsoft.Identity.Web (.NET), Spring Security OAuth2 Client (Java), Duende [[bff|BFF]] (.NET), openid-client (Node.js).",
@@ -134,7 +134,7 @@ const flow = {
       { en: "The [[bff|BFF]] redeems the code server to server, with [[pkce|PKCE]] and with proof of its own identity (a [[certificate]]).", de: "Das [[bff|BFF]] löst den Code von Server zu Server ein, mit [[pkce|PKCE]] und mit einem Nachweis seiner eigenen Identität (einem [[certificate|Zertifikat]])." },
       { en: "New step: the [[bff|BFF]] sets an [[httponly|HttpOnly]] [[session]] [[cookie|cookie]]. The tokens stay in the BFF's memory on the server.", de: "Neuer Schritt: Das [[bff|BFF]] setzt ein [[httponly|HttpOnly]]-[[session|Session]]-Cookie. Die Tokens bleiben im Speicher des BFF auf dem Server." },
       { en: "The browser calls the [[bff|BFF]] with the [[cookie|cookie]]; the BFF calls the [[api|API]] with the [[bearer|bearer token]].", de: "Der Browser ruft das [[bff|BFF]] mit dem [[cookie|Cookie]] auf; das BFF ruft die [[api|API]] mit dem [[bearer|Bearer Token]] auf." },
-      { en: "The [[bff|BFF]] renews tokens itself. As a confidential client it gets [[refresh-token|refresh tokens]] that last 90 days instead of 24 hours.", de: "Das [[bff|BFF]] erneuert Tokens selbst. Als Confidential Client bekommt es [[refresh-token|Refresh Tokens]], die 90 Tage statt 24 Stunden gelten." },
+      { en: "The [[bff|BFF]] renews tokens itself. As a confidential client it gets [[refresh-token|refresh tokens]] without the fixed 24-hour end of a [[spa|SPA]]; they expire only after 90 days without use.", de: "Das [[bff|BFF]] erneuert Tokens selbst. Als Confidential Client bekommt es [[refresh-token|Refresh Tokens]] ohne das feste 24-Stunden-Ende einer [[spa|SPA]]; sie verfallen erst nach 90 Tagen ohne Nutzung." },
     ],
   },
 
@@ -238,10 +238,10 @@ const flow = {
     // The BFF's certificate. Only the key pair is real; the thumbprint stands in for the
     // SHA-1 hash of the certificate, which Entra knows from the upload.
     const certKey = await createSigningKey();
-    // RS256 goes with the SHA-1 thumbprint x5t (Microsoft pairs x5t#S256 with PS256).
-    // Signed without kid: Entra finds the certificate through x5t.
+    // PS256 with the SHA-256 thumbprint x5t#S256, as Microsoft documents client assertions.
+    // Signed without kid: Entra finds the certificate through x5t#S256.
     const assertion = await signJwt(
-      { alg: "RS256", typ: "JWT", x5t: await thumbprintSha1(certKey) },
+      { alg: "PS256", typ: "JWT", "x5t#S256": await thumbprintSha256(certKey) },
       {
         aud: TOKEN_ENDPOINT,
         iss: BFF.clientId,
@@ -501,7 +501,7 @@ const flow = {
         { name: "code_verifier", text: { en: "The [[pkce|PKCE]] secret, revealed for the first time.", de: "Das [[pkce|PKCE]]-Geheimnis, zum ersten Mal offengelegt." } },
         { name: "client_assertion_type", text: { en: "Says what follows: a [[jwt|JWT]] that proves the client's identity (jwt-bearer).", de: "Sagt, was folgt: ein [[jwt|JWT]], das die Identität des Clients beweist (jwt-bearer)." } },
         { name: "client_assertion", text: { en: "The signed [[jwt|JWT]] itself. A [[client-secret|client secret]] would go here instead as client_secret=…, a password that could be copied.", de: "Das signierte [[jwt|JWT]] selbst. Ein [[client-secret|Client Secret]] stünde stattdessen als client_secret=… hier, ein Passwort, das man kopieren könnte." } },
-        { name: { en: "no Origin header", de: "kein Origin-Header" }, text: { en: "Browsers add Origin to requests from JavaScript. Its absence shows: this request comes from a server.", de: "Browser fügen Anfragen aus JavaScript den Origin-Header an. Dass er fehlt, zeigt: Diese Anfrage kommt von einem Server." } },
+        { name: { en: "no Origin header", de: "kein Origin-Header" }, text: { en: "Browsers add Origin to requests from JavaScript. Entra uses it for one rule: a code issued to a [[spa|SPA]] redirect must be redeemed with Origin, a confidential client's without. Its absence proves nothing about the sender, since any non-browser client can leave it out.", de: "Browser fügen Anfragen aus JavaScript den Origin-Header an. Entra nutzt ihn für eine Regel: Ein Code für eine [[spa|SPA]]-Adresse muss mit Origin eingelöst werden, jener eines Confidential Clients ohne. Über den Absender beweist das Fehlen nichts, denn jeder Client ausserhalb eines Browsers kann ihn weglassen." } },
       ],
       achieved: { en: "Entra receives the code with both proofs: the [[pkce|PKCE]] secret and a signed assertion.", de: "Entra erhält den Code mit beiden Nachweisen: dem [[pkce|PKCE]]-Geheimnis und einer signierten Assertion." },
       terms: ["token-endpoint", "back-channel", "client-assertion", "certificate"],
@@ -515,14 +515,14 @@ const flow = {
       label: { en: "check assertion and PKCE", de: "Assertion und PKCE prüfen" },
       title: { en: "Entra checks the assertion against the uploaded certificate, then the [[pkce|PKCE]] secret.", de: "Entra prüft die Assertion gegen das hochgeladene Zertifikat, danach das [[pkce|PKCE]]-Geheimnis." },
       detail: {
-        en: "The header field x5t names the certificate. Entra checks the [[signature]] with its public key, then that aud is its own [[token-endpoint|token endpoint]] and exp has not passed. Then it [[hash|hashes]] the verifier and compares the result with the challenge it stored at the start. A [[client-secret|client secret]] would also work (the token would then say azpacr 1), but a secret is a password that can leak; the private key never leaves the [[bff|BFF]].",
-        de: "Das Header-Feld x5t nennt das Zertifikat. Entra prüft die [[signature|Signatur]] mit dessen öffentlichem Schlüssel, dann ob aud der eigene Token-Endpunkt ist und exp nicht überschritten. Danach hasht Entra den Verifier und vergleicht das Ergebnis mit der Challenge, die es beim Start gespeichert hat. Ein [[client-secret|Client Secret]] ginge auch (im Token stünde dann azpacr 1), aber ein Secret ist ein Passwort, das durchsickern kann; der private Schlüssel verlässt das [[bff|BFF]] nie.",
+        en: "The header field x5t#S256 names the certificate. Entra checks the [[signature]] with its public key, then that aud is its own [[token-endpoint|token endpoint]] and exp has not passed. Then it [[hash|hashes]] the verifier and compares the result with the challenge it stored at the start. A [[client-secret|client secret]] would also work (the token would then say azpacr 1), but a secret is a password that can leak; the private key never leaves the [[bff|BFF]].",
+        de: "Das Header-Feld x5t#S256 nennt das Zertifikat. Entra prüft die [[signature|Signatur]] mit dessen öffentlichem Schlüssel, dann ob aud der eigene Token-Endpunkt ist und exp nicht überschritten. Danach hasht Entra den Verifier und vergleicht das Ergebnis mit der Challenge, die es beim Start gespeichert hat. Ein [[client-secret|Client Secret]] ginge auch (im Token stünde dann azpacr 1), aber ein Secret ist ein Passwort, das durchsickern kann; der private Schlüssel verlässt das [[bff|BFF]] nie.",
       },
       widget: "pkce-verify",
       pkce,
       pkceHolder: { en: "the [[bff|BFF]]", de: "dem [[bff|BFF]]" },
       fields: [
-        { name: "x5t", text: { en: "SHA-1 [[hash|fingerprint]] of the certificate that signed the assertion. Entra uses it to pick the right one of the [[bff|BFF]]'s registered certificates. With [[rs256|RS256]] Microsoft uses x5t; the [[sha256|SHA-256]] variant x5t#S256 goes with [[ps256|PS256]] signatures.", de: "SHA-1-Fingerabdruck des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate des [[bff|BFF]]. Bei [[rs256|RS256]] verwendet Microsoft x5t; die [[sha256|SHA-256]]-Variante x5t#S256 gehört zu [[ps256|PS256]]-Signaturen." } },
+        { name: "x5t#S256", text: { en: "[[sha256|SHA-256]] [[hash|fingerprint]] of the certificate that signed the assertion. Entra uses it to pick the right one of the [[bff|BFF]]'s registered certificates. The assertion is signed with [[ps256|PS256]], as Microsoft documents it; older examples use RS256 with the SHA-1 thumbprint x5t.", de: "[[sha256|SHA-256]]-Fingerabdruck des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate des [[bff|BFF]]. Die Assertion ist mit [[ps256|PS256]] signiert, wie Microsoft es dokumentiert; ältere Beispiele verwenden RS256 mit dem SHA-1-Thumbprint x5t." } },
         { name: "iss = sub = client_id", text: { en: "The [[bff|BFF]] speaks about itself: issuer and subject are its own client ID.", de: "Das [[bff|BFF]] spricht über sich selbst: Aussteller und Subjekt sind seine eigene Client-ID." } },
         { name: "aud", text: { en: "Must be Entra's [[token-endpoint|token endpoint]], so the assertion cannot be used elsewhere.", de: "Muss der Token-Endpunkt von Entra sein, damit die Assertion nirgends sonst taugt." } },
         { name: "jti, exp", text: { en: "A unique ID and a short lifetime. A copied assertion is only useful at Entra's [[token-endpoint|token endpoint]] (aud) and only until exp; a server may use jti to notice that one arrives twice.", de: "Eine eindeutige ID und eine kurze Lebensdauer. Eine kopierte Assertion taugt nur am Token-Endpunkt von Entra (aud) und nur bis exp; ein Server darf jti nutzen, um zu erkennen, dass eine zweimal ankommt." } },
@@ -570,7 +570,7 @@ const flow = {
       tokens: [
         { label: ID_LABEL, kind: "jwt", value: id, audience: FOR_BFF, notes: ID_TOKEN_NOTES },
         { label: "Access token", kind: "jwt", value: at.token, audience: FOR_API, notes: ACCESS_TOKEN_NOTES, highlight: ["azp", "azpacr"] },
-        { label: "Refresh token", kind: "opaque", value: rt, note: { en: "Opaque, never parse it. For a confidential client it is valid for 90 days and is replaced each time it is used.", de: "Undurchsichtig, nie auswerten. Für einen Confidential Client 90 Tage gültig; bei jeder Nutzung wird es ersetzt." } },
+        { label: "Refresh token", kind: "opaque", value: rt, note: { en: "Opaque, never parse it. For a confidential client it has no fixed end: it expires after 90 days without use and is replaced each time it is used.", de: "Undurchsichtig, nie auswerten. Für einen Confidential Client ohne festes Ende: Es verfällt nach 90 Tagen ohne Nutzung, und bei jeder Nutzung wird es ersetzt." } },
       ],
     });
     add({
