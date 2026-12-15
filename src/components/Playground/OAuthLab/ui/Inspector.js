@@ -98,28 +98,15 @@ function Fields({ fields }) {
 // Tabs for the side-by-side view, so the step fits next to the overview
 // without a scrolling box. All panes stay mounted (results such as a computed
 // hash survive a tab switch); only the active one is shown. Hidden panes are
-// skipped; an unavailable tab falls back to the first one. Arrow keys, Home and
-// End move between tabs (ARIA tabs pattern).
+// skipped; an unavailable tab falls back to the first one. Arrow keys stay with
+// the step navigation, so every tab is its own Tab stop.
 function Tabs({ tab, onTab, panes }) {
   const shown = panes.filter((p) => !p.hidden);
   const active = shown.find((p) => p.id === tab) || shown[0];
   const base = useId();
-  const onKey = (e) => {
-    const i = shown.findIndex((p) => p.id === active.id);
-    const next =
-      e.key === "ArrowRight" ? (i + 1) % shown.length
-      : e.key === "ArrowLeft" ? (i - 1 + shown.length) % shown.length
-      : e.key === "Home" ? 0
-      : e.key === "End" ? shown.length - 1
-      : -1;
-    if (next < 0) return;
-    e.preventDefault();
-    onTab(shown[next].id);
-    document.getElementById(`${base}-tab-${shown[next].id}`)?.focus();
-  };
   return (
     <div className={styles.tabs}>
-      <div role="tablist" className={styles.tabList} onKeyDown={onKey}>
+      <div role="tablist" className={styles.tabList}>
         {shown.map((p) => (
           <button
             key={p.id}
@@ -128,7 +115,6 @@ function Tabs({ tab, onTab, panes }) {
             id={`${base}-tab-${p.id}`}
             aria-selected={p.id === active.id}
             aria-controls={`${base}-panel-${p.id}`}
-            tabIndex={p.id === active.id ? 0 : -1}
             className={styles.tab}
             onClick={() => onTab(p.id)}
           >
