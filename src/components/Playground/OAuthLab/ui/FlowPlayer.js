@@ -159,12 +159,21 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
   const current = Math.min(step, Math.max(total - 1, 0));
   const go = useCallback((i) => onStep(Math.max(0, Math.min(total - 1, i))), [onStep, total]);
 
-  const onKey = (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
-    if (e.target.closest("button[aria-pressed], [role=tab], pre, input, [role=dialog]")) return;
-    if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
-  };
+  // Arrow keys step through the flow wherever the focus is on the page: also
+  // after a click elsewhere, or when the step card was rebuilt and focus fell
+  // back to the page. Text fields, open popups and code blocks keep their keys.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest("input, textarea, select, [contenteditable=''], [contenteditable=true], pre, [role=dialog]")) return;
+      e.preventDefault();
+      go(current + (e.key === "ArrowRight" ? 1 : -1));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [go, current]);
 
   const parties = useMemo(() => (built ? rawFlow.parties(built.values) : []), [rawFlow, built]);
 
@@ -183,7 +192,7 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
   return (
     <GlossaryContext.Provider value={flow.glossary || {}}>
       {/* Arrow keys move through the steps while focus is inside the player. */}
-      <div className={styles.player} onKeyDown={onKey}>
+      <div className={styles.player}>
         <Options flow={flow} values={values} onChange={onOption} />
         <Progress flow={flow} steps={steps} current={current} />
         {/* Side by side (wide screens, on request): the overview on the left, the
