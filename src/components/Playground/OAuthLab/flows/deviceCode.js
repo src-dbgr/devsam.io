@@ -19,7 +19,8 @@ const VERIFICATION_URI = "https://microsoft.com/devicelogin";
 const INTERVAL = 5;
 const EXPIRES_IN = 900;
 
-// Short, easy to type, no look-alike characters (no 0/O, 1/I).
+// Format follows the script and RFC 8628's example (short, with a hyphen); Entra's own codes
+// look a little different. Short, easy to type, no look-alike characters (no 0/O, 1/I).
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function makeUserCode() {
   const chars = [...randomBytes(6)].map((b) => ALPHABET[b % ALPHABET.length]);
@@ -30,7 +31,7 @@ const makeDeviceCode = () => `DAQABIQEAAAD${randomString(96)}`;
 
 const ACCESS_TOKEN_NOTES = {
   aud: "The Expenses API's client ID. The API rejects tokens with any other audience.",
-  azp: "The client ID of the Expenses CLI: the app that started the device flow. Whoever ran the CLI receives this token.",
+  azp: "The client ID of the Expenses CLI: the app that started the device flow. Whoever started the device flow with this client ID receives this token.",
   azpacr: "0: the CLI is a public client and proved nothing about itself. Holding the device_code was enough.",
   scp: "The delegated permission: call the API as Mia.",
   roles: "Mia is in the approvers group, so the API will let her (and whoever holds this token) approve.",
@@ -119,20 +120,20 @@ const flow = {
       id: "signin",
       title: "Sign in on another device",
       checkpoint: {
-        have: "Mia has signed in on her phone and confirmed the code. The device that started the flow is still waiting.",
+        have: "The code has reached a person. What she does on her phone decides whether the waiting device ever gets tokens.",
         secured: [
-          "The password was never typed on the device without a browser.",
-          "Entra has verified who signed in, with MFA where policies require it.",
+          "A password is only ever typed on a device with a real browser, never on the waiting device.",
+          "The waiting device gets nothing until someone signs in and confirms the code.",
         ],
-        missing: "The waiting device has no tokens yet.",
+        missing: "Tokens for the waiting device.",
       },
     },
     {
       id: "tokens",
       title: "Get tokens",
       checkpoint: {
-        have: "The device that started the flow holds an access token and a refresh token for Mia.",
-        secured: ["Tokens went only to whoever holds the secret device_code."],
+        have: "The waiting device got Entra's final answer: tokens if the sign-in was confirmed, an error otherwise.",
+        secured: ["Tokens only ever go to whoever holds the secret device_code."],
         missing: "The API call. And one gap remains: nothing proves that the person who entered the code started the flow herself.",
       },
     },
@@ -214,6 +215,7 @@ const flow = {
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: formBody({ client_id: CLI.clientId, scope: enc(SCOPES) }),
         }),
+        wireNote: "Line breaks added for readability.",
         reaction: "Entra cannot tell an attacker from a real user here: nobody has signed in yet.",
         achieved: "The attacker has started a perfectly normal flow.",
         terms: ["device-flow", "device-code-phishing"],
@@ -249,7 +251,7 @@ const flow = {
           body: formBody({ client_id: CLI.clientId, scope: enc(SCOPES) }),
         }),
         wireNote: "Line breaks added for readability.",
-        reaction: "Entra checks that the app exists, allows public client flows and may ask for these scopes.",
+        reaction: "Entra checks that the app exists and may ask for these scopes. That the app allows public client flows is enforced when the code is redeemed at the token endpoint.",
         achieved: "Entra knows which app wants which permissions, for whoever will sign in.",
         terms: ["device-flow", "public-client-flows", "scope"],
       });
@@ -372,6 +374,7 @@ const flow = {
         title: "After 15 minutes the CLI polls one last time.",
         detail: "Same request as before.",
         wire: pollRequest(),
+        wireNote: "Line breaks added for readability.",
         achieved: "Entra checks the age of the device_code.",
       });
       add({
@@ -384,7 +387,7 @@ const flow = {
         title: "Entra answers expired_token: the codes are dead. The CLI stops and must start over.",
         detail: "Both the device_code and the user_code are now worthless. The short lifetime also limits phishing: an attacker's code must be used within 15 minutes.",
         wire: errorResponse("expired_token", "AADSTS70019: Verification code expired."),
-        achieved: "The flow ended without tokens; the unused codes cannot be used any more.",
+        achieved: "Entra turned the expired code away; the flow ended without tokens.",
         outcome: "error",
         end: true,
       });
@@ -429,6 +432,7 @@ const flow = {
       title: `${devName} polls again while Mia is still busy on the phone.`,
       detail: `${INTERVAL} seconds have passed. The answer is the same as before: authorization_pending.`,
       wire: pollRequest(),
+      wireNote: "Line breaks added for readability.",
       achieved: "Still waiting.",
     });
     add({
@@ -442,8 +446,8 @@ const flow = {
       detail: phishing
         ? `This is the moment to stop: Mia is not sitting at any device that showed her this code. But the question is reasonable, the page is genuine, and she does use the expense system, so she continues.`
         : "Entra names the app that started the flow. Mia did start it herself a minute ago in her terminal, so she continues and signs in.",
-      wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: `<!-- Entra ID: \"Are you trying to sign in to ${CLI.name}?\" Continue / Cancel, then sign-in -->` }),
-      wireNote: "Simplified.",
+      wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: `<!-- Entra ID: \"Are you trying to sign in to ${CLI.name}?\" Continue / Cancel -->` }),
+      wireNote: "Simplified. Depending on the account and session, Entra may show this question before or after the sign-in.",
       achieved: "Mia sees which app is asking for her account.",
       terms: phishing ? ["device-code-phishing"] : undefined,
       outcome: phishing ? "error" : undefined,
@@ -472,6 +476,7 @@ const flow = {
         title: "The CLI polls again.",
         detail: "It does not know yet what happened on the phone.",
         wire: pollRequest(),
+        wireNote: "Line breaks added for readability.",
         achieved: "Entra has an answer this time.",
       });
       add({
@@ -482,7 +487,7 @@ const flow = {
         channel: "back",
         label: "400 authorization_declined",
         title: "Entra answers authorization_declined. The CLI stops polling and reports that the sign-in was cancelled.",
-        detail: "The device_code is now worthless.",
+        detail: "The device_code is now worthless. RFC 8628 calls this error access_denied; Entra uses authorization_declined.",
         wire: errorResponse("authorization_declined", "The end user denied the authorization request."),
         wireNote: "error_description simplified.",
         achieved: "The flow ended without tokens, by Mia's decision.",
@@ -534,7 +539,7 @@ const flow = {
         label: "error AADSTS530036",
         title: "Mia sees an error on her phone. The CLI never gets tokens.",
         detail: "The policy blocks the flow for every attacker too, which is why companies use it. Exceptions go to the few people and devices that really need the device code flow. The CLI's polling ends with an error or when the code expires.",
-        wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: "AADSTS530036: Access has been blocked by Conditional Access policies. The access policy does not allow token issuance." }),
+        wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: "AADSTS530036: Access has been blocked by Conditional Access policies." }),
         wireNote: "Error text simplified.",
         achieved: "The device code flow is closed for this tenant, for Mia and for any attacker.",
         outcome: "error",
@@ -580,6 +585,7 @@ const flow = {
       title: `${devName} polls again, with the same request as before.`,
       detail: "Only the device_code connects this request with Mia's sign-in on the phone.",
       wire: pollRequest(),
+      wireNote: "Line breaks added for readability.",
       achieved: "Entra receives the approved device_code.",
     });
     add({
