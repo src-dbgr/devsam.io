@@ -62,6 +62,12 @@ function Intro({ flow }) {
           </div>
         ))}
       </dl>
+      {flow.intro.box && (
+        <div className={`${styles.achieved} ${styles.introBox}`}>
+          <Info size={18} aria-hidden="true" />
+          <p><strong>{flow.intro.box.title}.</strong> {flow.intro.box.text}</p>
+        </div>
+      )}
       {flow.compare && (
         <div className={styles.checkpoint}>
           <p className={styles.checkpointTitle}>{flow.compare.title}</p>

@@ -147,6 +147,10 @@
   margin-top: 1rem;
 }
 
+.introBox {
+  margin-top: 1rem;
+}
+
 .setup summary,
 .glossary summary {
   cursor: pointer;
