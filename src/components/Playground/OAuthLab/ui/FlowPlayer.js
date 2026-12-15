@@ -132,6 +132,8 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
   // systems on screen always match the steps while a new build is running.
   const [built, setBuilt] = useState(null);
   const [failed, setFailed] = useState(false);
+  // Selected tab in the side-by-side view; kept while stepping.
+  const [tab, setTab] = useState("what");
 
   useEffect(() => {
     let alive = true;
@@ -159,7 +161,7 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
 
   const onKey = (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
-    if (e.target.closest("button[aria-pressed], pre, input, [role=dialog]")) return;
+    if (e.target.closest("button[aria-pressed], [role=tab], pre, input, [role=dialog]")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
   };
@@ -198,21 +200,42 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
           </div>
           <div className={wide ? styles.splitRight : undefined}>
             <p className={`${styles.sideTitle} ${styles.detailHead}`}>{t("stepInDetail", { n: current + 1 })}</p>
-            <div className={styles.stage}>
-              <SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />
-              <Checklist flow={flow} steps={steps} current={current} />
-            </div>
-            <Inspector
-              key={current}
-              step={s}
-              index={current}
-              total={total}
-              phase={phase}
-              isPhaseEnd={isPhaseEnd}
-              flow={flow}
-              steps={steps}
-              ctx={ctx}
-            />
+            {wide ? (
+              <Inspector
+                key={current}
+                step={s}
+                index={current}
+                total={total}
+                phase={phase}
+                isPhaseEnd={isPhaseEnd}
+                flow={flow}
+                steps={steps}
+                ctx={ctx}
+                tabbed
+                tab={tab}
+                onTab={setTab}
+                mapSlot={<SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />}
+                checklistSlot={<Checklist flow={flow} steps={steps} current={current} />}
+              />
+            ) : (
+              <>
+                <div className={styles.stage}>
+                  <SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />
+                  <Checklist flow={flow} steps={steps} current={current} />
+                </div>
+                <Inspector
+                  key={current}
+                  step={s}
+                  index={current}
+                  total={total}
+                  phase={phase}
+                  isPhaseEnd={isPhaseEnd}
+                  flow={flow}
+                  steps={steps}
+                  ctx={ctx}
+                />
+              </>
+            )}
           </div>
         </div>
         <StepNav current={current} total={total} go={go} sticky title={plain(s.label)} />

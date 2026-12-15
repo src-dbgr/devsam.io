@@ -66,6 +66,7 @@ export function SignatureCheck({ token, publicKey, issuer = "Entra ID" }) {
   };
   return (
     <div className={styles.sigCheck}>
+      <p className={styles.widgetExplain}><Rich text={t("sigExplain")} /></p>
       <div className={styles.sigButtons}>
         <button type="button" className={styles.pill} onClick={() => run(false)}>
           {t("verifyWith", { issuer: plain(issuer) })}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { ArrowRight, CircleCheck, ShieldCheck } from "lucide-react";
 import { localize, useLocale, useT } from "../../../../i18n";
 import { sha256B64url } from "../engine/crypto";
@@ -26,6 +26,7 @@ function PkceWidget({ pkce, server, holder }) {
         <dt>{server ? t("pkceChallengeLabelServer") : t("pkceChallengeLabel")}</dt>
         <dd className={styles.mono}>{pkce.challenge}</dd>
       </dl>
+      <p className={styles.widgetExplain}><Rich text={server ? t("pkceExplainServer") : t("pkceExplain")} /></p>
       <button type="button" className={styles.pill} onClick={compute}>
         {t("pkceCompute")}
       </button>
@@ -94,6 +95,38 @@ function Fields({ fields }) {
   );
 }
 
+// Tabs for the side-by-side view, so the step fits next to the overview
+// without a scrolling box. Hidden panes are skipped; an unavailable tab falls
+// back to the first one.
+function Tabs({ tab, onTab, panes }) {
+  const shown = panes.filter((p) => !p.hidden);
+  const active = shown.find((p) => p.id === tab) || shown[0];
+  const base = useId();
+  return (
+    <div className={styles.tabs}>
+      <div role="tablist" className={styles.tabList}>
+        {shown.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="tab"
+            id={`${base}-${p.id}`}
+            aria-selected={p.id === active.id}
+            aria-controls={`${base}-panel`}
+            className={styles.tab}
+            onClick={() => onTab(p.id)}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-${active.id}`} className={styles.tabPanel}>
+        {active.body}
+      </div>
+    </div>
+  );
+}
+
 export function Checkpoint({ phase, flowEnd }) {
   const t = useT(MESSAGES);
   if (!phase?.checkpoint) return null;
@@ -128,13 +161,102 @@ export function FlowSummary({ flow, steps }) {
   );
 }
 
-export default function Inspector({ step, index, total, phase, isPhaseEnd, flow, steps, ctx }) {
+export default function Inspector({ step, index, total, phase, isPhaseEnd, flow, steps, ctx, tabbed, tab, onTab, mapSlot, checklistSlot }) {
   const t = useT(MESSAGES);
   const party = useParty();
   const from = party(step.from);
   const to = party(step.to);
   const via = step.via ? party(step.via) : null;
   const entraKey = ctx.keys.entra;
+  const [tokenIndex, setTokenIndex] = useState(0);
+
+  const what = (
+    <>
+      <p className={styles.sideTitle}>{t("whatHappens")}</p>
+      <p className={styles.text}><Rich text={step.detail} /></p>
+      {step.reaction && (
+        <>
+          <p className={styles.sideTitle}>{t("howReacts", { name: step.kind === "internal" ? from.name : to.name })}</p>
+          <p className={styles.text}><Rich text={step.reaction} /></p>
+        </>
+      )}
+      <div className={styles.achieved}>
+        <CircleCheck size={18} aria-hidden="true" />
+        <p><strong>{t("achieved")}</strong> <Rich text={step.achieved} /></p>
+      </div>
+      <Terms ids={step.terms} />
+    </>
+  );
+
+  const hasWire = Boolean(step.wire || step.fields?.length || step.widget);
+  const wire = (
+    <>
+      {step.wire && (
+        <>
+          {!tabbed && (
+            <p className={styles.sideTitle}>
+              {step.kind === "internal" ? t("state") : t("onTheWire")}
+              {step.carries && <span className={styles.carries}> {t("carries")} {plain(step.carries)}</span>}
+            </p>
+          )}
+          <pre className={styles.wire} tabIndex={0}>{step.wire}</pre>
+          {step.wireNote && <p className={styles.note}><Rich text={step.wireNote} /></p>}
+        </>
+      )}
+      <Fields fields={step.fields} />
+      {step.widget === "pkce" && <PkceWidget pkce={step.pkce} holder={step.pkceHolder} />}
+      {step.widget === "pkce-verify" && <PkceWidget pkce={step.pkce} holder={step.pkceHolder} server />}
+      {step.widget === "jwks" && <JwksWidget jwk={(step.key || entraKey).jwk} />}
+      {step.widget === "verify" && !step.tokens?.length && (
+        <SignatureCheck token={step.verifyToken} publicKey={(step.key || entraKey).publicKey} issuer={step.issuer} />
+      )}
+    </>
+  );
+
+  // In the tabbed view one token at a time (except side-by-side comparisons),
+  // so the tab stays within the overview's height.
+  const pickable = tabbed && !step.compareTokens && step.tokens?.length > 1;
+  const shownTokens = pickable ? [step.tokens[Math.min(tokenIndex, step.tokens.length - 1)]] : step.tokens;
+  const tokens = step.tokens?.length > 0 && (
+    <>
+    {pickable && (
+      <div className={styles.presets} role="group" aria-label={t("tabTokens", { n: step.tokens.length })}>
+        {step.tokens.map((tk, i) => (
+          <button key={i} type="button" className={styles.preset} aria-pressed={i === tokenIndex} onClick={() => setTokenIndex(i)}>
+            {plain(tk.label)}
+          </button>
+        ))}
+      </div>
+    )}
+    <div className={`${styles.tokens} ${step.compareTokens ? styles.tokensCompare : ""}`}>
+      {shownTokens.map((tk) =>
+        tk.kind === "jwt" ? (
+          <JwtViewer
+            key={step.compareTokens ? `compare-${tk.label}` : tk.label}
+            label={tk.label}
+            audience={tk.audience}
+            value={tk.value}
+            notes={tk.notes}
+            highlight={tk.highlight}
+            publicKey={(tk.key || entraKey).publicKey}
+            issuer={tk.issuer}
+            verifyNote={tk.verifyNote}
+            hideEncoded={step.compareTokens || tabbed}
+          />
+        ) : (
+          <OpaqueValue key={tk.label} label={tk.label} value={tk.value} note={tk.note} />
+        )
+      )}
+    </div>
+    </>
+  );
+
+  const phaseEnd = (
+    <>
+      {isPhaseEnd && <Checkpoint phase={phase} flowEnd={step.end} />}
+      {step.end && <FlowSummary flow={flow} steps={steps} />}
+    </>
+  );
 
   return (
     <section className={styles.inspector} aria-label={t("stepDetails", { n: index + 1 })}>
@@ -157,69 +279,28 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
         )}
       </div>
       <p className={`${styles.stepTitle} ${step.outcome ? styles[step.outcome] || "" : ""}`}><Rich text={step.title} /></p>
-
-      <div className={styles.inspectorGrid}>
-        <div>
-          <p className={styles.sideTitle}>{t("whatHappens")}</p>
-          <p className={styles.text}><Rich text={step.detail} /></p>
-          {step.reaction && (
-            <>
-              <p className={styles.sideTitle}>{t("howReacts", { name: step.kind === "internal" ? from.name : to.name })}</p>
-              <p className={styles.text}><Rich text={step.reaction} /></p>
-            </>
-          )}
-          <div className={styles.achieved}>
-            <CircleCheck size={18} aria-hidden="true" />
-            <p><strong>{t("achieved")}</strong> <Rich text={step.achieved} /></p>
+      {tabbed ? (
+        <Tabs
+          tab={tab}
+          onTab={onTab}
+          panes={[
+            { id: "what", label: t("tabWhat"), body: <>{what}{phaseEnd}</> },
+            { id: "map", label: t("tabMap"), body: mapSlot },
+            { id: "wire", label: step.kind === "internal" ? t("state") : t("onTheWire"), body: wire, hidden: !hasWire },
+            { id: "tokens", label: t("tabTokens", { n: step.tokens?.length || 0 }), body: tokens, hidden: !step.tokens?.length },
+            { id: "secured", label: t("securedSoFar"), body: checklistSlot },
+          ]}
+        />
+      ) : (
+        <>
+          <div className={styles.inspectorGrid}>
+            <div>{what}</div>
+            <div>{wire}</div>
           </div>
-          <Terms ids={step.terms} />
-        </div>
-        <div>
-          {step.wire && (
-            <>
-              <p className={styles.sideTitle}>
-                {step.kind === "internal" ? t("state") : t("onTheWire")}
-                {step.carries && <span className={styles.carries}> {t("carries")} {plain(step.carries)}</span>}
-              </p>
-              <pre className={styles.wire} tabIndex={0}>{step.wire}</pre>
-              {step.wireNote && <p className={styles.note}><Rich text={step.wireNote} /></p>}
-            </>
-          )}
-          <Fields fields={step.fields} />
-          {step.widget === "pkce" && <PkceWidget pkce={step.pkce} holder={step.pkceHolder} />}
-          {step.widget === "pkce-verify" && <PkceWidget pkce={step.pkce} holder={step.pkceHolder} server />}
-          {step.widget === "jwks" && <JwksWidget jwk={(step.key || entraKey).jwk} />}
-          {step.widget === "verify" && !step.tokens?.length && (
-            <SignatureCheck token={step.verifyToken} publicKey={(step.key || entraKey).publicKey} issuer={step.issuer} />
-          )}
-        </div>
-      </div>
-
-      {step.tokens?.length > 0 && (
-        <div className={`${styles.tokens} ${step.compareTokens ? styles.tokensCompare : ""}`}>
-          {step.tokens.map((tk) =>
-            tk.kind === "jwt" ? (
-              <JwtViewer
-                key={step.compareTokens ? `compare-${tk.label}` : tk.label}
-                label={tk.label}
-                audience={tk.audience}
-                value={tk.value}
-                notes={tk.notes}
-                highlight={tk.highlight}
-                publicKey={(tk.key || entraKey).publicKey}
-                issuer={tk.issuer}
-                verifyNote={tk.verifyNote}
-                hideEncoded={step.compareTokens}
-              />
-            ) : (
-              <OpaqueValue key={tk.label} label={tk.label} value={tk.value} note={tk.note} />
-            )
-          )}
-        </div>
+          {tokens}
+          {phaseEnd}
+        </>
       )}
-
-      {isPhaseEnd && <Checkpoint phase={phase} flowEnd={step.end} />}
-      {step.end && <FlowSummary flow={flow} steps={steps} />}
     </section>
   );
 }
