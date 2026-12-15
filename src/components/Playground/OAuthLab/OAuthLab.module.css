@@ -694,14 +694,6 @@
 }
 
 /* Controls */
-.controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  margin: 1.25rem 0 0.25rem;
-}
-
 .navButton {
   display: inline-flex;
   align-items: center;
@@ -1712,8 +1704,14 @@
     bottom: 0.5rem;
   }
 
+  /* No room for the step title on narrow screens; screen readers still get it. */
   .stickyTitle {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 
