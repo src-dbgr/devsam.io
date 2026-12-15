@@ -47,7 +47,9 @@ function readUrl() {
 function writeUrl({ flowId, opts, step }, locale) {
   const url = new URL(window.location.href);
   const flow = FLOWS.find((f) => f.id === flowId);
-  url.search = "";
+  // Remove only the lab's own parameters; anything else in the URL stays.
+  const own = new Set(["flow", "step", "lang", ...FLOWS.flatMap((f) => (f.options || []).map((o) => o.id))]);
+  for (const k of [...url.searchParams.keys()]) if (own.has(k)) url.searchParams.delete(k);
   if (flowId !== FLOWS[0].id) url.searchParams.set("flow", flowId);
   for (const o of flow.options || []) if (opts[o.id] !== o.default) url.searchParams.set(o.id, opts[o.id]);
   if (step > 0) url.searchParams.set("step", String(step + 1));
@@ -181,6 +183,7 @@ function Lab() {
   const values = useMemo(() => state.opts, [optsKey]);
 
   const selectFlow = (id) => {
+    if (id === state.flowId) return;
     const f = FLOWS.find((x) => x.id === id);
     setState({ flowId: id, opts: defaultsOf(f), step: 0 });
   };

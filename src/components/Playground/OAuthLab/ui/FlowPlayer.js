@@ -110,6 +110,7 @@ function StepNav({ current, total, go, sticky, title }) {
       <span className={styles.counter} aria-live={sticky ? undefined : "polite"}>
         {t("stepOf", { n: current + 1, total })}
         {sticky && title && <span className={styles.stickyTitle}>{title}</span>}
+        {!sticky && title && <span className={styles.srOnly}>: {title}</span>}
       </span>
       {last ? (
         <button type="button" className={`${styles.navButton} ${styles.navPrimary}`} onClick={() => go(0)}>
@@ -127,17 +128,26 @@ function StepNav({ current, total, go, sticky, title }) {
 export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step, onStep }) {
   const t = useT(MESSAGES);
   const { locale } = useLocale();
-  const [rawSteps, setRawSteps] = useState(null);
+  // Steps and the option values that built them are kept together, so the
+  // systems on screen always match the steps while a new build is running.
+  const [built, setBuilt] = useState(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    rawFlow.build(ctx, values).then((s) => {
-      if (alive) setRawSteps(s);
-    });
+    rawFlow
+      .build(ctx, values)
+      .then((s) => {
+        if (alive) setBuilt({ values, steps: s });
+      })
+      .catch(() => {
+        if (alive) setFailed(true);
+      });
     return () => {
       alive = false;
     };
   }, [rawFlow, ctx, values]);
+  const rawSteps = built?.steps || null;
 
   // Flow texts are { en, de } objects; resolve them once per language.
   const flow = useMemo(() => localize(rawFlow, locale), [rawFlow, locale]);
@@ -148,13 +158,20 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
   const go = useCallback((i) => onStep(Math.max(0, Math.min(total - 1, i))), [onStep, total]);
 
   const onKey = (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
     if (e.target.closest("button[aria-pressed], pre, input, [role=dialog]")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
   };
 
-  const parties = useMemo(() => rawFlow.parties(values), [rawFlow, values]);
+  const parties = useMemo(() => (built ? rawFlow.parties(built.values) : []), [rawFlow, built]);
 
+  // Keep the step in the URL within range once the number of steps is known.
+  useEffect(() => {
+    if (total && step > total - 1) onStep(total - 1);
+  }, [step, total, onStep]);
+
+  if (failed) return <p className={styles.errorText}>{t("keyError")}</p>;
   if (!steps) return <p className={styles.loading}>{t("preparing")}</p>;
 
   const s = steps[current];
@@ -172,7 +189,7 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
           <p className={styles.note}>{t("overviewNote")}</p>
         </div>
         <Diagram parties={parties} steps={steps} current={current} onSelect={go} />
-        <StepNav current={current} total={total} go={go} />
+        <StepNav current={current} total={total} go={go} title={plain(s.label)} />
         <p className={styles.keyHint}>{t("keyHint")}</p>
         <p className={`${styles.sideTitle} ${styles.detailHead}`}>{t("stepInDetail", { n: current + 1 })}</p>
         <div className={styles.stage}>
@@ -180,6 +197,7 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
           <Checklist flow={flow} steps={steps} current={current} />
         </div>
         <Inspector
+          key={current}
           step={s}
           index={current}
           total={total}

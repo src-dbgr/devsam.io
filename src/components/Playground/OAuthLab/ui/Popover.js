@@ -9,6 +9,9 @@ import styles from "../OAuthLab.module.css";
 // Flow-specific glossary terms, provided by the player for the current flow.
 export const GlossaryContext = createContext({});
 
+// Inside a popup, marked terms render as plain emphasis: no popups in popups.
+const InPopup = createContext(false);
+
 // A small explanation that opens on hover (and closes again when the pointer
 // leaves) or on click (and then stays until closed with ×, Escape or a click
 // elsewhere). Keyboard users open it with Enter or Space on the trigger.
@@ -21,6 +24,7 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
   const timer = useRef(null);
   const id = useId();
   const t = useT(MESSAGES);
+  const { locale } = useLocale();
 
   const close = useCallback(() => {
     setOpen(false);
@@ -49,12 +53,17 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
     if (open) place();
   }, [open, place]);
 
+  // A pinned popup takes focus, so keyboard and screen reader users land in it.
+  useEffect(() => {
+    if (open && pinned) panel.current?.focus();
+  }, [open, pinned]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
       if (e.key === "Escape") {
+        if (pinned) btn.current?.focus();
         close();
-        btn.current?.focus();
       }
     };
     const onDown = (e) => {
@@ -107,6 +116,8 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
             id={id}
             ref={panel}
             role="dialog"
+            lang={locale}
+            tabIndex={-1}
             aria-label={typeof trigger === "string" ? trigger : ariaLabel}
             className={styles.pop}
             onPointerEnter={() => clearTimeout(timer.current)}
@@ -117,7 +128,7 @@ export function Popover({ trigger, triggerClassName, ariaLabel, children }) {
                 <X size={14} aria-hidden="true" />
               </button>
             )}
-            {children}
+            <InPopup.Provider value>{children}</InPopup.Provider>
           </span>,
           document.body
         )}
@@ -151,7 +162,7 @@ function useEntry(id) {
 // An underlined term with a popup. Unknown ids render as plain text.
 export function Term({ id, children }) {
   const entry = useEntry(id);
-  if (!entry) return <>{children}</>;
+  if (!entry) return <>{children || id}</>;
   return (
     <Popover trigger={children || entry.term} triggerClassName={styles.term}>
       <InfoCard {...entry} />
@@ -178,7 +189,6 @@ export function InfoTip({ id, label }) {
 // Renders text with [[id]] or [[id|shown text]] as terms with popups.
 // Nested Rich inside a popup does not open further popups, to keep it calm.
 const TERM = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
-const InPopup = createContext(false);
 
 export function Rich({ text }) {
   const inPopup = useContext(InPopup);
@@ -189,13 +199,7 @@ export function Rich({ text }) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     const [, id, shown] = m;
     parts.push(
-      inPopup ? (
-        <em key={m.index}>{shown || id}</em>
-      ) : (
-        <InPopup.Provider key={m.index} value>
-          <Term id={id}>{shown}</Term>
-        </InPopup.Provider>
-      )
+      inPopup ? <em key={m.index}>{shown || id}</em> : <Term key={m.index} id={id}>{shown}</Term>
     );
     last = m.index + m[0].length;
   }

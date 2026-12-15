@@ -113,7 +113,7 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
   const wrapRef = useRef(null);
   useEffect(() => {
     const wrap = wrapRef.current;
-    centerX(wrap, wrap?.querySelector("[class*=packetLabel], [class*=sysProcessing]"));
+    centerX(wrap, wrap?.querySelector(`.${styles.packetLabel}, .${styles.sysProcessing}`));
   }, [current, steps]);
 
   const involved = new Set([step.from, step.to, step.via].filter(Boolean));
@@ -128,7 +128,7 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
 
   return (
     <div className={styles.mapWrap} ref={wrapRef}>
-      <div className={`${styles.map} ${tone}`} role="img" aria-label={t("systemMap", { n: current + 1, label })}>
+      <div className={`${styles.map} ${tone}`} role="group" aria-label={t("systemMap", { n: current + 1, label })}>
         {frame && (
           <div
             className={`${styles.browserFrame} ${browserActive ? styles.sysActive : ""}`}

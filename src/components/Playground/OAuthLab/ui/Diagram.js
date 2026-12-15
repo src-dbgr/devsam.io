@@ -105,7 +105,7 @@ export default function Diagram({ parties, steps, current, onSelect }) {
     const box = list.parentElement;
     const top = row.offsetTop - box.clientHeight / 2 + row.offsetHeight / 2;
     box.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    const hot = row.querySelector("[class*=segmentActive], [class*=__process]");
+    const hot = row.querySelector(`.${styles.segmentActive}, .${styles.process}`);
     centerX(wrapRef.current, hot);
   }, [current]);
 

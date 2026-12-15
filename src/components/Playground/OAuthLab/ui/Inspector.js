@@ -137,7 +137,7 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
   const entraKey = ctx.keys.entra;
 
   return (
-    <section className={styles.inspector} aria-live="polite" aria-label={t("stepDetails", { n: index + 1 })}>
+    <section className={styles.inspector} aria-label={t("stepDetails", { n: index + 1 })}>
       <div className={styles.inspectorHead}>
         <span className={styles.stepBadge}>{t("stepOf", { n: index + 1, total })}</span>
         <span className={styles.phaseBadge}>{phase?.title}</span>
