@@ -1,4 +1,5 @@
 import authCodePkce from "./authCodePkce";
+import refreshToken from "./refreshToken";
 
 // Order tells the story: sign in, stay signed in, call further APIs, the safer
 // architecture, then machines without a user and devices without a browser.
@@ -17,6 +18,6 @@ import authCodePkce from "./authCodePkce";
 //   value, audience?, notes?, highlight?, key?, issuer?}], widget?: pkce|pkce-verify|jwks|verify,
 //   key?, issuer?, verifyToken?, holds? {party: [items]}, achieved, terms?[], secures?[],
 //   outcome?: success|error, end? }
-const FLOWS = [authCodePkce];
+const FLOWS = [authCodePkce, refreshToken];
 
 export default FLOWS;
