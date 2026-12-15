@@ -325,12 +325,12 @@ const flow = {
       wireNote: { en: "Kept in the [[bff|BFF]]'s store on the server. Generated in your browser just now.", de: "Im Speicher des [[bff|BFF]] auf dem Server abgelegt. Eben in deinem Browser erzeugt." },
       fields: [
         { name: "code_verifier", text: { en: "The secret: 43 random characters. Stays on the server until the [[bff|BFF]] redeems the code; the browser never sees it.", de: "Das Geheimnis: 43 zufällige Zeichen. Bleibt auf dem Server, bis das [[bff|BFF]] den Code einlöst; der Browser sieht es nie." } },
-        { name: "code_challenge", text: { en: "[[sha256|SHA-256]] fingerprint of the verifier, written as [[base64url]]. Goes to Entra openly.", de: "[[sha256|SHA-256]]-Fingerabdruck des Verifiers, als [[base64url]] geschrieben. Geht offen an Entra." } },
-        { name: "code_challenge_method", text: { en: "How the fingerprint was made: S256 = [[sha256|SHA-256]].", de: "Wie der Fingerabdruck entstand: S256 = [[sha256|SHA-256]]." } },
+        { name: "code_challenge", text: { en: "[[sha256|SHA-256]] [[hash|fingerprint]] of the verifier, written as [[base64url]]. Goes to Entra openly.", de: "[[sha256|SHA-256]]-Fingerabdruck des Verifiers, als [[base64url]] geschrieben. Geht offen an Entra." } },
+        { name: "code_challenge_method", text: { en: "How the [[hash|fingerprint]] was made: S256 = [[sha256|SHA-256]].", de: "Wie der [[hash|Fingerabdruck]] entstand: S256 = [[sha256|SHA-256]]." } },
         { name: "state", text: { en: "Random value Entra sends back unchanged. The [[bff|BFF]] also uses it as the key under which it stored the verifier.", de: "Zufallswert, den Entra unverändert zurückschickt. Das [[bff|BFF]] nutzt ihn zudem als Schlüssel, unter dem es den Verifier abgelegt hat." } },
         { name: "nonce", text: { en: "Random value Entra writes into the ID token, so an old ID token cannot be slipped in.", de: "Zufallswert, den Entra ins ID-Token schreibt, damit kein altes ID-Token untergeschoben werden kann." } },
       ],
-      achieved: { en: "The [[bff|BFF]] holds a secret that never touches the browser. Entra will only see its fingerprint until the code is redeemed.", de: "Das [[bff|BFF]] hält ein Geheimnis, das den Browser nie berührt. Entra sieht bis zum Einlösen des Codes nur den Fingerabdruck." },
+      achieved: { en: "The [[bff|BFF]] holds a secret that never touches the browser. Entra will only see its [[hash|fingerprint]] until the code is redeemed.", de: "Das [[bff|BFF]] hält ein Geheimnis, das den Browser nie berührt. Entra sieht bis zum Einlösen des Codes nur den [[hash|Fingerabdruck]]." },
       terms: ["pkce", "hash", "state", "nonce"],
     });
     add({
@@ -345,8 +345,8 @@ const flow = {
       carries: "client_id, scope, code_challenge",
       title: { en: "The [[bff|BFF]] answers with a redirect that sends the browser to Entra ID.", de: "Das [[bff|BFF]] antwortet mit einem Redirect, der den Browser zu Entra ID schickt." },
       detail: {
-        en: "The browser only follows the [[redirect]] ([[front-channel|front channel]]). The [[url|URL]] names the [[bff|BFF]]'s [[client-id|client ID]] and its return address on the server. Nothing in it is secret: the challenge is only a fingerprint.",
-        de: "Der Browser folgt nur dem [[redirect|Redirect]] ([[front-channel|Front Channel]]). Die [[url|URL]] nennt die [[client-id|Client-ID]] des [[bff|BFF]] und seine Rücksprungadresse auf dem Server. Nichts darin ist geheim: Die Challenge ist nur ein Fingerabdruck.",
+        en: "The browser only follows the [[redirect]] ([[front-channel|front channel]]). The [[url|URL]] names the [[bff|BFF]]'s [[client-id|client ID]] and its return address on the server. Nothing in it is secret: the challenge is only a [[hash|fingerprint]].",
+        de: "Der Browser folgt nur dem [[redirect|Redirect]] ([[front-channel|Front Channel]]). Die [[url|URL]] nennt die [[client-id|Client-ID]] des [[bff|BFF]] und seine Rücksprungadresse auf dem Server. Nichts darin ist geheim: Die Challenge ist nur ein [[hash|Fingerabdruck]].",
       },
       wire: response({
         status: "302 Found",
@@ -377,7 +377,7 @@ const flow = {
         en: "Entra checks the client, the registered [[redirect-uri|redirect URI]] and the [[scope|scopes]], and stores the challenge. A wrong redirect [[uri|URI]] would end here with [[aadsts|AADSTS50011]] (the redirect URI does not match the registration).",
         de: "Entra prüft den Client, die registrierte Redirect-URI und die [[scope|Scopes]] und speichert die Challenge. Eine falsche Redirect-URI würde hier mit [[aadsts|AADSTS50011]] enden (die Redirect-URI passt nicht zur Registrierung).",
       },
-      achieved: { en: "Entra knows which app wants which permissions and remembers the fingerprint of the [[bff|BFF]]'s secret.", de: "Entra weiss, welche App welche Berechtigungen will, und merkt sich den Fingerabdruck des Geheimnisses des [[bff|BFF]]." },
+      achieved: { en: "Entra knows which app wants which permissions and remembers the [[hash|fingerprint]] of the [[bff|BFF]]'s secret.", de: "Entra weiss, welche App welche Berechtigungen will, und merkt sich den [[hash|Fingerabdruck]] des Geheimnisses des [[bff|BFF]]." },
       terms: ["authorization-server", "idp", "redirect", "redirect-uri", "scope", "front-channel"],
     });
     add({
@@ -522,7 +522,7 @@ const flow = {
       pkce,
       pkceHolder: { en: "the [[bff|BFF]]", de: "dem [[bff|BFF]]" },
       fields: [
-        { name: "x5t", text: { en: "SHA-1 fingerprint of the certificate that signed the assertion. Entra uses it to pick the right one of the app's registered certificates. With [[rs256|RS256]] Microsoft uses x5t; the [[sha256|SHA-256]] variant x5t#S256 goes with [[ps256|PS256]] signatures.", de: "SHA-1-Fingerabdruck des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate der App. Bei [[rs256|RS256]] verwendet Microsoft x5t; die [[sha256|SHA-256]]-Variante x5t#S256 gehört zu [[ps256|PS256]]-Signaturen." } },
+        { name: "x5t", text: { en: "SHA-1 [[hash|fingerprint]] of the certificate that signed the assertion. Entra uses it to pick the right one of the app's registered certificates. With [[rs256|RS256]] Microsoft uses x5t; the [[sha256|SHA-256]] variant x5t#S256 goes with [[ps256|PS256]] signatures.", de: "SHA-1-Fingerabdruck des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate der App. Bei [[rs256|RS256]] verwendet Microsoft x5t; die [[sha256|SHA-256]]-Variante x5t#S256 gehört zu [[ps256|PS256]]-Signaturen." } },
         { name: "iss = sub = client_id", text: { en: "The [[bff|BFF]] speaks about itself: issuer and subject are its own client ID.", de: "Das [[bff|BFF]] spricht über sich selbst: Aussteller und Subjekt sind seine eigene Client-ID." } },
         { name: "aud", text: { en: "Must be Entra's [[token-endpoint|token endpoint]], so the assertion cannot be used elsewhere.", de: "Muss der Token-Endpunkt von Entra sein, damit die Assertion nirgends sonst taugt." } },
         { name: "jti, exp", text: { en: "A unique ID and a short lifetime. A copied assertion is only useful at Entra's [[token-endpoint|token endpoint]] (aud) and only until exp; a server may use jti to notice that one arrives twice.", de: "Eine eindeutige ID und eine kurze Lebensdauer. Eine kopierte Assertion taugt nur am Token-Endpunkt von Entra (aud) und nur bis exp; ein Server darf jti nutzen, um zu erkennen, dass eine zweimal ankommt." } },

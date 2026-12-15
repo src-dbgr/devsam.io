@@ -231,12 +231,12 @@ const flow = {
       wireNote: { en: "Kept in the browser's [[session-storage|sessionStorage]]. Generated in your browser just now.", de: "Im [[session-storage|sessionStorage]] des Browsers abgelegt. Eben in deinem Browser erzeugt." },
       fields: [
         { name: "code_verifier", text: { en: "The secret: 43 random characters. Stays in the [[spa|SPA]] until the code is redeemed and never travels before that.", de: "Das Geheimnis: 43 zufällige Zeichen. Bleibt in der [[spa|SPA]], bis der Code eingelöst wird, und reist vorher nie mit." } },
-        { name: "code_challenge", text: { en: "[[sha256|SHA-256]] fingerprint of the verifier, written as [[base64url]]. Goes to Entra in the next step, openly.", de: "[[sha256|SHA-256]]-Fingerabdruck des Verifiers, als [[base64url]] geschrieben. Geht im nächsten Schritt offen an Entra." } },
-        { name: "code_challenge_method", text: { en: "Tells Entra how the fingerprint was made: S256 = [[sha256|SHA-256]]. (\"plain\" would send the secret itself, which nobody should use.)", de: "Sagt Entra, wie der Fingerabdruck entstand: S256 = [[sha256|SHA-256]]. (\"plain\" würde das Geheimnis selbst schicken, was niemand verwenden sollte.)" } },
+        { name: "code_challenge", text: { en: "[[sha256|SHA-256]] [[hash|fingerprint]] of the verifier, written as [[base64url]]. Goes to Entra in the next step, openly.", de: "[[sha256|SHA-256]]-Fingerabdruck des Verifiers, als [[base64url]] geschrieben. Geht im nächsten Schritt offen an Entra." } },
+        { name: "code_challenge_method", text: { en: "Tells Entra how the [[hash|fingerprint]] was made: S256 = [[sha256|SHA-256]]. (\"plain\" would send the secret itself, which nobody should use.)", de: "Sagt Entra, wie der [[hash|Fingerabdruck]] entstand: S256 = [[sha256|SHA-256]]. (\"plain\" würde das Geheimnis selbst schicken, was niemand verwenden sollte.)" } },
         { name: "state", text: { en: "Random value. Entra sends it back unchanged with the code; if it differs, the answer is not for this [[spa|SPA]] ([[csrf|CSRF]] protection).", de: "Zufallswert. Entra schickt ihn mit dem Code unverändert zurück; weicht er ab, ist die Antwort nicht für diese [[spa|SPA]] ([[csrf|CSRF]]-Schutz)." } },
         { name: "nonce", text: { en: "Random value. Entra writes it into the ID token; the [[spa|SPA]] checks it there, so an old ID token cannot be slipped in.", de: "Zufallswert. Entra schreibt ihn ins ID-Token; die [[spa|SPA]] prüft ihn dort, damit kein altes ID-Token untergeschoben werden kann." } },
       ],
-      achieved: { en: "The [[spa|SPA]] holds a secret only it knows. Entra will only ever see its fingerprint until the code is redeemed.", de: "Die [[spa|SPA]] hält ein Geheimnis, das nur sie kennt. Entra sieht bis zum Einlösen des Codes nur den Fingerabdruck." },
+      achieved: { en: "The [[spa|SPA]] holds a secret only it knows. Entra will only ever see its [[hash|fingerprint]] until the code is redeemed.", de: "Die [[spa|SPA]] hält ein Geheimnis, das nur sie kennt. Entra sieht bis zum Einlösen des Codes nur den [[hash|Fingerabdruck]]." },
       terms: ["pkce", "hash", "state", "nonce"],
       pkce,
     });
@@ -252,8 +252,8 @@ const flow = {
       carries: "client_id, scope, code_challenge",
       title: { en: "The [[spa|SPA]] sends the browser to Entra ID with its request.", de: "Die [[spa|SPA]] schickt den Browser mit ihrer Anfrage zu Entra ID." },
       detail: {
-        en: "This is a [[redirect]]: everything is in the [[url|URL]], so the browser, its history and extensions can see it ([[front-channel|front channel]]). That is why it contains nothing secret: the challenge is only a fingerprint.",
-        de: "Das ist ein [[redirect|Redirect]]: Alles steht in der [[url|URL]], also sehen es der Browser, sein Verlauf und Erweiterungen ([[front-channel|Front Channel]]). Darum enthält sie nichts Geheimes: Die Challenge ist nur ein Fingerabdruck.",
+        en: "This is a [[redirect]]: everything is in the [[url|URL]], so the browser, its history and extensions can see it ([[front-channel|front channel]]). That is why it contains nothing secret: the challenge is only a [[hash|fingerprint]].",
+        de: "Das ist ein [[redirect|Redirect]]: Alles steht in der [[url|URL]], also sehen es der Browser, sein Verlauf und Erweiterungen ([[front-channel|Front Channel]]). Darum enthält sie nichts Geheimes: Die Challenge ist nur ein [[hash|Fingerabdruck]].",
       },
       wire: request({
         url: urlWithParams(`/${WORLD.tenantId}/oauth2/v2.0/authorize`, {
@@ -278,13 +278,13 @@ const flow = {
         { name: "scope", text: { en: "The permissions requested: call the Expenses API, plus openid (sign-in), profile (name) and offline_access (a refresh token). See [[scope]].", de: "Die verlangten Berechtigungen: die Expenses API aufrufen, dazu openid (Anmeldung), profile (Name) und offline_access (ein Refresh Token). Siehe [[scope|Scope]]." } },
         { name: "response_mode=fragment", text: { en: "Return the code after a # in the [[url|URL]]. Browsers never send that part to a server, so it stays out of server logs.", de: "Den Code nach einem # in der [[url|URL]] zurückgeben. Diesen Teil schicken Browser nie an einen Server, so landet er nicht in Server-Logs." } },
         { name: "state, nonce", text: { en: "The random values from step 3.", de: "Die Zufallswerte aus Schritt 3." } },
-        { name: "code_challenge, code_challenge_method", text: { en: "The [[pkce|PKCE]] fingerprint and how it was made. Entra stores it for the check when the code is redeemed.", de: "Der [[pkce|PKCE]]-Fingerabdruck und wie er entstand. Entra speichert ihn für die Prüfung beim Einlösen des Codes." } },
+        { name: "code_challenge, code_challenge_method", text: { en: "The [[pkce|PKCE]] [[hash|fingerprint]] and how it was made. Entra stores it for the check when the code is redeemed.", de: "Der [[pkce|PKCE]]-Fingerabdruck und wie er entstand. Entra speichert ihn für die Prüfung beim Einlösen des Codes." } },
       ],
       reaction: {
         en: "Entra checks that the client is known, the [[redirect-uri|redirect URI]] is registered exactly and the [[scope|scopes]] exist. A wrong redirect [[uri|URI]] ends here with [[aadsts|AADSTS50011]] (redirect URI mismatch). Entra stores the challenge.",
         de: "Entra prüft, ob der Client bekannt ist, die Redirect-URI exakt registriert ist und die [[scope|Scopes]] existieren. Eine falsche Redirect-URI endet hier mit [[aadsts|AADSTS50011]] (Redirect-URI passt nicht). Entra speichert die Challenge.",
       },
-      achieved: { en: "Entra knows which app wants which permissions for whoever signs in, and remembers the fingerprint of the secret.", de: "Entra weiss, welche App für wen welche Berechtigungen will, und merkt sich den Fingerabdruck des Geheimnisses." },
+      achieved: { en: "Entra knows which app wants which permissions for whoever signs in, and remembers the [[hash|fingerprint]] of the secret.", de: "Entra weiss, welche App für wen welche Berechtigungen will, und merkt sich den [[hash|Fingerabdruck]] des Geheimnisses." },
       terms: ["authorization-server", "idp", "scope", "redirect-uri", "oidc", "front-channel"],
     });
     add({
@@ -484,7 +484,7 @@ const flow = {
         { name: "code_verifier", text: { en: "Now, for the first time, the secret itself. Entra [[hash|hashes]] it and compares.", de: "Jetzt zum ersten Mal das Geheimnis selbst. Entra hasht es und vergleicht." } },
         { name: "Origin", text: { en: "Set by the browser. For a [[spa|SPA]] [[redirect-uri|redirect URI]], Entra expects it and then refuses any client secret.", de: "Vom Browser gesetzt. Bei einer [[spa|SPA]]-Redirect-URI erwartet Entra ihn und lehnt dann jedes Client Secret ab." } },
       ],
-      achieved: { en: "Entra receives the code together with the secret behind the fingerprint.", de: "Entra erhält den Code zusammen mit dem Geheimnis hinter dem Fingerabdruck." },
+      achieved: { en: "Entra receives the code together with the secret behind the [[hash|fingerprint]].", de: "Entra erhält den Code zusammen mit dem Geheimnis hinter dem [[hash|Fingerabdruck]]." },
       terms: ["token-endpoint", "back-channel", "cors"],
     });
     add({

@@ -365,9 +365,15 @@ export const GLOSSARY = {
   },
   // Cryptography
   hash: {
-    term: "Hash",
-    text: { en: "A fixed-length fingerprint of any input, computed by a function such as SHA-256. The same input always gives the same hash, the smallest change gives a completely different one, and there is no way back from the hash to the input.", de: "Ein Fingerabdruck fester Länge für beliebige Daten, berechnet von einer Funktion wie SHA-256. Gleiche Eingabe ergibt immer den gleichen Hash, die kleinste Änderung einen völlig anderen, und vom Hash gibt es keinen Weg zurück zur Eingabe." },
-    why: { en: "You can show the fingerprint openly and later prove you know the original.", de: "Man kann den Fingerabdruck offen zeigen und später beweisen, dass man das Original kennt." },
+    term: { en: "Hash (fingerprint)", de: "Hash (Fingerabdruck)" },
+    text: {
+      en: "A short, fixed-length value computed from any data by a function such as SHA-256. This lab calls it a fingerprint: like a fingerprint identifies a person without revealing anything else about them, a hash identifies data without revealing the data. The same input always gives the same hash; change one character and the hash is completely different; and there is no way back from the hash to the input.",
+      de: "Ein kurzer Wert fester Länge, den eine Funktion wie SHA-256 aus beliebigen Daten berechnet. Dieses Lab nennt ihn Fingerabdruck: So wie ein Fingerabdruck eine Person erkennbar macht, ohne sonst etwas über sie zu verraten, macht ein Hash Daten erkennbar, ohne die Daten zu verraten. Gleiche Eingabe ergibt immer denselben Hash; ein einziges geändertes Zeichen ergibt einen völlig anderen; und vom Hash führt kein Weg zurück zur Eingabe.",
+    },
+    why: {
+      en: "You can show the fingerprint openly and later prove that you know the original: whoever has it can compute the same fingerprint. PKCE uses exactly this; certificate thumbprints (x5t) are fingerprints of certificates.",
+      de: "Man kann den Fingerabdruck offen zeigen und später beweisen, dass man das Original kennt: Wer es hat, kann denselben Fingerabdruck berechnen. Genau das nutzt PKCE; Zertifikats-Thumbprints (x5t) sind Fingerabdrücke von Zertifikaten.",
+    },
   },
   sha256: {
     term: "SHA-256",

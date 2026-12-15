@@ -579,8 +579,8 @@ const flow = {
         carries: "code + code_verifier",
         title: { en: "The [[spa|SPA]] redeems the code together with its secret.", de: "Die [[spa|SPA]] löst den Code zusammen mit ihrem Geheimnis ein." },
         detail: {
-          en: "The same request as in the first flow. Entra checks that the secret matches the fingerprint it received, then issues tokens.",
-          de: "Dieselbe Anfrage wie im ersten Ablauf. Entra prüft, ob das Geheimnis zum erhaltenen Fingerabdruck passt, und stellt dann Tokens aus.",
+          en: "The same request as in the first flow. Entra checks that the secret matches the [[hash|fingerprint]] it received, then issues tokens.",
+          de: "Dieselbe Anfrage wie im ersten Ablauf. Entra prüft, ob das Geheimnis zum erhaltenen [[hash|Fingerabdruck]] passt, und stellt dann Tokens aus.",
         },
         wire: request({
           method: "POST",
