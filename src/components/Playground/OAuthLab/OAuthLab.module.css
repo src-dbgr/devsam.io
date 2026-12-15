@@ -175,12 +175,16 @@
 .options {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 1rem 2rem;
   margin-bottom: 1.25rem;
 }
 
+/* Groups keep their own height: a group without help text must not stretch
+   its buttons to the height of a neighbour with help text. */
 .option {
   display: grid;
+  align-content: start;
   gap: 0.4rem;
 }
 
