@@ -313,8 +313,20 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
           tab={tab}
           onTab={onTab}
           panes={[
-            { id: "what", label: t("tabWhat"), body: <>{what}{phaseEnd}</> },
-            { id: "map", label: t("tabMap"), body: mapSlot },
+            {
+              id: "what",
+              label: t("tabWhat"),
+              body: (
+                <>
+                  {what}
+                  <div className={styles.mapInTab}>
+                    <p className={styles.sideTitle}>{t("tabMap")}</p>
+                    {mapSlot}
+                  </div>
+                  {phaseEnd}
+                </>
+              ),
+            },
             { id: "wire", label: step.kind === "internal" ? t("state") : t("onTheWire"), body: wire, hidden: !hasWire },
             { id: "tokens", label: t("tabTokens", { n: step.tokens?.length || 0 }), body: tokens, hidden: !step.tokens?.length },
             { id: "secured", label: t("securedSoFar"), body: checklistSlot },
