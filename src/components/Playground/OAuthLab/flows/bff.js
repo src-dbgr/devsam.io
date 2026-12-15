@@ -2,7 +2,7 @@
 // (engine/glossary.js or GLOSSARY below). Same sign-in as flow 1, but a server-side BFF
 // holds the tokens and the browser only gets a session cookie.
 
-import { createPkce, createSigningKey, randomString, sha256B64url, signJwt } from "../engine/crypto";
+import { createPkce, createSigningKey, randomString, signJwt, thumbprintSha1 } from "../engine/crypto";
 import { WORLD, nowSeconds } from "../engine/world";
 import { idToken, userAccessToken, opaqueRefreshToken, authorizationCode } from "../engine/tokens";
 import { urlWithParams, formBody, request, response, json, short, enc } from "../engine/http";
@@ -39,8 +39,8 @@ const ASSERTION_NOTES = {
   iss: { en: "The BFF's client ID: the BFF issued this assertion itself.", de: "Die Client-ID des BFF: Das BFF hat diese Assertion selbst ausgestellt." },
   sub: { en: "Again the BFF's client ID: the assertion is about the BFF, not about a person.", de: "Wieder die Client-ID des BFF: Die Assertion handelt vom BFF, nicht von einer Person." },
   aud: { en: "Entra's token endpoint. The assertion is only valid there and cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
-  exp: { en: "Expires after ten minutes. Entra accepts assertions only for a short time.", de: "Läuft nach zehn Minuten ab. Entra akzeptiert Assertions nur kurze Zeit." },
-  jti: { en: "A fresh random ID for every assertion, so a captured one cannot be sent a second time.", de: "Eine neue Zufalls-ID für jede Assertion, damit eine abgefangene nicht ein zweites Mal geschickt werden kann." },
+  exp: { en: "Expires after ten minutes. Kept short by convention (Microsoft recommends 5 to 10 minutes); Entra does not enforce a maximum.", de: "Läuft nach zehn Minuten ab. Kurz gehalten nach Konvention (Microsoft empfiehlt 5 bis 10 Minuten); Entra erzwingt kein Maximum." },
+  jti: { en: "A fresh random ID for every assertion. It must be unique; a server may remember it to notice an assertion sent twice.", de: "Eine neue Zufalls-ID für jede Assertion. Sie muss eindeutig sein; ein Server darf sie sich merken, um eine doppelt geschickte Assertion zu erkennen." },
 };
 
 // Terms only this flow needs. Shared terms (bff, xss, csrf, cors, …) live in engine/glossary.js.
@@ -182,7 +182,7 @@ const flow = {
         have: { en: "The browser holds a session cookie; the BFF holds the tokens, filed under that session.", de: "Der Browser hält ein Session-Cookie; das BFF hält die Tokens, abgelegt unter dieser Session." },
         secured: [
           { en: "No token reached the browser, so a script in the page has none to steal.", de: "Kein Token hat den Browser erreicht, ein Script in der Seite kann also keines stehlen." },
-          { en: "JavaScript cannot read the cookie ([[httponly|HttpOnly]]), it travels only over HTTPS (Secure), and other websites cannot make the browser send it ([[samesite|SameSite]]).", de: "JavaScript kann das Cookie nicht lesen ([[httponly|HttpOnly]]), es reist nur über HTTPS (Secure), und fremde Websites können den Browser nicht dazu bringen, es mitzuschicken ([[samesite|SameSite]])." },
+          { en: "JavaScript cannot read the cookie ([[httponly|HttpOnly]]), it travels only over HTTPS (Secure), and other websites cannot use it for requests in the background or for forms ([[samesite|SameSite]]).", de: "JavaScript kann das Cookie nicht lesen ([[httponly|HttpOnly]]), es reist nur über HTTPS (Secure), und fremde Websites können es nicht für Anfragen im Hintergrund oder Formulare nutzen ([[samesite|SameSite]])." },
         ],
         missing: { en: "The API has not been called yet.", de: "Die API wurde noch nicht aufgerufen." },
       },
@@ -206,7 +206,7 @@ const flow = {
     { id: "client", label: { en: "Entra knows the tokens go to the real BFF", de: "Entra weiss, dass die Tokens an das echte BFF gehen" } },
     { id: "idtoken", label: { en: "The BFF knows who signed in", de: "Das BFF weiss, wer sich angemeldet hat" } },
     { id: "notoken", label: { en: "No token ever reaches the browser", de: "Kein Token erreicht je den Browser" } },
-    { id: "cookie", label: { en: "Scripts cannot read the cookie, other websites cannot send it", de: "Scripts können das Cookie nicht lesen, fremde Websites es nicht mitschicken" } },
+    { id: "cookie", label: { en: "Scripts cannot read the cookie, other websites cannot use it", de: "Scripts können das Cookie nicht lesen, fremde Websites es nicht nutzen" } },
     { id: "valid", label: { en: "The API only accepts genuine tokens meant for it", de: "Die API akzeptiert nur echte Tokens, die für sie bestimmt sind" } },
     { id: "role", label: { en: "Only approvers get access", de: "Nur Approver erhalten Zugriff" } },
   ],
@@ -215,7 +215,7 @@ const flow = {
     achieved: { en: "The same sign-in and identity as in flow 1, but no token in the browser. The BFF holds the tokens; the browser holds a cookie it cannot even read.", de: "Dieselbe Anmeldung und Identität wie in Ablauf 1, aber kein Token im Browser. Das BFF hält die Tokens; der Browser hält ein Cookie, das er nicht einmal lesen kann." },
     protects: [
       { en: "Token theft through [[xss|XSS]]: there is no token in the browser to steal", de: "Token-Diebstahl über [[xss|XSS]]: Im Browser gibt es kein Token zu stehlen" },
-      { en: "Scripts reading the cookie, other websites sending it ([[httponly|HttpOnly]], Secure, [[samesite|SameSite]])", de: "Scripts, die das Cookie lesen, fremde Websites, die es mitschicken ([[httponly|HttpOnly]], Secure, [[samesite|SameSite]])" },
+      { en: "Scripts reading the cookie, other websites making requests with it ([[httponly|HttpOnly]], Secure, [[samesite|SameSite]] and the X-CSRF header)", de: "Scripts, die das Cookie lesen, fremde Websites, die damit Anfragen stellen ([[httponly|HttpOnly]], Secure, [[samesite|SameSite]] und der Header X-CSRF)" },
       { en: "Stolen authorization codes ([[pkce|PKCE]] and the BFF's own proof of identity)", de: "Gestohlene Authorization Codes ([[pkce|PKCE]] und der eigene Identitätsnachweis des BFF)" },
       { en: "Tokens issued to an impostor app ([[client-assertion|client assertion]] with a [[certificate]])", de: "Tokens für eine falsche App ([[client-assertion|Client Assertion]] mit einem [[certificate|Zertifikat]])" },
       { en: "Forged sign-in responses, [[csrf|CSRF]] ([[state]]); replayed ID tokens ([[nonce]])", de: "Gefälschte Anmeldeantworten, [[csrf|CSRF]] ([[state]]); wiederverwendete ID-Tokens ([[nonce]])" },
@@ -241,12 +241,12 @@ const flow = {
     const key = ctx.keys.entra;
 
     // The BFF's certificate. Only the key pair is real; the thumbprint stands in for the
-    // SHA-256 hash of the certificate, which Entra knows from the upload.
+    // SHA-1 hash of the certificate, which Entra knows from the upload.
     const certKey = await createSigningKey();
-    const thumbprint = await sha256B64url(certKey.jwk.n);
-    // Signed without kid: Entra finds the certificate through x5t#S256.
+    // RS256 goes with the SHA-1 thumbprint x5t (Microsoft pairs x5t#S256 with PS256).
+    // Signed without kid: Entra finds the certificate through x5t.
     const assertion = await signJwt(
-      { typ: "JWT", alg: "RS256", "x5t#S256": thumbprint },
+      { alg: "RS256", typ: "JWT", x5t: await thumbprintSha1(certKey) },
       {
         aud: TOKEN_ENDPOINT,
         iss: BFF.clientId,
@@ -520,17 +520,17 @@ const flow = {
       label: { en: "check assertion and PKCE", de: "Assertion und PKCE prüfen" },
       title: { en: "Entra checks the assertion against the uploaded certificate, then the PKCE secret.", de: "Entra prüft die Assertion gegen das hochgeladene Zertifikat, danach das PKCE-Geheimnis." },
       detail: {
-        en: "The header field x5t#S256 names the certificate. Entra checks the [[signature]] with its public key, then aud, exp and that jti is new. Then it hashes the verifier and compares the result with the challenge it stored at the start. A [[client-secret|client secret]] would also work (the token would then say azpacr 1), but a secret is a password that can leak; the private key never leaves the BFF.",
-        de: "Das Header-Feld x5t#S256 nennt das Zertifikat. Entra prüft die [[signature|Signatur]] mit dessen öffentlichem Schlüssel, dann aud, exp und ob jti neu ist. Danach hasht Entra den Verifier und vergleicht das Ergebnis mit der Challenge, die es beim Start gespeichert hat. Ein [[client-secret|Client Secret]] ginge auch (im Token stünde dann azpacr 1), aber ein Secret ist ein Passwort, das durchsickern kann; der private Schlüssel verlässt das BFF nie.",
+        en: "The header field x5t names the certificate. Entra checks the [[signature]] with its public key, then that aud is its own token endpoint and exp has not passed. Then it hashes the verifier and compares the result with the challenge it stored at the start. A [[client-secret|client secret]] would also work (the token would then say azpacr 1), but a secret is a password that can leak; the private key never leaves the BFF.",
+        de: "Das Header-Feld x5t nennt das Zertifikat. Entra prüft die [[signature|Signatur]] mit dessen öffentlichem Schlüssel, dann ob aud der eigene Token-Endpunkt ist und exp nicht überschritten. Danach hasht Entra den Verifier und vergleicht das Ergebnis mit der Challenge, die es beim Start gespeichert hat. Ein [[client-secret|Client Secret]] ginge auch (im Token stünde dann azpacr 1), aber ein Secret ist ein Passwort, das durchsickern kann; der private Schlüssel verlässt das BFF nie.",
       },
       widget: "pkce-verify",
       pkce,
       pkceHolder: { en: "the BFF", de: "dem BFF" },
       fields: [
-        { name: "x5t#S256", text: { en: "Fingerprint ([[sha256|SHA-256]]) of the certificate that signed the assertion. Entra uses it to pick the right one of the app's registered certificates.", de: "Fingerabdruck ([[sha256|SHA-256]]) des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate der App." } },
+        { name: "x5t", text: { en: "SHA-1 fingerprint of the certificate that signed the assertion. Entra uses it to pick the right one of the app's registered certificates. With RS256 Microsoft uses x5t; the SHA-256 variant x5t#S256 goes with PS256 signatures.", de: "SHA-1-Fingerabdruck des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate der App. Bei RS256 verwendet Microsoft x5t; die SHA-256-Variante x5t#S256 gehört zu PS256-Signaturen." } },
         { name: "iss = sub = client_id", text: { en: "The BFF speaks about itself: issuer and subject are its own client ID.", de: "Das BFF spricht über sich selbst: Aussteller und Subjekt sind seine eigene Client-ID." } },
         { name: "aud", text: { en: "Must be Entra's token endpoint, so the assertion cannot be used elsewhere.", de: "Muss der Token-Endpunkt von Entra sein, damit die Assertion nirgends sonst taugt." } },
-        { name: "jti, exp", text: { en: "Unique and short-lived: a copied assertion cannot be sent again later.", de: "Einmalig und kurzlebig: Eine kopierte Assertion lässt sich später nicht nochmals schicken." } },
+        { name: "jti, exp", text: { en: "A unique ID and a short lifetime. A copied assertion is only useful at Entra's token endpoint (aud) and only until exp; a server may use jti to notice that one arrives twice.", de: "Eine eindeutige ID und eine kurze Lebensdauer. Eine kopierte Assertion taugt nur am Token-Endpunkt von Entra (aud) und nur bis exp; ein Server darf jti nutzen, um zu erkennen, dass eine zweimal ankommt." } },
       ],
       tokens: [{ ...assertionToken, highlight: ["iss", "aud", "exp", "jti"] }],
       achieved: { en: "Entra knows that whoever redeems the code started the sign-in and is the registered BFF.", de: "Entra weiss, dass wer den Code einlöst, die Anmeldung gestartet hat und das registrierte BFF ist." },
@@ -615,7 +615,7 @@ const flow = {
         status: "302 Found",
         headers: {
           Location: "/",
-          "Set-Cookie": `__Host-session=${sessionId}; Path=/; Secure; HttpOnly; SameSite=Strict`,
+          "Set-Cookie": `__Host-session=${sessionId}; Path=/; Secure; HttpOnly; SameSite=Lax`,
         },
       }),
       fields: [
@@ -623,7 +623,7 @@ const flow = {
         { name: "Path=/", text: { en: "Sent with every request to this website, not just to one folder. Required by the __Host- prefix.", de: "Wird bei jeder Anfrage an diese Website mitgeschickt, nicht nur an einen Ordner. Vom Präfix __Host- verlangt." } },
         { name: "Secure", text: { en: "Sent only over HTTPS, never over an unencrypted connection.", de: "Wird nur über HTTPS geschickt, nie über eine unverschlüsselte Verbindung." } },
         { name: "HttpOnly", text: { en: "JavaScript cannot read it: document.cookie does not show it. See [[httponly|HttpOnly]].", de: "JavaScript kann es nicht lesen: document.cookie zeigt es nicht. Siehe [[httponly|HttpOnly]]." } },
-        { name: "SameSite=Strict", text: { en: "Left off whenever another website starts the request ([[samesite|SameSite]]). Strict also leaves it off when Mia follows a link from another website, so she looks signed out on that first request; many apps therefore choose Lax plus a header check.", de: "Bleibt weg, sobald eine andere Website die Anfrage auslöst ([[samesite|SameSite]]). Strict lässt es auch weg, wenn Mia einem Link von einer anderen Website folgt; bei dieser ersten Anfrage wirkt sie dann abgemeldet. Viele Apps wählen darum Lax plus eine Header-Prüfung." } },
+        { name: "SameSite=Lax", text: { en: "Left off when another website loads something from here in the background or sends a form (POST) here ([[samesite|SameSite]]). It is still sent when Mia follows a normal link. Why not Strict: this cookie is set at the end of a redirect chain that began at login.microsoftonline.com, another website, and the browser could leave a Strict cookie off the next request to /, so the sign-in would start again. The X-CSRF header covers what Lax lets through.", de: "Bleibt weg, wenn eine andere Website im Hintergrund etwas von hier lädt oder ein Formular (POST) hierher schickt ([[samesite|SameSite]]). Folgt Mia einem normalen Link, wird es mitgeschickt. Warum nicht Strict: Dieses Cookie wird am Ende einer Redirect-Kette gesetzt, die bei login.microsoftonline.com begann, also auf einer anderen Website. Ein Strict-Cookie könnte der Browser bei der nächsten Anfrage an / weglassen, und die Anmeldung begänne von vorn. Was Lax durchlässt, deckt der Header X-CSRF ab." } },
         { name: "Location: /", text: { en: "After the sign-in, back to the app's start page.", de: "Nach der Anmeldung zurück zur Startseite der App." } },
       ],
       achieved: { en: "Mia's browser holds a session, not a token.", de: "Mias Browser hält eine Session, kein Token." },
@@ -647,7 +647,7 @@ const flow = {
       wire: request({ url: "/api/reports", host: "expenses.example.com", headers: { Cookie: `__Host-session=${short(sessionId, 16)}`, "X-CSRF": "1" } }),
       fields: [
         { name: "Cookie", text: { en: "The session cookie, added by the browser. The script that made the request cannot see its value.", de: "Das Session-Cookie, vom Browser angefügt. Das Script, das die Anfrage stellt, sieht seinen Wert nicht." } },
-        { name: "X-CSRF: 1", text: { en: "A second guard against [[csrf|CSRF]]. Another website cannot add its own headers to a request here without the BFF's [[cors|CORS]] permission, which the BFF never grants. The BFF rejects API calls without this header.", de: "Ein zweiter Schutz gegen [[csrf|CSRF]]. Eine fremde Website kann einer Anfrage hierher keine eigenen Header anfügen ohne [[cors|CORS]]-Erlaubnis des BFF, und die gibt das BFF nie. Das BFF lehnt API-Aufrufe ohne diesen Header ab." } },
+        { name: "X-CSRF: 1", text: { en: "The guard against [[csrf|CSRF]] for everything SameSite=Lax lets through. Another website cannot add its own headers to a request here without the BFF's [[cors|CORS]] permission, which the BFF never grants. The BFF rejects API calls without this header.", de: "Der Schutz gegen [[csrf|CSRF]] für alles, was SameSite=Lax durchlässt. Eine fremde Website kann einer Anfrage hierher keine eigenen Header anfügen ohne [[cors|CORS]]-Erlaubnis des BFF, und die gibt das BFF nie. Das BFF lehnt API-Aufrufe ohne diesen Header ab." } },
       ],
       reaction: { en: "The BFF looks up the session and finds Mia's access token on the server.", de: "Das BFF sucht die Session und findet auf dem Server Mias Access Token." },
       achieved: { en: "The BFF knows which session is asking and holds the matching token.", de: "Das BFF weiss, welche Session fragt, und hält das passende Token." },
