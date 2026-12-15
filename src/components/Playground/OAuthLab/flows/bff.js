@@ -240,8 +240,8 @@ const flow = {
     const key = ctx.keys.entra;
 
     // The BFF's certificate. Only the key pair is real; the thumbprint stands in for the
-    // SHA-1 hash of the certificate, which Entra knows from the upload.
-    const certKey = await createSigningKey();
+    // SHA-256 hash of the certificate, which Entra knows from the upload.
+    const certKey = await createSigningKey("PS256");
     // PS256 with the SHA-256 thumbprint x5t#S256, as Microsoft documents client assertions.
     // Signed without kid: Entra finds the certificate through x5t#S256.
     const assertion = await signJwt(
@@ -547,8 +547,8 @@ const flow = {
       carries: "id_token, access_token, refresh_token",
       title: { en: "Entra returns the three tokens to the [[bff|BFF]], not to the browser.", de: "Entra gibt die drei Tokens dem [[bff|BFF]] zurück, nicht dem Browser." },
       detail: {
-        en: "The same three tokens as in flow 1: [[id-token|ID token]], [[access-token|access token]], [[refresh-token|refresh token]]. Two differences: the access token records that the client proved its identity with a certificate (azpacr 2), and the refresh token of a [[confidential-client|confidential client]] lasts 90 days instead of 24 hours.",
-        de: "Dieselben drei Tokens wie in Ablauf 1: [[id-token|ID-Token]], [[access-token|Access Token]], [[refresh-token|Refresh Token]]. Zwei Unterschiede: Das Access Token hält fest, dass sich der Client mit einem Zertifikat ausgewiesen hat (azpacr 2), und das Refresh Token eines [[confidential-client|Confidential Client]] gilt 90 Tage statt 24 Stunden.",
+        en: "The same three tokens as in flow 1: [[id-token|ID token]], [[access-token|access token]], [[refresh-token|refresh token]]. Two differences: the access token records that the client proved its identity with a certificate (azpacr 2), and the refresh token of a [[confidential-client|confidential client]] has no fixed 24-hour end; it expires only after 90 days without use.",
+        de: "Dieselben drei Tokens wie in Ablauf 1: [[id-token|ID-Token]], [[access-token|Access Token]], [[refresh-token|Refresh Token]]. Zwei Unterschiede: Das Access Token hält fest, dass sich der Client mit einem Zertifikat ausgewiesen hat (azpacr 2), und das Refresh Token eines [[confidential-client|Confidential Client]] hat kein festes 24-Stunden-Ende; es verfällt erst nach 90 Tagen ohne Nutzung.",
       },
       wire: response({
         status: "200 OK",

@@ -67,6 +67,11 @@ export async function createSigningKey(alg = "RS256") {
 }
 
 export async function signJwt(header, payload, key) {
+  // A header that names another algorithm than the key uses would produce a token
+  // no JOSE library can verify; fail loudly instead.
+  if (header.alg && key.alg && header.alg !== key.alg) {
+    throw new Error(`signJwt: header alg ${header.alg} does not match the key (${key.alg})`);
+  }
   const fullHeader = { ...header, kid: key.kid };
   const input = `${b64urlJson(fullHeader)}.${b64urlJson(payload)}`;
   const sig = await crypto.subtle.sign(signParams(key.privateKey), key.privateKey, enc.encode(input));

@@ -393,7 +393,7 @@ export const GLOSSARY = {
     term: "SHA-256",
     full: "Secure Hash Algorithm, 256 bits",
     text: { en: "The standard [[hash|hash]] function today. It turns any input into 256 bits (32 bytes). Nobody can find an input for a given hash, which is what [[pkce|PKCE]] relies on, nor two inputs with the same hash.", de: "Die heute übliche [[hash|Hash]]-Funktion. Sie macht aus beliebigen Daten 256 Bit (32 Byte). Niemand kann zu einem gegebenen Hash eine Eingabe finden, darauf stützt sich [[pkce|PKCE]], und auch keine zwei Eingaben mit gleichem Hash." },
-    why: { en: "Quantum computers do not break hash functions like SHA-256, so PKCE needs no replacement.", de: "Quantencomputer brechen Hashfunktionen wie SHA-256 nicht; PKCE braucht also keinen Ersatz." },
+    why: { en: "Quantum computers do not meaningfully weaken hash functions like SHA-256: at worst they halve the security level, and 128 bits stay far out of reach. PKCE needs no replacement.", de: "Quantencomputer schwächen Hashfunktionen wie SHA-256 nicht wesentlich: Im schlimmsten Fall halbieren sie die Sicherheit, und 128 Bit bleiben weit ausser Reichweite. PKCE braucht keinen Ersatz." },
   },
   base64url: {
     term: "base64url",

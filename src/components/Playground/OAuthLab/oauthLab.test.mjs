@@ -60,6 +60,13 @@ test("a PS256 client assertion key signs with RSA-PSS and has a SHA-256 thumbpri
   assert.match(thumb, /^[A-Za-z0-9_-]{43}$/);
 });
 
+test("signJwt refuses a header alg that does not match the key", async () => {
+  const rsKey = await createSigningKey();
+  await assert.rejects(signJwt({ alg: "PS256", typ: "JWT" }, {}, rsKey), /PS256/);
+  const psKey = await createSigningKey("PS256");
+  await assert.rejects(signJwt({ alg: "RS256", typ: "JWT" }, {}, psKey), /RS256/);
+});
+
 test("localize picks the language, falls back to English, keeps keys and functions", async () => {
   const key = await createSigningKey();
   const fn = () => 1;

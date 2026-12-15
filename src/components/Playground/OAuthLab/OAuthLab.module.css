@@ -1891,8 +1891,9 @@
   scrollbar-width: thin;
 }
 
-/* Colour roles: body text in a calm neutral, headings and labels in green, and
-   everything clickable keeps the site's green accent (--clr-dark). The popup
+/* Colour roles: body text in a calm neutral, headings and labels set apart (green
+   in the dark theme, grey in the light theme, see below), and everything clickable
+   keeps the site's accent (--clr-dark). The popup
    lives outside .lab (portal), so it gets the same roles. */
 .lab,
 .pop {

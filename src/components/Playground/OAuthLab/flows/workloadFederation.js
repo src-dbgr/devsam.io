@@ -652,7 +652,7 @@ const flow = {
           headers: { "Content-Type": "application/json" },
           body: json({
             error: "invalid_request",
-            error_description: `AADSTS700213: No matching federated identity record found for presented assertion subject '${run.subject}'. Assertion Issuer: '${GITHUB_ISSUER}'. Assertion Subject: '${run.subject}'. Assertion Audience: '${EXCHANGE_AUDIENCE}'.`,
+            error_description: `AADSTS700213: No matching federated identity record found for presented assertion subject. Assertion Issuer: '${GITHUB_ISSUER}'. Assertion Subject: '${run.subject}'. Assertion Audience: '${EXCHANGE_AUDIENCE}'.`,
           }),
         }),
         fields: [
