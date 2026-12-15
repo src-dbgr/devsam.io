@@ -64,6 +64,7 @@ export const OPAQUE = {
 export const PARTIES = {
   user: { name: "User", role: "Resource owner", icon: "User" },
   attacker: { name: "Attacker", role: "Intercepted the code", icon: "Skull" },
+  phisher: { name: "Attacker", role: "Started the flow", icon: "Skull" },
   browser: { name: "Browser", role: "User agent", icon: "Globe" },
   spa: { name: "SPA", role: "Public client", icon: "Code" },
   bff: { name: "BFF", role: "Confidential client", icon: "Server" },
