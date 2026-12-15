@@ -319,7 +319,7 @@
   text-align: center;
   gap: 0.1rem;
   padding: 0 0.25rem;
-  opacity: 0.75;
+  opacity: 1;
   transition: var(--transition-fast);
 }
 
@@ -433,14 +433,19 @@
   display: block;
 }
 
-.future .rowCanvas,
-.future .stepNo {
-  opacity: 0.45;
+/* Past and coming steps are told apart by their lines, not by fainter text,
+   so every label keeps full contrast. */
+.future {
+  --seg: color-mix(in srgb, var(--line) 35%, transparent);
 }
 
-.done .rowCanvas,
-.done .stepNo {
-  opacity: 0.6;
+.done {
+  --seg: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.future .process,
+.future .stepNo {
+  border-style: dashed;
 }
 
 .current .stepNo {
@@ -452,7 +457,7 @@
 .segment {
   position: absolute;
   height: 0;
-  border-top: 2px solid var(--line);
+  border-top: 2px solid var(--seg, var(--line));
 }
 
 .dashed {
@@ -468,13 +473,13 @@
 
 .right::after {
   right: -2px;
-  border-left: 8px solid var(--line);
+  border-left: 8px solid var(--seg, var(--line));
   border-right: 0;
 }
 
 .left::after {
   left: -2px;
-  border-right: 8px solid var(--line);
+  border-right: 8px solid var(--seg, var(--line));
   border-left: 0;
 }
 
@@ -508,7 +513,7 @@
   position: absolute;
   top: 30%;
   height: 42%;
-  border-left: 2px solid var(--line);
+  border-left: 2px solid var(--seg, var(--line));
 }
 
 .bounce.segmentActive {
@@ -637,8 +642,8 @@
   color: var(--clr-background-major);
 }
 
-.checkOpen {
-  opacity: 0.8;
+.checkOpen .checkBox {
+  border-style: dashed;
 }
 
 .checkStep {
@@ -1244,7 +1249,7 @@
   font-family: var(--ff-secondary);
   background: var(--clr-background-major);
   border: 1px solid var(--line);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .packetLabel {
@@ -1822,4 +1827,34 @@
   text-align: left;
   text-transform: none;
   letter-spacing: var(--spacing);
+}
+
+.swipeHint {
+  display: none;
+  position: sticky;
+  left: 0;
+  margin: 0;
+  padding: 0.4rem 0.75rem 0;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 700px) {
+  .swipeHint {
+    display: block;
+  }
+}
+
+/* Raw messages: the site's code look (dark block, violet text), with a lighter
+   violet for contrast. Two classes plus the element beat .blog-template pre. */
+.lab pre.wire {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(40, 40, 40);
+  color: rgb(200, 168, 228);
+  overflow: auto;
+  scrollbar-width: thin;
 }

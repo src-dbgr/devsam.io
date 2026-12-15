@@ -100,3 +100,11 @@ export function tamper(token) {
   const c = p[i] === "A" ? "B" : "A";
   return `${h}.${p.slice(0, i)}${c}${p.slice(i + 1)}.${s}`;
 }
+
+// SHA-1 thumbprint for the x5t header of a client assertion signed with RS256,
+// as in Microsoft's certificate credential examples. Real thumbprints hash the
+// DER-encoded certificate; this simulation has no certificate and hashes the key.
+export async function thumbprintSha1(key) {
+  const digest = await crypto.subtle.digest("SHA-1", enc.encode(key.jwk.n));
+  return b64url(new Uint8Array(digest));
+}

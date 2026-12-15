@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import { centerX } from "./scrollIntoX";
 import { useT } from "../../../../i18n";
 import { MESSAGES } from "../i18n";
 import { useParty } from "./Inspector";
@@ -109,6 +110,12 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
     return [...seen.values()];
   }, [steps, current]);
 
+  const wrapRef = useRef(null);
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    centerX(wrap, wrap?.querySelector("[class*=packetLabel], [class*=sysProcessing]"));
+  }, [current, steps]);
+
   const involved = new Set([step.from, step.to, step.via].filter(Boolean));
   const cur = step.kind !== "internal" ? route(layout, step) : null;
   const frame = parties.includes("browser") ? layout.browser.frame : null;
@@ -120,7 +127,7 @@ export default function SystemMap({ parties, steps, current, layout = DEFAULT_LA
   const label = `${party(step.from).name}${step.kind === "internal" ? ` ${t("processes")}` : ` ${t("to")} ${party(step.to).name}`}${step.via ? ` ${t("via")} ${party(step.via).name}` : ""}: ${plain(step.label)}`;
 
   return (
-    <div className={styles.mapWrap}>
+    <div className={styles.mapWrap} ref={wrapRef}>
       <div className={`${styles.map} ${tone}`} role="img" aria-label={t("systemMap", { n: current + 1, label })}>
         {frame && (
           <div

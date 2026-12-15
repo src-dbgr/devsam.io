@@ -96,6 +96,7 @@ export const MESSAGES = {
     explain: "Explain {term}",
     readable: "{time} UTC",
     inThisToken: "In this token:",
+    swipe: "← Swipe sideways to see all systems →",
   },
   de: {
     intro:
@@ -191,5 +192,6 @@ export const MESSAGES = {
     explain: "{term} erklären",
     readable: "{time} UTC",
     inThisToken: "In diesem Token:",
+    swipe: "← Seitlich wischen, um alle Systeme zu sehen →",
   },
 };

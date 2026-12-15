@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { PartyIcon } from "./icons";
 import { useT } from "../../../../i18n";
+import { centerX } from "./scrollIntoX";
 import { MESSAGES } from "../i18n";
 import { useParty } from "./Inspector";
 import { InfoTip, plain } from "./Popover";
@@ -91,6 +92,7 @@ export default function Diagram({ parties, steps, current, onSelect }) {
   const t = useT(MESSAGES);
   const partyOf = useParty();
   const listRef = useRef(null);
+  const wrapRef = useRef(null);
   const n = parties.length;
 
   useEffect(() => {
@@ -100,10 +102,13 @@ export default function Diagram({ parties, steps, current, onSelect }) {
     const box = list.parentElement;
     const top = row.offsetTop - box.clientHeight / 2 + row.offsetHeight / 2;
     box.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const hot = row.querySelector("[class*=segmentActive], [class*=__process]");
+    centerX(wrapRef.current, hot);
   }, [current]);
 
   return (
-    <div className={styles.diagramWrap}>
+    <div className={styles.diagramWrap} ref={wrapRef}>
+      <p className={styles.swipeHint} aria-hidden="true">{t("swipe")}</p>
       <div className={styles.diagram} role="group" aria-label={t("sequenceDiagram")}>
         <div className={styles.lanes} style={{ "--lanes": n }}>
           <span className={styles.stepNoHead} aria-hidden="true">#</span>
