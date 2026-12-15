@@ -79,8 +79,8 @@ const flow = {
       de: "Jede App mit angemeldeter Person, die länger läuft als ein Access Token lebt. Bibliotheken erledigen die Arbeit; wer den Ablauf kennt, versteht Ablauffehler, Abmeldung und den Entzug von Zugriff.",
     },
     today: {
-      en: "[[msal|MSAL]] renews tokens with acquireTokenSilent, usually shortly before they expire. SPAs used to do this in a hidden [[iframe]]; browsers now block the [[third-party-cookies|third-party cookies]] that relied on, so SPAs use refresh tokens and fall back to a full-page [[redirect]].",
-      de: "[[msal|MSAL]] erneuert Tokens mit acquireTokenSilent, meist kurz bevor sie ablaufen. Früher machten SPAs das in einem versteckten [[iframe]]; Browser blockieren heute die [[third-party-cookies|Third-Party-Cookies]], die das brauchte. Darum nutzen SPAs Refresh Tokens und weichen notfalls auf einen ganzseitigen [[redirect|Redirect]] aus.",
+      en: "[[msal|MSAL]] renews tokens with acquireTokenSilent, usually shortly before they expire. A hidden [[iframe]] can do this only where the browser allows [[third-party-cookies|third-party cookies]]. Safari and Firefox block them, so MSAL relies on refresh tokens and, where needed, a full-page [[redirect]].",
+      de: "[[msal|MSAL]] erneuert Tokens mit acquireTokenSilent, meist kurz bevor sie ablaufen. Ein verstecktes [[iframe]] kann das nur, wo der Browser [[third-party-cookies|Third-Party-Cookies]] erlaubt. Safari und Firefox blockieren sie, darum setzt MSAL auf Refresh Tokens und, wo nötig, auf einen ganzseitigen [[redirect|Redirect]].",
     },
     crypto: {
       en: "Access tokens are [[jwt|JWTs]] signed with [[rs256|RS256]] and checked by the API on its own. Refresh tokens are encrypted by Microsoft: only Entra can read them.",
@@ -110,8 +110,8 @@ const flow = {
     [
       { en: "Withdrawing access", de: "Zugriff entziehen" },
       {
-        en: "An admin can revoke a user's sessions in Entra (\"Revoke sessions\"); a password change has the same effect. Both make refresh tokens useless, not access tokens already issued. See [[revocation]].",
-        de: "Ein Admin kann in Entra die Sitzungen einer Person widerrufen (\"Revoke sessions\"); ein Passwortwechsel wirkt gleich. Beides macht Refresh Tokens unbrauchbar, nicht aber bereits ausgestellte Access Tokens. Siehe [[revocation|Widerruf]].",
+        en: "An admin can revoke a user's sessions in Entra (\"Revoke sessions\"): that makes all of the user's refresh tokens useless, but not access tokens already issued. A password change revokes less: only refresh tokens of apps without a secret (like this SPA) that came from a password sign-in; tokens from passwordless sign-ins stay valid. See [[revocation]].",
+        de: "Ein Admin kann in Entra die Sitzungen einer Person widerrufen (\"Revoke sessions\"): Das macht alle Refresh Tokens der Person unbrauchbar, nicht aber bereits ausgestellte Access Tokens. Ein Passwortwechsel widerruft weniger: nur Refresh Tokens von Apps ohne Geheimnis (wie dieser SPA), die aus einer Anmeldung mit Passwort stammen; Tokens aus passwortlosen Anmeldungen bleiben gültig. Siehe [[revocation|Widerruf]].",
       },
     ],
   ],
@@ -216,8 +216,8 @@ const flow = {
     revocation: {
       term: { en: "Revocation", de: "Widerruf" },
       text: {
-        en: "Withdrawing access early. \"Revoke sessions\" in Entra or a password change makes refresh tokens useless; access tokens already issued stay valid until they expire.",
-        de: "Zugriff vorzeitig entziehen. \"Revoke sessions\" in Entra oder ein Passwortwechsel macht Refresh Tokens unbrauchbar; bereits ausgestellte Access Tokens bleiben bis zu ihrem Ablauf gültig.",
+        en: "Withdrawing access early. \"Revoke sessions\" in Entra makes all of a user's refresh tokens useless; a password change only those of apps without a secret that came from a password sign-in. Access tokens already issued stay valid until they expire.",
+        de: "Zugriff vorzeitig entziehen. \"Revoke sessions\" in Entra macht alle Refresh Tokens einer Person unbrauchbar; ein Passwortwechsel nur jene von Apps ohne Geheimnis, die aus einer Anmeldung mit Passwort stammen. Bereits ausgestellte Access Tokens bleiben bis zu ihrem Ablauf gültig.",
       },
       why: { en: "APIs check tokens on their own and never ask Entra, so they cannot hear about a revocation.", de: "APIs prüfen Tokens selbst und fragen Entra nie, darum erfahren sie nichts von einem Widerruf." },
     },
@@ -240,15 +240,15 @@ const flow = {
     iframe: {
       term: "iframe",
       text: {
-        en: "A web page embedded inside another page, possibly invisible. A hidden iframe on login.microsoftonline.com could once fetch tokens using Entra's sign-in cookie.",
-        de: "Eine Webseite, die in eine andere eingebettet ist, auch unsichtbar. Ein verstecktes iframe auf login.microsoftonline.com konnte früher mit dem Anmelde-Cookie von Entra Tokens holen.",
+        en: "A web page embedded inside another page, possibly invisible. A hidden iframe on login.microsoftonline.com can fetch tokens with Entra's sign-in cookie, but only where the browser allows third-party cookies.",
+        de: "Eine Webseite, die in eine andere eingebettet ist, auch unsichtbar. Ein verstecktes iframe auf login.microsoftonline.com kann mit dem Anmelde-Cookie von Entra Tokens holen, aber nur, wo der Browser Third-Party-Cookies erlaubt.",
       },
     },
     "third-party-cookies": {
       term: { en: "Third-party cookies", de: "Third-Party-Cookies" },
       text: {
-        en: "Cookies of a site that is embedded in another site, for example Entra's cookie inside an iframe on expenses.example.com. Browsers block them today to stop tracking across sites.",
-        de: "Cookies einer Website, die in eine andere eingebettet ist, etwa das Cookie von Entra in einem iframe auf expenses.example.com. Browser blockieren sie heute, um seitenübergreifendes Tracking zu verhindern.",
+        en: "Cookies of a site that is embedded in another site, for example Entra's cookie inside an iframe on expenses.example.com. Safari and Firefox block them to stop tracking across sites; Chrome still allows them by default.",
+        de: "Cookies einer Website, die in eine andere eingebettet ist, etwa das Cookie von Entra in einem iframe auf expenses.example.com. Safari und Firefox blockieren sie, um seitenübergreifendes Tracking zu verhindern; Chrome erlaubt sie standardmässig noch.",
       },
     },
   },
@@ -390,8 +390,8 @@ const flow = {
       carries: "refresh_token #1",
       title: { en: "The SPA sends the refresh token to Entra's token endpoint and asks for new tokens.", de: "Die SPA schickt das Refresh Token an den Token-Endpunkt von Entra und bittet um neue Tokens." },
       detail: {
-        en: "MSAL's acquireTokenSilent does this on its own. It is a direct request from the browser to Entra (allowed by [[cors|CORS]]), with no client secret, because a SPA cannot keep one. Entra accepts a SPA's refresh token only in exactly this kind of browser request. SPAs used to renew in a hidden [[iframe]] using Entra's sign-in cookie; browsers now block those [[third-party-cookies|third-party cookies]], so that no longer works.",
-        de: "Das erledigt acquireTokenSilent von MSAL selbständig. Es ist eine direkte Anfrage vom Browser an Entra (erlaubt durch [[cors|CORS]]), ohne Client Secret, weil eine SPA keines bewahren kann. Entra nimmt das Refresh Token einer SPA nur in genau so einer Browser-Anfrage an. Früher erneuerten SPAs in einem versteckten [[iframe]] mit dem Anmelde-Cookie von Entra; Browser blockieren diese [[third-party-cookies|Third-Party-Cookies]] heute, darum geht das nicht mehr.",
+        en: "MSAL's acquireTokenSilent does this on its own. It is a direct request from the browser to Entra (allowed by [[cors|CORS]]), with no client secret, because a SPA cannot keep one. Entra accepts a SPA's refresh token only in exactly this kind of browser request. Renewing in a hidden [[iframe]] with Entra's sign-in cookie works only where [[third-party-cookies|third-party cookies]] are allowed; Safari and Firefox block them. The refresh token works in every browser.",
+        de: "Das erledigt acquireTokenSilent von MSAL selbständig. Es ist eine direkte Anfrage vom Browser an Entra (erlaubt durch [[cors|CORS]]), ohne Client Secret, weil eine SPA keines bewahren kann. Entra nimmt das Refresh Token einer SPA nur in genau so einer Browser-Anfrage an. Erneuern in einem versteckten [[iframe]] mit dem Anmelde-Cookie von Entra klappt nur, wo [[third-party-cookies|Third-Party-Cookies]] erlaubt sind; Safari und Firefox blockieren sie. Das Refresh Token funktioniert in jedem Browser.",
       },
       wire: request({
         method: "POST",
@@ -434,8 +434,8 @@ const flow = {
             de: "Das Refresh Token einer SPA lebt 24 Stunden, ab der Anmeldung gezählt. Jede Erneuerung gibt ein neues Refresh Token aus, aber mit derselben Frist. Andere Apps erhalten 90 Tage. Beides lässt sich nicht ändern. Siehe [[refresh-token-lifetime|Laufzeit des Refresh Tokens]].",
           }
         : {
-            en: `Entra checks that the refresh token belongs to this client ID, has not expired and has not been revoked (for example by "Revoke sessions" or a password change). Then it builds the new access token from the directory as it is today, not from a copy of the old token.${roleChange ? ` Mia is no longer in ${group.name}, so ${api.userRole} drops out of roles.` : ` Mia is still in ${group.name}, so roles keeps ${api.userRole}.`}`,
-            de: `Entra prüft, ob das Refresh Token zu dieser Client-ID gehört, nicht abgelaufen und nicht widerrufen ist (etwa durch "Revoke sessions" oder einen Passwortwechsel). Dann baut es das neue Access Token aus dem heutigen Stand des Verzeichnisses, nicht aus einer Kopie des alten Tokens.${roleChange ? ` Mia ist nicht mehr in ${group.name}, darum fällt ${api.userRole} aus roles weg.` : ` Mia ist noch in ${group.name}, darum bleibt ${api.userRole} in roles.`}`,
+            en: `Entra checks that the refresh token belongs to this client ID, has not expired and has not been revoked (for example by "Revoke sessions", or by a password change if Mia signed in with her password). Then it builds the new access token from the directory as it is today, not from a copy of the old token.${roleChange ? ` Mia is no longer in ${group.name}, so ${api.userRole} drops out of roles.` : ` Mia is still in ${group.name}, so roles keeps ${api.userRole}.`}`,
+            de: `Entra prüft, ob das Refresh Token zu dieser Client-ID gehört, nicht abgelaufen und nicht widerrufen ist (etwa durch "Revoke sessions" oder, wenn sich Mia mit Passwort angemeldet hat, durch einen Passwortwechsel). Dann baut es das neue Access Token aus dem heutigen Stand des Verzeichnisses, nicht aus einer Kopie des alten Tokens.${roleChange ? ` Mia ist nicht mehr in ${group.name}, darum fällt ${api.userRole} aus roles weg.` : ` Mia ist noch in ${group.name}, darum bleibt ${api.userRole} in roles.`}`,
           },
       wire: json(
         old
