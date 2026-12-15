@@ -4,6 +4,7 @@ import onBehalfOf from "./onBehalfOf";
 import bff from "./bff";
 import clientCredentials from "./clientCredentials";
 import workloadFederation from "./workloadFederation";
+import deviceCode from "./deviceCode";
 
 // Order tells the story: sign in, stay signed in, call further APIs, the safer
 // architecture, then machines without a user and devices without a browser.
@@ -24,6 +25,6 @@ import workloadFederation from "./workloadFederation";
 //   widget?: pkce|pkce-verify|jwks|verify, pkceHolder? (who keeps the verifier, default "the
 //   browser"), key?, issuer?, verifyToken?, holds? {party: [items]}, achieved, terms?[],
 //   secures?[], outcome?: success|error, end? }
-const FLOWS = [authCodePkce, refreshToken, onBehalfOf, bff, clientCredentials, workloadFederation];
+const FLOWS = [authCodePkce, refreshToken, onBehalfOf, bff, clientCredentials, workloadFederation, deviceCode];
 
 export default FLOWS;
