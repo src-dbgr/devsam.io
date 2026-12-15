@@ -18,7 +18,7 @@ export const GLOSSARY = {
   "public-client": {
     term: { en: "Public client", de: "Public Client" },
     text: { en: "An app that cannot keep a secret, because its code runs on the user's device and anyone can read it: single-page apps, mobile apps, command-line tools.", de: "Eine App, die kein Geheimnis bewahren kann, weil ihr Code auf dem Gerät der Benutzerin läuft und jeder ihn lesen kann: Single-Page-Apps, Mobile Apps, Kommandozeilen-Tools." },
-    why: { en: "It therefore proves its identity with PKCE instead of a password of its own.", de: "Deshalb weist sie sich mit PKCE aus statt mit einem eigenen Passwort." },
+    why: { en: "It cannot prove which app it is. PKCE at least ensures that only whoever started a sign-in can redeem its code.", de: "Sie kann nicht beweisen, welche App sie ist. PKCE stellt wenigstens sicher, dass nur einlösen kann, wer eine Anmeldung gestartet hat." },
   },
   "confidential-client": {
     term: { en: "Confidential client", de: "Confidential Client" },

@@ -22,7 +22,7 @@ const CI = {
   actor: "mia-keller",
 };
 const REPO = `${CI.owner}/${CI.repo}`;
-// Immutable subject format for repositories created since July 2026: owner and repository
+// Immutable subject format for repositories created (or renamed/transferred) since 15 July 2026: owner and repository
 // carry their numeric IDs, so a renamed or re-created repository cannot inherit the trust.
 const SUBJECT_BASE = `repo:${CI.owner}@${CI.ownerNumber}/${CI.repo}@${CI.repoNumber}`;
 const LEGACY_SUBJECT = `repo:${REPO}:ref:refs/heads/main`;
@@ -70,15 +70,15 @@ const FEDERATED_CREDENTIAL = {
 const GITHUB_NOTES = {
   iss: { en: "GitHub's token service. Entra accepts this token only because the federated credential names exactly this issuer.", de: "Der Token-Dienst von GitHub. Entra akzeptiert dieses Token nur, weil der Federated Credential genau diesen Aussteller nennt." },
   sub: {
-    en: "Which run this is, in one string: repository (with the numeric IDs of owner and repository) and branch, pull request or environment. Entra compares it character by character with the federated credential. Repositories created before July 2026 use the older form repo:example/expenses-api:ref:refs/heads/main.",
-    de: "Welcher Lauf das ist, in einer Zeichenkette: Repository (mit den numerischen IDs von Besitzer und Repository) und Branch, Pull Request oder Environment. Entra vergleicht sie Zeichen für Zeichen mit dem Federated Credential. Repositories, die vor Juli 2026 angelegt wurden, verwenden die ältere Form repo:example/expenses-api:ref:refs/heads/main.",
+    en: "Which run this is, in one string: repository (with the numeric IDs of owner and repository) and branch, pull request or environment. Entra compares it character by character with the federated credential. Repositories created before 15 July 2026 (and not renamed or transferred since) keep the older form repo:example/expenses-api:ref:refs/heads/main unless they opt in.",
+    de: "Welcher Lauf das ist, in einer Zeichenkette: Repository (mit den numerischen IDs von Besitzer und Repository) und Branch, Pull Request oder Environment. Entra vergleicht sie Zeichen für Zeichen mit dem Federated Credential. Repositories, die vor dem 15. Juli 2026 angelegt und seither nicht umbenannt oder übertragen wurden, behalten die ältere Form repo:example/expenses-api:ref:refs/heads/main, ausser sie stellen um.",
   },
   aud: { en: "Requested by the runner: the fixed value Entra expects for a token exchange. A GitHub token for any other audience is useless at Entra.", de: "Vom Runner verlangt: der feste Wert, den Entra für einen Token-Tausch erwartet. Ein GitHub-Token für einen anderen Empfänger ist bei Entra wertlos." },
   repository_owner_id: { en: "Unlike the owner's name, this number never changes and is never given to anyone else.", de: "Anders als der Name des Besitzers ändert sich diese Zahl nie und wird nie an jemand anderen vergeben." },
   repository_id: { en: "Unlike the repository's name, this number never changes and is never reused.", de: "Anders als der Name des Repositorys ändert sich diese Zahl nie und wird nie wiederverwendet." },
   ref_type: { en: "branch or tag.", de: "branch (Branch) oder tag (Tag)." },
   head_ref: { en: "For pull requests: the branch the changes come from.", de: "Bei Pull Requests: der Branch, aus dem die Änderungen kommen." },
-  exp: { en: "About five minutes after issue: just long enough to exchange it.", de: "Etwa fünf Minuten nach der Ausstellung: gerade lang genug für den Tausch." },
+  exp: { en: "Shortly after issue (minutes; GitHub does not document an exact lifetime): long enough to exchange it, not much longer.", de: "Kurz nach der Ausstellung (Minuten; GitHub dokumentiert keine genaue Laufzeit): lang genug für den Tausch, kaum länger." },
 };
 
 const ARM_NOTES = {
@@ -86,7 +86,7 @@ const ARM_NOTES = {
   iss: { en: "The Example Corp tenant. Azure Resource Manager expects v1.0 tokens, so Entra issues this format (sts.windows.net) instead of v2.0.", de: "Der Example-Corp-Tenant. Azure Resource Manager erwartet v1.0-Tokens, darum stellt Entra dieses Format aus (sts.windows.net) statt v2.0." },
   idp: { en: "Who authenticated the app: here the tenant itself. In an app-only token it equals iss.", de: "Wer die App authentifiziert hat: hier der Tenant selbst. In einem App-Token ist das gleich wie iss." },
   appid: { en: "Client ID of expenses-deploy, the app the federated credential belongs to.", de: "Client-ID von expenses-deploy, der App, zu der der Federated Credential gehört." },
-  appidacr: { en: "2: the app proved itself with a signed assertion (here GitHub's token), not with a secret.", de: "2: Die App hat sich mit einer signierten Assertion ausgewiesen (hier dem Token von GitHub), nicht mit einem Geheimnis." },
+  appidacr: { en: "2: the app proved itself with a signed assertion (here GitHub's token), not with a secret. Microsoft documents 2 for client certificates; federated assertions show 2 in practice too.", de: "2: Die App hat sich mit einer signierten Assertion ausgewiesen (hier dem Token von GitHub), nicht mit einem Geheimnis. Microsoft dokumentiert 2 für Client-Zertifikate; föderierte Assertions zeigen in der Praxis ebenfalls 2." },
   oid: { en: "The service principal of expenses-deploy. Azure role assignments are made to this ID.", de: "Der Service Principal von expenses-deploy. Azure-Rollen werden dieser ID zugewiesen." },
   sub: { en: "Same as oid in an app-only token: there is no user.", de: "In einem App-Token gleich wie oid: Es gibt keine Person." },
   ver: { en: "1.0: the format Azure Resource Manager expects.", de: "1.0: das Format, das Azure Resource Manager erwartet." },
@@ -165,8 +165,8 @@ const flow = {
     [
       { en: "Federated credential", de: "Federated Credential" },
       {
-        en: `[[federated-credential|Federated credential]] with issuer ${GITHUB_ISSUER}, subject ${RUNS.main.subject} and audience ${EXCHANGE_AUDIENCE}. Matched exactly, no wildcards. Repositories created before July 2026 use the subject ${LEGACY_SUBJECT}.`,
-        de: `[[federated-credential|Federated Credential]] mit Issuer ${GITHUB_ISSUER}, Subject ${RUNS.main.subject} und Audience ${EXCHANGE_AUDIENCE}. Wird exakt verglichen, ohne Platzhalter. Repositories, die vor Juli 2026 angelegt wurden, verwenden das Subject ${LEGACY_SUBJECT}.`,
+        en: `[[federated-credential|Federated credential]] with issuer ${GITHUB_ISSUER}, subject ${RUNS.main.subject} and audience ${EXCHANGE_AUDIENCE}. Matched exactly, no wildcards. Repositories created before 15 July 2026 (not renamed or transferred since) keep the subject ${LEGACY_SUBJECT} unless they opt in.`,
+        de: `[[federated-credential|Federated Credential]] mit Issuer ${GITHUB_ISSUER}, Subject ${RUNS.main.subject} und Audience ${EXCHANGE_AUDIENCE}. Wird exakt verglichen, ohne Platzhalter. Repositories, die vor dem 15. Juli 2026 angelegt und seither nicht umbenannt oder übertragen wurden, behalten das Subject ${LEGACY_SUBJECT}, ausser sie stellen um.`,
       },
     ],
     [
@@ -485,8 +485,8 @@ const flow = {
       carries: { en: "signed JWT", de: "signiertes JWT" },
       title: { en: "GitHub returns a signed token that describes this run.", de: "GitHub gibt ein signiertes Token zurück, das diesen Lauf beschreibt." },
       detail: {
-        en: `The token says: repository ${REPO}, ${run.from.en}, workflow deploy, this commit and this run. The claim sub packs the deciding facts into one string. It is a [[jwt|JWT]] [[signature|signed]] with GitHub's own key, not Entra's, and it expires after about five minutes.`,
-        de: `Das Token sagt: Repository ${REPO}, ${run.from.de}, Workflow deploy, dieser Commit und dieser Lauf. Der Claim sub fasst die entscheidenden Fakten in einer Zeichenkette zusammen. Es ist ein [[jwt|JWT]], [[signature|signiert]] mit dem eigenen Schlüssel von GitHub, nicht mit dem von Entra, und es läuft nach etwa fünf Minuten ab.`,
+        en: `The token says: repository ${REPO}, ${run.from.en}, workflow deploy, this commit and this run. The claim sub packs the deciding facts into one string. It is a [[jwt|JWT]] [[signature|signed]] with GitHub's own key, not Entra's, and it expires within minutes.`,
+        de: `Das Token sagt: Repository ${REPO}, ${run.from.de}, Workflow deploy, dieser Commit und dieser Lauf. Der Claim sub fasst die entscheidenden Fakten in einer Zeichenkette zusammen. Es ist ein [[jwt|JWT]], [[signature|signiert]] mit dem eigenen Schlüssel von GitHub, nicht mit dem von Entra, und es läuft nach wenigen Minuten ab.`,
       },
       wire: response({ status: "200 OK", headers: { "Content-Type": "application/json" }, body: json({ value: short(ghToken, 40) }) }),
       wireNote: { en: "Token shortened here; open it in full below.", de: "Token hier gekürzt; unten in voller Länge." },

@@ -17,7 +17,7 @@ const ID_TOKEN_NOTES = {
 const ACCESS_TOKEN_NOTES = {
   aud: { en: "The Expenses API's client ID. The API rejects tokens with any other audience. The SPA treats this token as opaque and just passes it on.", de: "Die Client-ID der Expenses API. Die API lehnt Tokens mit jedem anderen Empfänger ab. Die SPA liest dieses Token nicht, sie reicht es nur weiter." },
   azp: { en: "The SPA's client ID: the app that asked for the token on Mia's behalf.", de: "Die Client-ID der SPA: die App, die das Token in Mias Namen angefordert hat." },
-  azpacr: { en: "0: the SPA is a public client and could not authenticate with a secret. PKCE stands in for that.", de: "0: Die SPA ist ein Public Client und konnte sich nicht mit einem Geheimnis ausweisen. PKCE übernimmt diese Aufgabe." },
+  azpacr: { en: "0: the SPA is a public client and did not authenticate at all. PKCE does not change that: it only ensures that the code is redeemed by whoever started this sign-in.", de: "0: Die SPA ist ein Public Client und hat sich gar nicht ausgewiesen. PKCE ändert daran nichts: Es stellt nur sicher, dass der Code von dem eingelöst wird, der diese Anmeldung gestartet hat." },
   roles: { en: "Present because Mia is in the group sg-expenses-approvers, which an admin assigned to the app role Expenses.Approver. The API bases its decision on this claim.", de: "Vorhanden, weil Mia in der Gruppe sg-expenses-approvers ist, die ein Admin der App-Rolle Expenses.Approver zugewiesen hat. Auf diesen Claim stützt die API ihren Entscheid." },
   scp: { en: "The delegated permission Mia's sign-in granted to the SPA: call the API as Mia.", de: "Die delegierte Berechtigung, die Mias Anmeldung der SPA gegeben hat: die API als Mia aufrufen." },
 };
@@ -50,7 +50,7 @@ const flow = {
         { value: "on", label: { en: "On: Entra decides at sign-in", de: "Ein: Entra entscheidet bei der Anmeldung" } },
       ],
       default: "off",
-      help: { en: "A switch on the app's [[enterprise-app|enterprise application]]: when on, only assigned users can sign in at all.", de: "Ein Schalter in der [[enterprise-app|Enterprise Application]] der App: Ist er ein, können sich nur zugewiesene Personen überhaupt anmelden." },
+      help: { en: "A switch on the SPA's [[enterprise-app|enterprise application]]: when on, only assigned users or groups can sign in at all. The approvers group is assigned there too, so Mia gets in and Leo does not.", de: "Ein Schalter in der [[enterprise-app|Enterprise Application]] der SPA: Ist er ein, können sich nur zugewiesene Personen oder Gruppen überhaupt anmelden. Die Approver-Gruppe ist dort ebenfalls zugewiesen, darum kommt Mia hinein und Leo nicht." },
     },
     {
       id: "attack",
@@ -74,8 +74,8 @@ const flow = {
       de: "Der Standardweg, wie sich eine Person bei einer App anmeldet und die App danach in ihrem Namen eine API aufruft. Die App sieht das Passwort nie. [[pkce|PKCE]] macht den Einmal-Code, der durch den Browser reist, für jeden wertlos, der ihn abfängt.",
     },
     when: {
-      en: "Every app with a user: [[spa|single-page apps]], mobile and desktop apps, server-rendered web apps. OAuth 2.1 makes PKCE mandatory for all of them.",
-      de: "Jede App mit Benutzer: [[spa|Single-Page-Apps]], Mobile- und Desktop-Apps, serverseitig gerenderte Web-Apps. OAuth 2.1 macht PKCE für alle zur Pflicht.",
+      en: "Every app with a user: [[spa|single-page apps]], mobile and desktop apps, server-rendered web apps. OAuth 2.1 requires PKCE for public clients and recommends it for all others.",
+      de: "Jede App mit Benutzer: [[spa|Single-Page-Apps]], Mobile- und Desktop-Apps, serverseitig gerenderte Web-Apps. OAuth 2.1 verlangt PKCE für Public Clients und empfiehlt es für alle anderen.",
     },
     today: {
       en: "\"Sign in with Microsoft\" in nearly every company app connected to Entra ID. The same pattern runs at Google, Okta, Auth0 and Keycloak.",
@@ -95,7 +95,7 @@ const flow = {
     ["Expenses API", { en: "[[app-registration|App registration]]. Offers the [[scope]] api://…/Expenses.ReadWrite, defines the [[app-role|app role]] Expenses.Approver, issues v2.0 tokens (requestedAccessTokenVersion = 2; the default would be v1).", de: "[[app-registration|App-Registrierung]]. Bietet den [[scope|Scope]] api://…/Expenses.ReadWrite an, definiert die [[app-role|App-Rolle]] Expenses.Approver und stellt v2.0-Tokens aus (requestedAccessTokenVersion = 2; Standard wäre v1)." }],
     ["Example Expenses (SPA)", { en: "App registration, platform \"Single-page application\", [[redirect-uri|redirect URI]] https://expenses.example.com/auth/callback, permission Expenses.ReadWrite with admin [[consent]]. No secret: it could not keep one.", de: "App-Registrierung, Plattform \"Single-page application\", [[redirect-uri|Redirect-URI]] https://expenses.example.com/auth/callback, Berechtigung Expenses.ReadWrite mit Admin-[[consent|Consent]]. Kein Geheimnis: Sie könnte keines bewahren." }],
     ["sg-expenses-approvers", { en: "[[group|Security group]], assigned to the app role Expenses.Approver on the API's [[enterprise-app|enterprise application]] (needs Entra ID P1; nested groups do not count). Mia is a member, Leo is not.", de: "[[group|Sicherheitsgruppe]], der App-Rolle Expenses.Approver in der [[enterprise-app|Enterprise Application]] der API zugewiesen (braucht Entra ID P1; verschachtelte Gruppen zählen nicht). Mia ist Mitglied, Leo nicht." }],
-    [{ en: "Assignment required", de: "Zuweisung erforderlich" }, { en: "Optional switch on the SPA's enterprise application. When on, only assigned users can sign in at all.", de: "Optionaler Schalter in der Enterprise Application der SPA. Ist er ein, können sich nur zugewiesene Personen überhaupt anmelden." }],
+    [{ en: "Assignment required", de: "Zuweisung erforderlich" }, { en: "Optional switch on the SPA's enterprise application. When on, only assigned users or groups can sign in at all; here sg-expenses-approvers is assigned to the SPA as well.", de: "Optionaler Schalter in der Enterprise Application der SPA. Ist er ein, können sich nur zugewiesene Personen oder Gruppen überhaupt anmelden; hier ist sg-expenses-approvers auch der SPA zugewiesen." }],
   ],
 
   phases: [
