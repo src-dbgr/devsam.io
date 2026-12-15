@@ -617,8 +617,8 @@ const flow = {
       wire: request({ method: "POST", url: "/common/oauth2/deviceauth", host, headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `otc=${userCode}` }),
       wireNote: { en: "Simplified. The real page uses several internal requests.", de: "Vereinfacht. Die echte Seite verwendet mehrere interne Anfragen." },
       reaction: {
-        en: "Entra finds the waiting flow. A mistyped code would get bad_verification_code (code unknown).",
-        de: "Entra findet den wartenden Ablauf. Ein vertippter Code ergäbe bad_verification_code (Code unbekannt).",
+        en: "Entra finds the waiting flow. A mistyped user_code would get an error right here on the code entry page, and Mia could try again.",
+        de: "Entra findet den wartenden Ablauf. Ein vertippter user_code ergäbe gleich hier auf der Eingabeseite einen Fehler, und Mia könnte es nochmals versuchen.",
       },
       achieved: pick(
         { en: "Mia's phone is now tied to the CLI's flow.", de: "Mias Handy ist jetzt mit dem Ablauf des CLI verbunden." },
@@ -775,13 +775,13 @@ const flow = {
         to: "user",
         via: "phone",
         kind: "response",
-        label: { en: "error AADSTS530036", de: "Fehler AADSTS530036" },
+        label: { en: "error AADSTS53003", de: "Fehler AADSTS53003" },
         title: { en: "Mia sees an error on her phone. The CLI never gets tokens.", de: "Mia sieht auf dem Handy einen Fehler. Das CLI erhält nie Tokens." },
         detail: {
-          en: "[[aadsts|AADSTS530036]] (blocked by Conditional Access). The rule blocks the flow for every attacker too, which is why companies use it. Exceptions go to the few people and devices that really need the device code flow. The CLI's polling ends with an error or when the code expires.",
-          de: "[[aadsts|AADSTS530036]] (durch Conditional Access gesperrt). Die Regel sperrt den Ablauf auch für jeden Angreifer, darum setzen Firmen sie ein. Ausnahmen gibt es nur für die wenigen Personen und Geräte, die den Device-Code-Ablauf wirklich brauchen. Die Abfragen des CLI enden mit einem Fehler oder wenn der Code verfällt.",
+          en: "[[aadsts|AADSTS53003]] (blocked by Conditional Access). The rule blocks the flow for every attacker too, which is why companies use it. Exceptions go to the few people and devices that really need the device code flow. The CLI's polling ends with an error or when the code expires. If such a session was allowed earlier and the rule came later, a later refresh of that session fails with [[aadsts|AADSTS530036]] (refresh refused by the same rule).",
+          de: "[[aadsts|AADSTS53003]] (durch Conditional Access gesperrt). Die Regel sperrt den Ablauf auch für jeden Angreifer, darum setzen Firmen sie ein. Ausnahmen gibt es nur für die wenigen Personen und Geräte, die den Device-Code-Ablauf wirklich brauchen. Die Abfragen des CLI enden mit einem Fehler oder wenn der Code verfällt. Wurde eine solche Sitzung früher erlaubt und kam die Regel später, scheitert eine spätere Erneuerung dieser Sitzung mit [[aadsts|AADSTS530036]] (Erneuerung von derselben Regel abgelehnt).",
         },
-        wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: "AADSTS530036: Access has been blocked by Conditional Access policies." }),
+        wire: response({ status: "200 OK", headers: { "Content-Type": "text/html" }, body: "AADSTS53003: Access has been blocked by Conditional Access policies." }),
         wireNote: { en: "Error text simplified.", de: "Fehlertext vereinfacht." },
         achieved: { en: "The device code flow is closed for this tenant, for Mia and for any attacker.", de: "Der Device-Code-Ablauf ist für diesen Tenant geschlossen, für Mia und für jeden Angreifer." },
         terms: ["aadsts"],
