@@ -169,11 +169,11 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
       </div>
 
       {step.tokens?.length > 0 && (
-        <div className={styles.tokens}>
+        <div className={`${styles.tokens} ${step.compareTokens ? styles.tokensCompare : ""}`}>
           {step.tokens.map((t) =>
             t.kind === "jwt" ? (
               <JwtViewer
-                key={t.label}
+                key={step.compareTokens ? `compare-${t.label}` : t.label}
                 label={t.label}
                 audience={t.audience}
                 value={t.value}
@@ -181,6 +181,8 @@ export default function Inspector({ step, index, total, phase, isPhaseEnd, flow,
                 highlight={t.highlight}
                 publicKey={(t.key || entraKey).publicKey}
                 issuer={t.issuer}
+                verifyNote={t.verifyNote}
+                hideEncoded={step.compareTokens}
               />
             ) : (
               <OpaqueValue key={t.label} label={t.label} value={t.value} note={t.note} />

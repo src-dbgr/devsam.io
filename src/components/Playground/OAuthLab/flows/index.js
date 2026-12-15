@@ -1,4 +1,5 @@
 import authCodePkce from "./authCodePkce";
+import onBehalfOf from "./onBehalfOf";
 
 // Order tells the story: sign in, stay signed in, call further APIs, the safer
 // architecture, then machines without a user and devices without a browser.
@@ -14,9 +15,9 @@ import authCodePkce from "./authCodePkce";
 //                                           (GitHub, client certificates) inside build
 // A step: { phase, from, to, via?, kind: request|response|internal|user, channel?: front|back,
 //   label, carries?, title, detail, reaction?, wire?, wireNote?, tokens?[{label, kind: jwt|opaque,
-//   value, audience?, notes?, highlight?, key?, issuer?}], widget?: pkce|pkce-verify|jwks|verify,
+//   value, audience?, notes?, highlight?, key?, issuer?, verifyNote?}], compareTokens?, widget?: pkce|pkce-verify|jwks|verify,
 //   key?, issuer?, verifyToken?, holds? {party: [items]}, achieved, terms?[], secures?[],
 //   outcome?: success|error, end? }
-const FLOWS = [authCodePkce];
+const FLOWS = [authCodePkce, onBehalfOf];
 
 export default FLOWS;

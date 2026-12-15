@@ -80,8 +80,11 @@ export function SignatureCheck({ token, publicKey, issuer = "Entra ID" }) {
   );
 }
 
-export default function JwtViewer({ label, audience, value, notes = {}, highlight = [], publicKey, issuer }) {
-  const [showRaw, setShowRaw] = useState(true);
+// verifyNote: the signature check is shown greyed out with this reason, for tokens that
+// are not meant to be validated by anyone but their audience (Microsoft Graph tokens).
+// hideEncoded starts with the encoded form collapsed, for comparing decoded claims.
+export default function JwtViewer({ label, audience, value, notes = {}, highlight = [], publicKey, issuer, verifyNote, hideEncoded }) {
+  const [showRaw, setShowRaw] = useState(!hideEncoded);
   const { parts, header, payload } = decodeJwt(value);
   return (
     <div className={styles.token}>
@@ -108,7 +111,16 @@ export default function JwtViewer({ label, audience, value, notes = {}, highligh
         <JsonBlock title="Header" obj={header} isHeader colorClass={styles.partHeader} />
         <JsonBlock title="Payload" obj={payload} notes={notes} highlight={highlight} colorClass={styles.partPayload} />
       </div>
-      {publicKey && <SignatureCheck token={value} publicKey={publicKey} issuer={issuer} />}
+      {verifyNote ? (
+        <div className={styles.sigCheck}>
+          <button type="button" className={styles.pill} disabled>
+            Verify signature
+          </button>
+          <p className={`${styles.legend} ${styles.sigOff}`}>{verifyNote}</p>
+        </div>
+      ) : (
+        publicKey && <SignatureCheck token={value} publicKey={publicKey} issuer={issuer} />
+      )}
     </div>
   );
 }

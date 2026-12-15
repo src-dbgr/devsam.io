@@ -888,6 +888,27 @@
   margin-top: 1.5rem;
 }
 
+/* Two tokens side by side, for comparing them claim by claim. */
+.tokensCompare {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.tokensCompare .decoded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--clr-dark);
+}
+
+.sigOff {
+  margin: 0.5rem 0 0;
+}
+
 .token {
   padding: 1rem 1.1rem;
   background: var(--clr-background-minor);
