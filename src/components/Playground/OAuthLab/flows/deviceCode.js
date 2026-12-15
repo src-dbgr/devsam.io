@@ -34,7 +34,7 @@ const makeDeviceCode = () => `DAQABIQEAAAD${randomString(96)}`;
 
 const ACCESS_TOKEN_NOTES = {
   aud: { en: "The Expenses API's client ID. The [[api|API]] rejects tokens with any other audience.", de: "Die Client-ID der Expenses API. Die [[api|API]] lehnt Tokens mit jedem anderen Empfänger ab." },
-  azp: { en: "The client ID of the Expenses [[cli|CLI]]. Whoever started the device flow with this client ID receives this token.", de: "Die Client-ID des Expenses [[cli|CLI]]. Wer den Device-Ablauf mit dieser Client-ID gestartet hat, erhält dieses Token." },
+  azp: { en: "The client ID of the Expenses CLI. Whoever started the device flow with this client ID receives this token.", de: "Die Client-ID des Expenses CLI. Wer den Device-Ablauf mit dieser Client-ID gestartet hat, erhält dieses Token." },
   azpacr: { en: "0: the [[cli|CLI]] is a public client and proved nothing about itself. Holding the device_code was enough.", de: "0: Das [[cli|CLI]] ist ein Public Client und hat nichts über sich bewiesen. Den device_code zu haben, genügte." },
   scp: { en: "The delegated permission: call the [[api|API]] as Mia.", de: "Die delegierte Berechtigung: die [[api|API]] als Mia aufrufen." },
   roles: { en: "Mia is in the approvers group, so the [[api|API]] will let her approve, and whoever holds this token too.", de: "Mia ist in der Approver-Gruppe, also lässt die [[api|API]] sie genehmigen, und ebenso jeden, der dieses Token hält." },
@@ -152,7 +152,7 @@ const flow = {
     polling: {
       term: "Polling",
       text: {
-        en: "Asking again and again at fixed intervals whether something is ready. Here the device asks Entra's token [[endpoint|endpoint]] every few seconds until the sign-in is done, declined or expired.",
+        en: "Asking again and again at fixed intervals whether something is ready. Here the device asks Entra's [[token-endpoint|token endpoint]] every few seconds until the sign-in is done, declined or expired.",
         de: "Immer wieder in festen Abständen nachfragen, ob etwas bereit ist. Hier fragt das Gerät alle paar Sekunden am Token-Endpunkt von Entra nach, bis die Anmeldung fertig, abgelehnt oder abgelaufen ist.",
       },
     },
@@ -172,30 +172,6 @@ const flow = {
       why: {
         en: "There is no fake page to spot, and [[mfa|MFA]] does not help. Only enter a code that a device in front of you is showing.",
         de: "Es gibt keine gefälschte Seite, die man erkennen könnte, und [[mfa|MFA]] hilft nicht. Gib nur einen Code ein, den dir ein Gerät vor dir anzeigt.",
-      },
-    },
-    ssh: {
-      term: "SSH",
-      full: "Secure Shell",
-      text: {
-        en: "A way to work in the terminal of another computer over an encrypted connection. There is only text there, no browser window.",
-        de: "Ein Weg, über eine verschlüsselte Verbindung im Terminal eines anderen Computers zu arbeiten. Dort gibt es nur Text, kein Browserfenster.",
-      },
-    },
-    msal: {
-      term: "MSAL",
-      full: "Microsoft Authentication Library",
-      text: {
-        en: "Microsoft's sign-in library for many languages. It runs the OAuth flows against Entra ID, so apps do not have to build the requests themselves.",
-        de: "Die Anmelde-Bibliothek von Microsoft für viele Sprachen. Sie führt die OAuth-Abläufe mit Entra ID durch, damit Apps die Anfragen nicht selbst bauen müssen.",
-      },
-    },
-    rfc: {
-      term: "RFC",
-      full: "Request for Comments",
-      text: {
-        en: "The numbered documents in which internet standards are published. OAuth 2.0 is [[rfc|RFC]] 6749; the device code flow is RFC 8628.",
-        de: "Die nummerierten Dokumente, in denen Internet-Standards veröffentlicht werden. OAuth 2.0 ist [[rfc|RFC]] 6749; der Device-Code-Ablauf ist RFC 8628.",
       },
     },
     "http-400": {
@@ -392,14 +368,14 @@ const flow = {
         carries: "client_id, scope",
         title: { en: "The [[cli|CLI]] asks Entra for a code.", de: "Das [[cli|CLI]] fragt Entra nach einem Code." },
         detail: {
-          en: "A direct [[http|HTTPS]] request to the device authorization [[endpoint|endpoint]]. It names only the app (client_id) and the permissions it wants ([[scope|scope]]). There is no secret: the [[cli|CLI]] is a [[public-client|public client]].",
-          de: "Eine direkte [[http|HTTPS]]-Anfrage an den Device-Endpunkt. Sie nennt nur die App (client_id) und die gewünschten Berechtigungen ([[scope|scope]]). Ein Geheimnis gibt es nicht: Das [[cli|CLI]] ist ein [[public-client|Public Client]].",
+          en: "A direct [[http|HTTPS]] request to the device authorization [[endpoint|endpoint]]. It names only the app (client_id) and the permissions it wants (scope). There is no secret: the [[cli|CLI]] is a [[public-client|public client]].",
+          de: "Eine direkte [[http|HTTPS]]-Anfrage an den Device-Endpunkt. Sie nennt nur die App (client_id) und die gewünschten Berechtigungen (scope). Ein Geheimnis gibt es nicht: Das [[cli|CLI]] ist ein [[public-client|Public Client]].",
         },
         wire: devicecodeRequest(),
         wireNote: lineBreaks,
         fields: devicecodeFields,
         reaction: {
-          en: "Entra checks that the app exists and may ask for these [[scope|scopes]]. Whether the app allows public client flows is checked when the code is redeemed at the token [[endpoint|endpoint]].",
+          en: "Entra checks that the app exists and may ask for these [[scope|scopes]]. Whether the app allows public client flows is checked when the code is redeemed at the [[token-endpoint|token endpoint]].",
           de: "Entra prüft, ob die App existiert und diese [[scope|Scopes]] verlangen darf. Ob die App Public-Client-Abläufe erlaubt, prüft Entra beim Einlösen am Token-Endpunkt.",
         },
         achieved: { en: "Entra knows which app wants which permissions, for whoever will sign in.", de: "Entra weiss, welche App welche Berechtigungen will, für wen auch immer sich anmelden wird." },
@@ -504,7 +480,7 @@ const flow = {
       label: { en: "POST /token (poll 1)", de: "POST /token (Abfrage 1)" },
       carries: "device_code",
       title: {
-        en: `${devName.en} starts asking the token [[endpoint|endpoint]] whether the sign-in is done.`,
+        en: `${devName.en} starts asking the [[token-endpoint|token endpoint]] whether the sign-in is done.`,
         de: `${devName.de} beginnt, am Token-Endpunkt nachzufragen, ob die Anmeldung fertig ist.`,
       },
       detail: {
@@ -819,7 +795,7 @@ const flow = {
       label: { en: "you may close this window", de: "Fenster kann geschlossen werden" },
       title: pick(
         { en: "The phone confirms the sign-in. Mia goes back to her terminal.", de: "Das Handy bestätigt die Anmeldung. Mia geht zurück zu ihrem Terminal." },
-        { en: "Mia's phone says she signed in to Expenses [[cli|CLI]]. She closes it and forgets about it.", de: "Mias Handy meldet, sie habe sich bei Expenses [[cli|CLI]] angemeldet. Sie schliesst es und denkt nicht mehr daran." }
+        { en: "Mia's phone says she signed in to Expenses CLI. She closes it and forgets about it.", de: "Mias Handy meldet, sie habe sich bei Expenses CLI angemeldet. Sie schliesst es und denkt nicht mehr daran." }
       ),
       detail: pick(
         { en: "The phone has done its job. Nothing reaches the [[cli|CLI]] from here: it has to collect the tokens itself.", de: "Das Handy hat seine Arbeit getan. Von hier kommt nichts beim [[cli|CLI]] an: Es muss die Tokens selbst abholen." },

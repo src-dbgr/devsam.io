@@ -154,15 +154,16 @@ export const GLOSSARY = {
   cookie: {
     term: "Cookie",
     text: { en: "A small piece of data a website stores in the browser; the browser sends it back with every request to that site. Used here for sessions.", de: "Ein kleines Datenstück, das eine Website im Browser ablegt; der Browser schickt es bei jeder Anfrage an diese Website mit. Hier für Sitzungen verwendet." },
+    why: { en: "In the BFF flow the session cookie carries only a random session ID, no token.", de: "Im BFF-Ablauf trägt das Sitzungs-Cookie nur eine zufällige Sitzungs-ID, kein Token." },
   },
   token: {
     term: "Token",
-    text: { en: "A digital pass: a string that stands for a sign-in or a permission. Whoever presents it is let in, so tokens are short-lived and signed.", de: "Ein digitaler Ausweis: eine Zeichenkette, die für eine Anmeldung oder eine Berechtigung steht. Wer es vorzeigt, wird eingelassen; darum sind Tokens kurzlebig und signiert." },
+    text: { en: "A digital pass: a string that stands for a sign-in or a permission. Whoever presents it is let in, which is why access tokens are short-lived and signed.", de: "Ein digitaler Ausweis: eine Zeichenkette, die für eine Anmeldung oder eine Berechtigung steht. Wer es vorzeigt, wird eingelassen; darum sind Access Tokens kurzlebig und signiert." },
   },
   rfc: {
     term: "RFC",
     full: "Request for Comments",
-    text: { en: "The numbered standards of the internet, published by the IETF. OAuth 2.0 is RFC 6749, PKCE is RFC 7636.", de: "Die nummerierten Standards des Internets, herausgegeben von der IETF. OAuth 2.0 ist RFC 6749, PKCE ist RFC 7636." },
+    text: { en: "The numbered documents in which the IETF publishes internet standards and best practices. OAuth 2.0 is RFC 6749, PKCE is RFC 7636, device code is RFC 8628.", de: "Die nummerierten Dokumente, in denen die IETF Internet-Standards und bewährte Praktiken veröffentlicht. OAuth 2.0 ist RFC 6749, PKCE ist RFC 7636, Device Code ist RFC 8628." },
   },
   msal: {
     term: "MSAL",
@@ -177,7 +178,7 @@ export const GLOSSARY = {
   guid: {
     term: "GUID",
     full: "Globally Unique Identifier",
-    text: { en: "A 128-bit ID written as 32 hex digits in groups, such as 8f2c6d1e-4b7a-…. Random enough that no two are ever the same. Entra uses them for tenants, apps and users.", de: "Eine 128-Bit-ID, geschrieben als 32 Hex-Zeichen in Gruppen, etwa 8f2c6d1e-4b7a-…. So zufällig, dass nie zwei gleich sind. Entra nutzt sie für Tenants, Apps und Benutzer." },
+    text: { en: "A 128-bit ID written as 32 hex digits in groups, such as 8f2c6d1e-4b7a-…. In practice no two are ever the same. Entra uses them for tenants, apps and users.", de: "Eine 128-Bit-ID, geschrieben als 32 Hex-Zeichen in Gruppen, etwa 8f2c6d1e-4b7a-…. In der Praxis sind nie zwei gleich. Entra nutzt sie für Tenants, Apps und Benutzer." },
   },
   rsa: {
     term: "RSA",
@@ -185,12 +186,12 @@ export const GLOSSARY = {
   },
   ps256: {
     term: "PS256",
-    text: { en: "RSA signature over a SHA-256 hash with PSS padding: a more modern variant of RS256 that Microsoft recommends for client assertions.", de: "RSA-Signatur über einen SHA-256-Hash mit PSS-Padding: eine modernere Variante von RS256, die Microsoft für Client Assertions empfiehlt." },
+    text: { en: "RSA signature over a SHA-256 hash, using the newer PSS scheme instead of the older one in RS256. Microsoft recommends it for client assertions.", de: "RSA-Signatur über einen SHA-256-Hash, mit dem neueren PSS-Verfahren statt des älteren aus RS256. Microsoft empfiehlt sie für Client Assertions." },
   },
   ssh: {
     term: "SSH",
     full: "Secure Shell",
-    text: { en: "An encrypted way to work on a remote computer through a terminal. There is no browser there, which is why device code exists.", de: "Ein verschlüsselter Weg, über ein Terminal auf einem entfernten Rechner zu arbeiten. Dort gibt es keinen Browser; darum gibt es Device Code." },
+    text: { en: "An encrypted way to work on a remote computer through a terminal. There is no browser there; device code is one way to sign in anyway.", de: "Ein verschlüsselter Weg, über ein Terminal auf einem entfernten Rechner zu arbeiten. Dort gibt es keinen Browser; Device Code ist ein Weg, sich trotzdem anzumelden." },
   },
   ci: {
     term: "CI/CD",
@@ -210,7 +211,7 @@ export const GLOSSARY = {
   iot: {
     term: "IoT",
     full: "Internet of Things",
-    text: { en: "Networked devices without a real screen or keyboard: sensors, smart TVs, household appliances.", de: "Vernetzte Geräte ohne richtigen Bildschirm und ohne Tastatur: Sensoren, Smart-TVs, Haushaltsgeräte." },
+    text: { en: "Networked devices without a keyboard or a usable browser: sensors, smart TVs, household appliances.", de: "Vernetzte Geräte ohne Tastatur oder brauchbaren Browser: Sensoren, Smart-TVs, Haushaltsgeräte." },
   },
   "azure-ad": {
     term: "Azure AD",
@@ -410,7 +411,7 @@ export const GLOSSARY = {
   },
   "http-401-403": {
     term: "401 vs. 403",
-    text: { en: "HTTP status codes. 401 Unauthorized: \"I don't know who you are\" (token missing, invalid, expired). 403 Forbidden: \"I know who you are, and you may not\".", de: "HTTP-Statuscodes. 401 Unauthorized: \"Ich weiss nicht, wer du bist\" (Token fehlt, ungültig, abgelaufen). 403 Forbidden: \"Ich weiss, wer du bist, und du darfst nicht\"." },
+    text: { en: "[[http|HTTP]] status codes. 401 Unauthorized: \"I don't know who you are\" (token missing, invalid, expired). 403 Forbidden: \"I know who you are, and you may not\".", de: "[[http|HTTP]]-Statuscodes. 401 Unauthorized: \"Ich weiss nicht, wer du bist\" (Token fehlt, ungültig, abgelaufen). 403 Forbidden: \"Ich weiss, wer du bist, und du darfst nicht\"." },
   },
   csrf: {
     term: "CSRF",

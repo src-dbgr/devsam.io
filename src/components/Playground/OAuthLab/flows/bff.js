@@ -38,18 +38,13 @@ const ACCESS_TOKEN_NOTES = {
 const ASSERTION_NOTES = {
   iss: { en: "The [[bff|BFF]]'s client ID: the BFF issued this assertion itself.", de: "Die Client-ID des [[bff|BFF]]: Das BFF hat diese Assertion selbst ausgestellt." },
   sub: { en: "Again the [[bff|BFF]]'s client ID: the assertion is about the BFF, not about a person.", de: "Wieder die Client-ID des [[bff|BFF]]: Die Assertion handelt vom BFF, nicht von einer Person." },
-  aud: { en: "Entra's token [[endpoint|endpoint]]. The assertion is only valid there and cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
+  aud: { en: "Entra's [[token-endpoint|token endpoint]]. The assertion is only valid there and cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
   exp: { en: "Expires after ten minutes. Kept short by convention (Microsoft recommends 5 to 10 minutes); Entra does not enforce a maximum.", de: "Läuft nach zehn Minuten ab. Kurz gehalten nach Konvention (Microsoft empfiehlt 5 bis 10 Minuten); Entra erzwingt kein Maximum." },
   jti: { en: "A fresh random ID for every assertion. It must be unique; a server may remember it to notice an assertion sent twice.", de: "Eine neue Zufalls-ID für jede Assertion. Sie muss eindeutig sein; ein Server darf sie sich merken, um eine doppelt geschickte Assertion zu erkennen." },
 };
 
-// Terms only this flow needs. Shared terms (bff, xss, csrf, cors, …) live in engine/glossary.js.
+// Terms only this flow needs (shared terms such as cookie live in engine/glossary.js). Shared terms (bff, xss, csrf, cors, …) live in engine/glossary.js.
 const GLOSSARY = {
-  cookie: {
-    term: "Cookie",
-    text: { en: "A small piece of text a website asks the browser to store. The browser sends it back with every later request to that website.", de: "Ein kleines Stück Text, das eine Website im Browser ablegen lässt. Der Browser schickt es bei jeder weiteren Anfrage an diese Website mit." },
-    why: { en: "Here it carries only a random session ID, no token.", de: "Hier enthält es nur eine zufällige Session-ID, kein Token." },
-  },
   session: {
     term: "Session",
     text: { en: "The [[bff|BFF]]'s memory of a signed-in browser: a random ID in the [[cookie|cookie]] points to an entry on the server, and that entry holds Mia's tokens.", de: "Das Gedächtnis des [[bff|BFF]] für einen angemeldeten Browser: Eine zufällige ID im [[cookie|Cookie]] zeigt auf einen Eintrag auf dem Server, und dieser Eintrag hält Mias Tokens." },
@@ -78,7 +73,7 @@ const GLOSSARY = {
   },
   "client-assertion": {
     term: { en: "Client assertion", de: "Client Assertion" },
-    text: { en: "A short-lived [[jwt|JWT]] an app signs with the private key of its certificate, to prove at the token [[endpoint|endpoint]] who it is. The key itself is never sent.", de: "Ein kurzlebiges [[jwt|JWT]], das eine App mit dem privaten Schlüssel ihres Zertifikats signiert, um sich am Token-Endpunkt auszuweisen. Der Schlüssel selbst reist nie mit." },
+    text: { en: "A short-lived [[jwt|JWT]] an app signs with the private key of its certificate, to prove at the [[token-endpoint|token endpoint]] who it is. The key itself is never sent.", de: "Ein kurzlebiges [[jwt|JWT]], das eine App mit dem privaten Schlüssel ihres Zertifikats signiert, um sich am Token-Endpunkt auszuweisen. Der Schlüssel selbst reist nie mit." },
     why: { en: "Safer than a client secret: there is no password on the wire that could be copied.", de: "Sicherer als ein Client Secret: Auf der Leitung ist kein Passwort, das man kopieren könnte." },
   },
   csp: {
@@ -182,7 +177,7 @@ const flow = {
         have: { en: "The browser holds a session [[cookie|cookie]]; the [[bff|BFF]] holds the tokens, filed under that session.", de: "Der Browser hält ein Session-Cookie; das [[bff|BFF]] hält die Tokens, abgelegt unter dieser Session." },
         secured: [
           { en: "No token reached the browser, so a script in the page has none to steal.", de: "Kein Token hat den Browser erreicht, ein Script in der Seite kann also keines stehlen." },
-          { en: "JavaScript cannot read the [[cookie|cookie]] ([[httponly|HttpOnly]]), it travels only over HTTPS (Secure), and other websites cannot use it for requests in the background or for forms ([[samesite|SameSite]]).", de: "JavaScript kann das [[cookie|Cookie]] nicht lesen ([[httponly|HttpOnly]]), es reist nur über HTTPS (Secure), und fremde Websites können es nicht für Anfragen im Hintergrund oder Formulare nutzen ([[samesite|SameSite]])." },
+          { en: "JavaScript cannot read the [[cookie|cookie]] ([[httponly|HttpOnly]]), it travels only over [[http|HTTPS]] (Secure), and other websites cannot use it for requests in the background or for forms ([[samesite|SameSite]]).", de: "JavaScript kann das [[cookie|Cookie]] nicht lesen ([[httponly|HttpOnly]]), es reist nur über [[http|HTTPS]] (Secure), und fremde Websites können es nicht für Anfragen im Hintergrund oder Formulare nutzen ([[samesite|SameSite]])." },
         ],
         missing: { en: "The [[api|API]] has not been called yet.", de: "Die [[api|API]] wurde noch nicht aufgerufen." },
       },
@@ -379,7 +374,7 @@ const flow = {
         { name: "state, nonce, code_challenge", text: { en: "The values the [[bff|BFF]] has just created. Entra stores the challenge for the check when the code is redeemed.", de: "Die Werte, die das [[bff|BFF]] eben erzeugt hat. Entra speichert die Challenge für die Prüfung beim Einlösen des Codes." } },
       ],
       reaction: {
-        en: "Entra checks the client, the registered redirect [[uri|URI]] and the [[scope|scopes]], and stores the challenge. A wrong redirect URI would end here with [[aadsts|AADSTS50011]] (the redirect URI does not match the registration).",
+        en: "Entra checks the client, the registered [[redirect-uri|redirect URI]] and the [[scope|scopes]], and stores the challenge. A wrong redirect [[uri|URI]] would end here with [[aadsts|AADSTS50011]] (the redirect URI does not match the registration).",
         de: "Entra prüft den Client, die registrierte Redirect-URI und die [[scope|Scopes]] und speichert die Challenge. Eine falsche Redirect-URI würde hier mit [[aadsts|AADSTS50011]] enden (die Redirect-URI passt nicht zur Registrierung).",
       },
       achieved: { en: "Entra knows which app wants which permissions and remembers the fingerprint of the [[bff|BFF]]'s secret.", de: "Entra weiss, welche App welche Berechtigungen will, und merkt sich den Fingerabdruck des Geheimnisses des [[bff|BFF]]." },
@@ -520,7 +515,7 @@ const flow = {
       label: { en: "check assertion and PKCE", de: "Assertion und PKCE prüfen" },
       title: { en: "Entra checks the assertion against the uploaded certificate, then the [[pkce|PKCE]] secret.", de: "Entra prüft die Assertion gegen das hochgeladene Zertifikat, danach das [[pkce|PKCE]]-Geheimnis." },
       detail: {
-        en: "The header field x5t names the certificate. Entra checks the [[signature]] with its public key, then that aud is its own token [[endpoint|endpoint]] and exp has not passed. Then it [[hash|hashes]] the verifier and compares the result with the challenge it stored at the start. A [[client-secret|client secret]] would also work (the token would then say azpacr 1), but a secret is a password that can leak; the private key never leaves the [[bff|BFF]].",
+        en: "The header field x5t names the certificate. Entra checks the [[signature]] with its public key, then that aud is its own [[token-endpoint|token endpoint]] and exp has not passed. Then it [[hash|hashes]] the verifier and compares the result with the challenge it stored at the start. A [[client-secret|client secret]] would also work (the token would then say azpacr 1), but a secret is a password that can leak; the private key never leaves the [[bff|BFF]].",
         de: "Das Header-Feld x5t nennt das Zertifikat. Entra prüft die [[signature|Signatur]] mit dessen öffentlichem Schlüssel, dann ob aud der eigene Token-Endpunkt ist und exp nicht überschritten. Danach hasht Entra den Verifier und vergleicht das Ergebnis mit der Challenge, die es beim Start gespeichert hat. Ein [[client-secret|Client Secret]] ginge auch (im Token stünde dann azpacr 1), aber ein Secret ist ein Passwort, das durchsickern kann; der private Schlüssel verlässt das [[bff|BFF]] nie.",
       },
       widget: "pkce-verify",
@@ -529,8 +524,8 @@ const flow = {
       fields: [
         { name: "x5t", text: { en: "SHA-1 fingerprint of the certificate that signed the assertion. Entra uses it to pick the right one of the app's registered certificates. With [[rs256|RS256]] Microsoft uses x5t; the [[sha256|SHA-256]] variant x5t#S256 goes with [[ps256|PS256]] signatures.", de: "SHA-1-Fingerabdruck des Zertifikats, das die Assertion signiert hat. Entra wählt damit das richtige der registrierten Zertifikate der App. Bei [[rs256|RS256]] verwendet Microsoft x5t; die [[sha256|SHA-256]]-Variante x5t#S256 gehört zu [[ps256|PS256]]-Signaturen." } },
         { name: "iss = sub = client_id", text: { en: "The [[bff|BFF]] speaks about itself: issuer and subject are its own client ID.", de: "Das [[bff|BFF]] spricht über sich selbst: Aussteller und Subjekt sind seine eigene Client-ID." } },
-        { name: "aud", text: { en: "Must be Entra's token [[endpoint|endpoint]], so the assertion cannot be used elsewhere.", de: "Muss der Token-Endpunkt von Entra sein, damit die Assertion nirgends sonst taugt." } },
-        { name: "jti, exp", text: { en: "A unique ID and a short lifetime. A copied assertion is only useful at Entra's token [[endpoint|endpoint]] (aud) and only until exp; a server may use jti to notice that one arrives twice.", de: "Eine eindeutige ID und eine kurze Lebensdauer. Eine kopierte Assertion taugt nur am Token-Endpunkt von Entra (aud) und nur bis exp; ein Server darf jti nutzen, um zu erkennen, dass eine zweimal ankommt." } },
+        { name: "aud", text: { en: "Must be Entra's [[token-endpoint|token endpoint]], so the assertion cannot be used elsewhere.", de: "Muss der Token-Endpunkt von Entra sein, damit die Assertion nirgends sonst taugt." } },
+        { name: "jti, exp", text: { en: "A unique ID and a short lifetime. A copied assertion is only useful at Entra's [[token-endpoint|token endpoint]] (aud) and only until exp; a server may use jti to notice that one arrives twice.", de: "Eine eindeutige ID und eine kurze Lebensdauer. Eine kopierte Assertion taugt nur am Token-Endpunkt von Entra (aud) und nur bis exp; ein Server darf jti nutzen, um zu erkennen, dass eine zweimal ankommt." } },
       ],
       tokens: [{ ...assertionToken, highlight: ["iss", "aud", "exp", "jti"] }],
       achieved: { en: "Entra knows that whoever redeems the code started the sign-in and is the registered [[bff|BFF]].", de: "Entra weiss, dass wer den Code einlöst, die Anmeldung gestartet hat und das registrierte [[bff|BFF]] ist." },

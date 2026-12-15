@@ -281,7 +281,7 @@ const flow = {
         { name: "code_challenge, code_challenge_method", text: { en: "The [[pkce|PKCE]] fingerprint and how it was made. Entra stores it for the check when the code is redeemed.", de: "Der [[pkce|PKCE]]-Fingerabdruck und wie er entstand. Entra speichert ihn für die Prüfung beim Einlösen des Codes." } },
       ],
       reaction: {
-        en: "Entra checks that the client is known, the redirect [[uri|URI]] is registered exactly and the [[scope|scopes]] exist. A wrong redirect URI ends here with [[aadsts|AADSTS50011]] (redirect URI mismatch). Entra stores the challenge.",
+        en: "Entra checks that the client is known, the [[redirect-uri|redirect URI]] is registered exactly and the [[scope|scopes]] exist. A wrong redirect [[uri|URI]] ends here with [[aadsts|AADSTS50011]] (redirect URI mismatch). Entra stores the challenge.",
         de: "Entra prüft, ob der Client bekannt ist, die Redirect-URI exakt registriert ist und die [[scope|Scopes]] existieren. Eine falsche Redirect-URI endet hier mit [[aadsts|AADSTS50011]] (Redirect-URI passt nicht). Entra speichert die Challenge.",
       },
       achieved: { en: "Entra knows which app wants which permissions for whoever signs in, and remembers the fingerprint of the secret.", de: "Entra weiss, welche App für wen welche Berechtigungen will, und merkt sich den Fingerabdruck des Geheimnisses." },
@@ -376,7 +376,7 @@ const flow = {
       carries: "code, state",
       title: { en: "Entra sends the browser back to the app with a one-time code.", de: "Entra schickt den Browser mit einem Einmal-Code zur App zurück." },
       detail: {
-        en: "The code travels through the browser, so it may leak: browser history, an extension, a malicious app on a phone that [[claim|claims]] the redirect. That is acceptable only because the code is short-lived (about a minute at Entra), works once and is useless without the [[pkce|PKCE]] secret.",
+        en: "The code travels through the browser, so it may leak: browser history, an extension, a malicious app on a phone that claims the redirect. That is acceptable only because the code is short-lived (about a minute at Entra), works once and is useless without the [[pkce|PKCE]] secret.",
         de: "Der Code reist durch den Browser, er kann also durchsickern: Verlauf, eine Erweiterung, eine bösartige App auf dem Handy, die den Redirect abfängt. Das ist nur vertretbar, weil der Code kurzlebig ist (bei Entra etwa eine Minute), nur einmal funktioniert und ohne das [[pkce|PKCE]]-Geheimnis wertlos ist.",
       },
       wire: response({
@@ -457,7 +457,7 @@ const flow = {
       channel: "back",
       label: "POST /token",
       carries: "code + code_verifier",
-      title: { en: "The [[spa|SPA]] redeems the code directly at Entra's token [[endpoint|endpoint]] and reveals the secret.", de: "Die [[spa|SPA]] löst den Code direkt am Token-Endpunkt von Entra ein und verrät das Geheimnis." },
+      title: { en: "The [[spa|SPA]] redeems the code directly at Entra's [[token-endpoint|token endpoint]] and reveals the secret.", de: "Die [[spa|SPA]] löst den Code direkt am Token-Endpunkt von Entra ein und verrät das Geheimnis." },
       detail: {
         en: "A direct [[http|HTTPS]] request from the browser ([[back-channel|back channel]], allowed by [[cors|CORS]]), not a redirect. There is no client secret: a public client cannot keep one. The code_verifier proves this is the same app that started the sign-in.",
         de: "Eine direkte [[http|HTTPS]]-Anfrage aus dem Browser ([[back-channel|Back Channel]], erlaubt durch [[cors|CORS]]), kein Redirect. Es gibt kein Client Secret: Ein Public Client kann keines bewahren. Der code_verifier beweist, dass es dieselbe App ist, die die Anmeldung gestartet hat.",
@@ -482,7 +482,7 @@ const flow = {
         { name: "code", text: { en: "The voucher Entra just sent back.", de: "Der Gutschein, den Entra eben zurückgeschickt hat." } },
         { name: "redirect_uri", text: { en: "Must be the same as in step 4, or Entra refuses.", de: "Muss dieselbe wie in Schritt 4 sein, sonst lehnt Entra ab." } },
         { name: "code_verifier", text: { en: "Now, for the first time, the secret itself. Entra [[hash|hashes]] it and compares.", de: "Jetzt zum ersten Mal das Geheimnis selbst. Entra hasht es und vergleicht." } },
-        { name: "Origin", text: { en: "Set by the browser. For a [[spa|SPA]] redirect [[uri|URI]], Entra expects it and then refuses any client secret.", de: "Vom Browser gesetzt. Bei einer [[spa|SPA]]-Redirect-URI erwartet Entra ihn und lehnt dann jedes Client Secret ab." } },
+        { name: "Origin", text: { en: "Set by the browser. For a [[spa|SPA]] [[redirect-uri|redirect URI]], Entra expects it and then refuses any client secret.", de: "Vom Browser gesetzt. Bei einer [[spa|SPA]]-Redirect-URI erwartet Entra ihn und lehnt dann jedes Client Secret ab." } },
       ],
       achieved: { en: "Entra receives the code together with the secret behind the fingerprint.", de: "Entra erhält den Code zusammen mit dem Geheimnis hinter dem Fingerabdruck." },
       terms: ["token-endpoint", "back-channel", "cors"],

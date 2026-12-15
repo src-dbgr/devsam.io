@@ -104,7 +104,7 @@ const TOKEN_B_NOTES = {
 };
 
 const ASSERTION_NOTES = {
-  aud: { en: "Entra's token [[endpoint|endpoint]]. The assertion is only valid there, so it cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
+  aud: { en: "Entra's [[token-endpoint|token endpoint]]. The assertion is only valid there, so it cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
   iss: { en: "The Expenses API's client ID: the [[api|API]] vouches for itself.", de: "Die Client-ID der Expenses API: Die [[api|API]] bürgt für sich selbst." },
   sub: { en: "Also the [[api|API]]'s client ID: the API is speaking about itself.", de: "Ebenfalls die Client-ID der [[api|API]]: Die API spricht über sich selbst." },
   jti: { en: "A unique ID for this assertion. A server may remember it to notice if the same assertion is used again.", de: "Eine eindeutige ID für diese Assertion. Ein Server darf sie sich merken, um zu erkennen, wenn dieselbe Assertion nochmals verwendet wird." },
@@ -314,24 +314,6 @@ const flow = {
       why: {
         en: "The person is not asked again, and each [[api|API]] still only sees tokens addressed to itself.",
         de: "Die Person wird nicht nochmals gefragt, und jede [[api|API]] sieht trotzdem nur Tokens, die an sie adressiert sind.",
-      },
-    },
-    "client-assertion": {
-      term: { en: "Client assertion", de: "Client Assertion" },
-      text: {
-        en: "A short [[jwt|JWT]] that an app signs with the private key of its certificate, instead of sending a client secret. Entra checks the signature against the certificate registered for the app.",
-        de: "Ein kurzes [[jwt|JWT]], das eine App mit dem privaten Schlüssel ihres Zertifikats signiert, statt ein Client Secret zu schicken. Entra prüft die Signatur gegen das Zertifikat, das für die App hinterlegt ist.",
-      },
-      why: {
-        en: "The private key never leaves the app, so there is no password that could leak on the way.",
-        de: "Der private Schlüssel verlässt die App nie, es gibt also kein Passwort, das unterwegs abfliessen könnte.",
-      },
-    },
-    certificate: {
-      term: { en: "Certificate", de: "Zertifikat" },
-      text: {
-        en: "A public key with a name attached. The app keeps the matching private key; Entra stores only the certificate and can thus check the app's signatures.",
-        de: "Ein öffentlicher Schlüssel mit einem Namen dazu. Die App behält den passenden privaten Schlüssel; Entra speichert nur das Zertifikat und kann damit die Signaturen der App prüfen.",
       },
     },
     "delegated-permission": {
@@ -557,7 +539,7 @@ const flow = {
         fields: isCa
           ? [
               { name: "error=insufficient_claims", text: { en: "\"Your token lacks something; sign in again with this challenge.\"", de: "\"Deinem Token fehlt etwas; melde dich mit dieser Challenge erneut an.\"" } },
-              { name: "claims", text: { en: "Entra's [[claim|claims]] challenge, [[base64url|Base64]]-encoded. [[msal|MSAL]] hands it to Entra unchanged.", de: "Die [[claim|Claims]] Challenge von Entra, [[base64url|Base64]]-codiert. [[msal|MSAL]] gibt sie unverändert an Entra weiter." } },
+              { name: "claims", text: { en: "Entra's [[claims-challenge|claims challenge]], [[base64url|Base64]]-encoded. [[msal|MSAL]] hands it to Entra unchanged.", de: "Die [[claims-challenge|Claims Challenge]] von Entra, [[base64url|Base64]]-codiert. [[msal|MSAL]] gibt sie unverändert an Entra weiter." } },
             ]
           : [
               { name: "error=insufficient_scope", text: { en: "A permission is missing for this request. Here it is the [[api|API]]'s own permission for Graph, not one in token A.", de: "Für diese Anfrage fehlt eine Berechtigung. Hier ist es die eigene Graph-Berechtigung der [[api|API]], nicht eine in Token A." } },

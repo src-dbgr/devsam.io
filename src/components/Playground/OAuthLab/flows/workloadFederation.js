@@ -260,11 +260,6 @@ const flow = {
   },
 
   glossary: {
-    ci: {
-      term: "CI",
-      full: "Continuous integration",
-      text: { en: "Automatic build, test and deployment on every change, run by a service such as GitHub Actions.", de: "Automatisches Bauen, Testen und Deployen bei jeder Änderung, ausgeführt von einem Dienst wie GitHub Actions." },
-    },
     "github-actions": {
       term: "GitHub Actions",
       text: { en: "GitHub's [[ci|CI]] service. A workflow file in the repository says what to run on which event (a push, a pull request).", de: "Der [[ci|CI]]-Dienst von GitHub. Eine Workflow-Datei im Repository sagt, was bei welchem Ereignis (Push, Pull Request) laufen soll." },
@@ -294,17 +289,9 @@ const flow = {
       term: { en: "Client credentials grant", de: "Client Credentials Grant" },
       text: { en: "The OAuth flow without a user: an app proves who it is and gets a token for itself (grant_type=client_credentials).", de: "Der OAuth-Ablauf ohne Person: Eine App weist sich aus und bekommt ein Token für sich selbst (grant_type=client_credentials)." },
     },
-    "client-assertion": {
-      term: { en: "Client assertion", de: "Client Assertion" },
-      text: { en: "A signed [[jwt|JWT]] that a client sends instead of a password to prove who it is. Here the assertion is GitHub's token itself.", de: "Ein signiertes [[jwt|JWT]], das ein Client statt eines Passworts schickt, um zu beweisen, wer er ist. Hier ist die Assertion das Token von GitHub selbst." },
-    },
     "default-scope": {
       term: ".default",
       text: { en: "A [[scope|scope]] that means \"all permissions this app was granted in advance for this resource\". Apps without a user always ask for <resource>/.default.", de: "Ein [[scope|Scope]], der bedeutet: \"alle Berechtigungen, die dieser App für diese Ressource im Voraus gegeben wurden\". Apps ohne Person verlangen immer <Ressource>/.default." },
-    },
-    "service-principal": {
-      term: { en: "Service principal", de: "Service Principal" },
-      text: { en: "The app's identity inside a [[tenant|tenant]]. Roles and permissions are given to it, and its object ID appears as oid in app tokens.", de: "Die Identität der App in einem [[tenant|Tenant]]. Rollen und Berechtigungen werden ihr gegeben, und ihre Objekt-ID erscheint in App-Tokens als oid." },
     },
     "app-only-token": {
       term: { en: "App-only token", de: "App-Token (app-only)" },

@@ -4,7 +4,7 @@
 export const MESSAGES = {
   en: {
     intro:
-      "[[oauth|OAuth]] and [[oidc|OpenID Connect]] are behind almost every \"Sign in with …\" button and every [[api|API]] call between services, yet the flows are hard to picture. Pick a flow and click through it step by step: see every system involved, every message that crosses the wire, every [[token]] in full, and what each step guarantees. Underlined terms explain themselves on hover or click. Keys and tokens are generated in your browser, so [[signature|signatures]] and [[hash|hashes]] are real and checkable.",
+      "[[oauth|OAuth]] and [[oidc|OpenID Connect]] are behind almost every \"Sign in with …\" button and every [[api|API]] call between services, yet the flows are hard to picture. Pick a flow and click through it step by step: see every system involved, every message that crosses the wire, every [[token|token]] in full, and what each step guarantees. Underlined terms explain themselves on hover or click. Keys and tokens are generated in your browser, so [[signature|signatures]] and [[hash|hashes]] are real and checkable.",
     language: "Language",
     flows: "Flows",
     whatItIs: "What it is",

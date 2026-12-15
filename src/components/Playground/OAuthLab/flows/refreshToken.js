@@ -229,14 +229,6 @@ const flow = {
         de: "Eine Abmachung zwischen Entra und [[api|APIs]], die es unterstützen (etwa Microsoft Graph): Entra meldet ihnen kritische Ereignisse, zum Beispiel ein gesperrtes Konto oder widerrufene Sitzungen, und sie lehnen die Tokens der Person sofort ab. Dafür dürfen solche Tokens bis zu 28 Stunden leben.",
       },
     },
-    msal: {
-      term: "MSAL",
-      full: "Microsoft Authentication Library",
-      text: {
-        en: "Microsoft's sign-in library for apps. It runs the flows, keeps the tokens and renews them on its own.",
-        de: "Die Anmelde-Bibliothek von Microsoft für Apps. Sie führt die Abläufe aus, verwahrt die Tokens und erneuert sie selbständig.",
-      },
-    },
     iframe: {
       term: "iframe",
       text: {
@@ -388,7 +380,7 @@ const flow = {
       label: { en: "POST /token: refresh_token", de: "POST /token: refresh_token" },
       holds: { entra: [{ en: "refresh token #1", de: "Refresh Token #1" }] },
       carries: "refresh_token #1",
-      title: { en: "The [[spa|SPA]] sends the refresh token to Entra's token [[endpoint|endpoint]] and asks for new tokens.", de: "Die [[spa|SPA]] schickt das Refresh Token an den Token-Endpunkt von Entra und bittet um neue Tokens." },
+      title: { en: "The [[spa|SPA]] sends the refresh token to Entra's [[token-endpoint|token endpoint]] and asks for new tokens.", de: "Die [[spa|SPA]] schickt das Refresh Token an den Token-Endpunkt von Entra und bittet um neue Tokens." },
       detail: {
         en: "[[msal|MSAL]]'s acquireTokenSilent does this on its own. It is a direct request from the browser to Entra (allowed by [[cors|CORS]]), with no client secret, because a [[spa|SPA]] cannot keep one. Entra accepts a SPA's refresh token only in exactly this kind of browser request. Renewing in a hidden [[iframe]] with Entra's sign-in [[cookie|cookie]] works only where [[third-party-cookies|third-party cookies]] are allowed; Safari and Firefox block them. The refresh token works in every browser.",
         de: "Das erledigt acquireTokenSilent von [[msal|MSAL]] selbständig. Es ist eine direkte Anfrage vom Browser an Entra (erlaubt durch [[cors|CORS]]), ohne Client Secret, weil eine [[spa|SPA]] keines bewahren kann. Entra nimmt das Refresh Token einer SPA nur in genau so einer Browser-Anfrage an. Erneuern in einem versteckten [[iframe]] mit dem Anmelde-Cookie von Entra klappt nur, wo [[third-party-cookies|Third-Party-Cookies]] erlaubt sind; Safari und Firefox blockieren sie. Das Refresh Token funktioniert in jedem Browser.",
