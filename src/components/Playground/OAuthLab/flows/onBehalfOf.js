@@ -1,4 +1,4 @@
-import { createSigningKey, signJwt, sha256B64url, randomString } from "../engine/crypto";
+import { createSigningKey, signJwt, sha256B64url } from "../engine/crypto";
 import { WORLD, OPAQUE, nowSeconds, accessTokenLifetime } from "../engine/world";
 import { userAccessToken } from "../engine/tokens";
 import { formBody, request, response, json, short, enc } from "../engine/http";
@@ -118,13 +118,14 @@ const ERRORS = {
     },
     detail: "Mia never sees the Expenses API, so she cannot consent here. The admin skipped the consent step in the setup. Entra does not issue a token.",
     fix: "An admin grants consent for User.Read to the Expenses API once for the whole company. Alternatively Mia is asked at her next sign-in to the SPA, if the SPA is registered as a known client of the API.",
-    // RFC 6750: a missing permission is insufficient_scope, answered with 403.
+    // Token A is fine; the API's own grant for Graph is missing. So no scope hint for
+    // the SPA: asking Entra for Graph scopes itself would not fix the API's grant.
     status: "403 Forbidden",
-    wwwAuth: `Bearer error="insufficient_scope", scope="${GRAPH_SCOPE}"`,
+    wwwAuth: `Bearer error="insufficient_scope", error_description="The Expenses API lacks consent for Graph User.Read"`,
   },
   ca: {
     label: "MFA required: stop",
-    title: "A Conditional Access policy on Graph demands MFA, and Mia's sign-in had none.",
+    title: "A Conditional Access policy on Graph demands MFA, and this time Mia signed in with her password only.",
     reply: {
       error: "interaction_required",
       error_description: "AADSTS50076: Due to a configuration change made by your administrator, or because you moved to a new location, you must use multi-factor authentication to access 'https://graph.microsoft.com'.",
@@ -132,7 +133,7 @@ const ERRORS = {
       suberror: "basic_action",
       claims: '{"access_token":{"capolids":{"essential":true,"values":["7d1c9e2a-3b4f-4a6d-8e5c-0f2b9a7d6c41"]}}}',
     },
-    detail: "The policy applies to Graph, not to the Expenses API, so it only shows up now. The API cannot do MFA for Mia: only Mia can, in her browser. Entra returns a claims challenge that says what is missing.",
+    detail: "Assume a variant of the first flow: the Expenses app itself does not require MFA, so Mia used only her password. The policy applies to Graph, not to the Expenses API, so it only shows up now. The API cannot do MFA for Mia: only Mia can, in her browser. Entra returns a claims challenge that says what is missing.",
     fix: "MSAL in the SPA sends Mia back to Entra with the claims challenge. She completes MFA, the SPA gets a new token A, and the call is retried.",
     status: "401 Unauthorized",
   },
@@ -347,7 +348,8 @@ const flow = {
         ? "The exchange is refused before any token for Graph exists."
         : "Entra knows the request comes from the real Expenses API, for Mia, within what was granted.",
       terms: err ? ["consent", ...(result === "ca" ? ["conditional-access"] : [])] : ["consent"],
-      secures: err ? [] : ["client", "limit"],
+      // Entra checks the client assertion before consent and policies.
+      secures: err ? ["client"] : ["client", "limit"],
       outcome: err ? "error" : undefined,
     });
 
@@ -493,7 +495,7 @@ const flow = {
       wire: response({
         status: "200 OK",
         headers: { "Content-Type": "application/json" },
-        body: json({ name: user.name, email: user.upn, photo: `data:image/jpeg;base64,/9j/4AAQSkZJRg${randomString(12)}…` }),
+        body: json({ name: user.name, email: user.upn, photo: `data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ…` }),
       }),
       achieved: "The SPA shows Mia's photo.",
       outcome: "success",

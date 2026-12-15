@@ -113,10 +113,10 @@ export default function JwtViewer({ label, audience, value, notes = {}, highligh
       </div>
       {verifyNote ? (
         <div className={styles.sigCheck}>
-          <button type="button" className={styles.pill} disabled>
+          <button type="button" className={styles.pill} disabled aria-describedby={`${label.replace(/\W+/g, "-")}-verify-off`}>
             Verify signature
           </button>
-          <p className={`${styles.legend} ${styles.sigOff}`}>{verifyNote}</p>
+          <p id={`${label.replace(/\W+/g, "-")}-verify-off`} className={`${styles.legend} ${styles.sigOff}`}>{verifyNote}</p>
         </div>
       ) : (
         publicKey && <SignatureCheck token={value} publicKey={publicKey} issuer={issuer} />
