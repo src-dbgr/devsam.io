@@ -10,8 +10,8 @@
   --part-header: rgb(100, 20, 12);
   --part-payload: rgb(15, 62, 41);
   --part-sig: rgb(15, 45, 100);
-  --ok: rgb(15, 70, 40);
-  --bad: rgb(120, 20, 20);
+  --ok: rgb(10, 60, 32);
+  --bad: rgb(105, 15, 15);
   max-width: 72rem;
   margin: 0 auto;
   padding: 0 0 2rem;
@@ -1422,11 +1422,6 @@
   margin: 0 0 1.25rem;
 }
 
-.overview summary {
-  cursor: pointer;
-  font-family: var(--ff-secondary);
-  margin-bottom: 0.5rem;
-}
 
 .overviewHead .note {
   margin: 0 0 0.6rem;
@@ -1888,11 +1883,15 @@
 .pop .popTitle,
 .lab .guide th,
 .lab .termEntry dt,
+.lab .termEntry dd strong,
+.lab .sources > strong,
+.lab .deprecated strong,
+.lab .fields dt,
+.lab .kv dt,
 .lab .progressTitleActive,
 .lab .overviewSummary,
 .lab .setup summary,
 .lab .glossary summary,
-.lab .overview summary,
 .lab .achieved strong,
 .lab .checkpoint strong,
 .pop .popWhy strong,
