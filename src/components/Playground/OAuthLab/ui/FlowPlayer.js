@@ -125,7 +125,7 @@ function StepNav({ current, total, go, sticky, title }) {
   );
 }
 
-export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step, onStep }) {
+export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step, onStep, wide }) {
   const t = useT(MESSAGES);
   const { locale } = useLocale();
   // Steps and the option values that built them are kept together, so the
@@ -184,29 +184,37 @@ export default function FlowPlayer({ flow: rawFlow, ctx, values, onOption, step,
       <div className={styles.player} onKeyDown={onKey}>
         <Options flow={flow} values={values} onChange={onOption} />
         <Progress flow={flow} steps={steps} current={current} />
-        <div className={styles.overviewHead}>
-          <p className={styles.sideTitle}>{t("overviewTitle")}</p>
-          <p className={styles.note}>{t("overviewNote")}</p>
+        {/* Side by side (wide screens, on request): the overview stays in view on
+            the left while the step in detail scrolls on the right. */}
+        <div className={wide ? styles.split : undefined}>
+          <div className={wide ? styles.splitLeft : undefined}>
+            <div className={styles.overviewHead}>
+              <p className={styles.sideTitle}>{t("overviewTitle")}</p>
+              <p className={styles.note}>{t("overviewNote")}</p>
+            </div>
+            <Diagram parties={parties} steps={steps} current={current} onSelect={go} />
+            <StepNav current={current} total={total} go={go} title={plain(s.label)} />
+            <p className={styles.keyHint}>{t("keyHint")}</p>
+          </div>
+          <div className={wide ? styles.splitRight : undefined}>
+            <p className={`${styles.sideTitle} ${styles.detailHead}`}>{t("stepInDetail", { n: current + 1 })}</p>
+            <div className={styles.stage}>
+              <SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />
+              <Checklist flow={flow} steps={steps} current={current} />
+            </div>
+            <Inspector
+              key={current}
+              step={s}
+              index={current}
+              total={total}
+              phase={phase}
+              isPhaseEnd={isPhaseEnd}
+              flow={flow}
+              steps={steps}
+              ctx={ctx}
+            />
+          </div>
         </div>
-        <Diagram parties={parties} steps={steps} current={current} onSelect={go} />
-        <StepNav current={current} total={total} go={go} title={plain(s.label)} />
-        <p className={styles.keyHint}>{t("keyHint")}</p>
-        <p className={`${styles.sideTitle} ${styles.detailHead}`}>{t("stepInDetail", { n: current + 1 })}</p>
-        <div className={styles.stage}>
-          <SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />
-          <Checklist flow={flow} steps={steps} current={current} />
-        </div>
-        <Inspector
-          key={current}
-          step={s}
-          index={current}
-          total={total}
-          phase={phase}
-          isPhaseEnd={isPhaseEnd}
-          flow={flow}
-          steps={steps}
-          ctx={ctx}
-        />
         <StepNav current={current} total={total} go={go} sticky title={plain(s.label)} />
       </div>
     </GlossaryContext.Provider>

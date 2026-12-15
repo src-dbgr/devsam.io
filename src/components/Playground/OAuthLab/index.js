@@ -81,6 +81,32 @@ function LanguageSwitch() {
   );
 }
 
+// Stacked (default) or side by side. Only offered on wide screens (CSS hides
+// the switch and the split below 1100px); the choice is remembered.
+const LAYOUT_KEY = "oauthLabLayout";
+const readLayout = () => {
+  try {
+    return window.localStorage.getItem(LAYOUT_KEY) === "wide";
+  } catch {
+    return false;
+  }
+};
+
+function LayoutSwitch({ wide, onChange }) {
+  const t = useT(MESSAGES);
+  return (
+    <div className={styles.layoutSwitch} role="group" aria-label={t("layout")}>
+      <span className={styles.layoutLabel}>{t("layout")}</span>
+      <button type="button" className={styles.langButton} aria-pressed={!wide} onClick={() => onChange(false)}>
+        {t("layoutStacked")}
+      </button>
+      <button type="button" className={styles.langButton} aria-pressed={wide} onClick={() => onChange(true)}>
+        {t("layoutWide")}
+      </button>
+    </div>
+  );
+}
+
 function Intro({ flow }) {
   const t = useT(MESSAGES);
   const rows = [
@@ -165,6 +191,15 @@ function Lab() {
   const [ctx, setCtx] = useState(null);
   const [error, setError] = useState(() => (window.crypto?.subtle ? null : "noCrypto"));
   const [state, setState] = useState(readUrl);
+  const [wide, setWide] = useState(readLayout);
+  const changeLayout = useCallback((next) => {
+    setWide(next);
+    try {
+      window.localStorage.setItem(LAYOUT_KEY, next ? "wide" : "stacked");
+    } catch {
+      // Not remembered; the choice still applies now.
+    }
+  }, []);
 
   useEffect(() => {
     if (!window.crypto?.subtle) return;
@@ -199,7 +234,7 @@ function Lab() {
   const onStep = useCallback((i) => setState((s) => ({ ...s, step: i })), []);
 
   return (
-    <div className={styles.lab} lang={locale}>
+    <div className={`${styles.lab} ${wide ? styles.labWide : ""}`} lang={locale}>
       <div className={styles.labTop}>
         <p className={styles.intro}><Rich text={t("intro")} /></p>
         <LanguageSwitch />
@@ -229,10 +264,11 @@ function Lab() {
 
       <GlossaryContext.Provider value={lflow.glossary || {}}>
         <section className={styles.chapter} aria-labelledby="oauth-flow-title">
-          <div className={styles.chapterHeader}>
+          <div className={`${styles.chapterHeader} ${styles.chapterHeaderRow}`}>
             <h2 id="oauth-flow-title" className={styles.chapterTitle}>
               {plain(lflow.title)}: {plain(lflow.subtitle)}
             </h2>
+            <LayoutSwitch wide={wide} onChange={changeLayout} />
           </div>
           <p className={styles.lead}><Rich text={lflow.tagline} /></p>
           <Intro flow={lflow} />
@@ -247,6 +283,7 @@ function Lab() {
               onOption={onOption}
               step={state.step}
               onStep={onStep}
+              wide={wide}
             />
           )}
         </section>

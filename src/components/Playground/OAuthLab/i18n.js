@@ -97,6 +97,9 @@ export const MESSAGES = {
     readable: "{time} UTC",
     inThisToken: "In this token:",
     swipe: "← Swipe sideways to see all systems →",
+    layout: "View",
+    layoutStacked: "Stacked",
+    layoutWide: "Side by side",
   },
   de: {
     intro:
@@ -193,5 +196,8 @@ export const MESSAGES = {
     readable: "{time} UTC",
     inThisToken: "In diesem Token:",
     swipe: "← Seitlich wischen, um alle Systeme zu sehen →",
+    layout: "Ansicht",
+    layoutStacked: "Untereinander",
+    layoutWide: "Nebeneinander",
   },
 };

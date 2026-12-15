@@ -1925,3 +1925,78 @@
 .lab .ok {
   color: var(--ok);
 }
+
+/* Layout switch: stacked (default) or side by side, wide screens only. */
+.chapterHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.layoutSwitch {
+  display: none;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--clr-dark);
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.layoutLabel {
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 1100px) {
+  .layoutSwitch {
+    display: inline-flex;
+  }
+
+  /* Side by side uses the full window width, beyond the site's content column. */
+  .labWide {
+    --wide: min(calc(100vw - 3rem), 112rem);
+    width: var(--wide);
+    max-width: none;
+    margin-left: calc((100% - var(--wide)) / 2);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  /* The overview stays in view while the details scroll. */
+  .splitLeft {
+    position: sticky;
+    top: calc(var(--navbar-height) + 0.75rem);
+    max-height: calc(100vh - var(--navbar-height) - 1.5rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .splitLeft .rowsScroll {
+    max-height: none;
+  }
+
+  .splitLeft .controls {
+    margin-top: 0.75rem;
+  }
+
+  .splitRight .detailHead {
+    margin-top: 0;
+  }
+
+  /* In the narrower right column the checklist goes below the map. */
+  .splitRight .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The tool wrapper clips overflow; side by side reaches beyond it. */
+:global(.tool-content-wrapper):has(.labWide) {
+  overflow: visible;
+}
