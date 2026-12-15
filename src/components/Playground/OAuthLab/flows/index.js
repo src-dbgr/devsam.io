@@ -1,4 +1,5 @@
 import authCodePkce from "./authCodePkce";
+import bff from "./bff";
 
 // Order tells the story: sign in, stay signed in, call further APIs, the safer
 // architecture, then machines without a user and devices without a browser.
@@ -8,6 +9,7 @@ import authCodePkce from "./authCodePkce";
 //   parties(opts) -> ids                    systems on the map (ids from PARTIES in engine/world)
 //   layout?                                 positions on the 1000 x 560 map (default in ui/SystemMap)
 //   intro {what, when, today, crypto, libraries}, setup[[name, text]]
+//   compare? {title, items[]}               what differs from an earlier flow, shown below the intro
 //   phases[{id, title, checkpoint {have, secured[], missing}}], checklist[{id, label}]
 //   summary {achieved, protects[], doesNot}, glossary? {id: [term, text]} for flow-specific terms
 //   async build(ctx, opts) -> steps[]       ctx.keys.entra signs Entra tokens; create other keys
@@ -15,8 +17,9 @@ import authCodePkce from "./authCodePkce";
 // A step: { phase, from, to, via?, kind: request|response|internal|user, channel?: front|back,
 //   label, carries?, title, detail, reaction?, wire?, wireNote?, tokens?[{label, kind: jwt|opaque,
 //   value, audience?, notes?, highlight?, key?, issuer?}], widget?: pkce|pkce-verify|jwks|verify,
-//   key?, issuer?, verifyToken?, holds? {party: [items]}, achieved, terms?[], secures?[],
+//   pkceHolder? (who keeps the verifier, default "the browser"), key?, issuer?, verifyToken?,
+//   holds? {party: [items]}, achieved, terms?[], secures?[],
 //   outcome?: success|error, end? }
-const FLOWS = [authCodePkce];
+const FLOWS = [authCodePkce, bff];
 
 export default FLOWS;
