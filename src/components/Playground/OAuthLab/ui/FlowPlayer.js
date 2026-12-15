@@ -124,10 +124,11 @@ export default function FlowPlayer({ flow, ctx, values, onOption, step, onStep }
     <div className={styles.player} onKeyDown={onKey}>
       <Options flow={flow} values={values} onChange={onOption} />
       <Progress flow={flow} steps={steps} current={current} onSelect={go} />
-      <div className={styles.stage}>
-        <SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />
-        <Checklist flow={flow} steps={steps} current={current} />
+      <div className={styles.overviewHead}>
+        <p className={styles.sideTitle}>The whole flow at a glance</p>
+        <p className={styles.note}>Every message in order, one column per system. The marked row is where you are; click any row to jump there.</p>
       </div>
+      <Diagram parties={parties} steps={steps} current={current} onSelect={go} />
       <div className={styles.controls}>
         <button type="button" className={styles.navButton} onClick={() => go(current - 1)} disabled={current === 0}>
           <ChevronLeft size={18} aria-hidden="true" /> Back
@@ -146,13 +147,11 @@ export default function FlowPlayer({ flow, ctx, values, onOption, step, onStep }
         )}
       </div>
       <p className={styles.keyHint}>Tip: use the arrow keys ← → to step through.</p>
-      <details className={styles.overview}>
-        <summary>The whole flow at a glance (sequence diagram)</summary>
-        <p className={styles.note}>
-          Every message in order, top to bottom, one column per system. Click a row to jump to that step.
-        </p>
-        <Diagram parties={parties} steps={steps} current={current} onSelect={go} />
-      </details>
+      <p className={`${styles.sideTitle} ${styles.detailHead}`}>Step {current + 1} in detail</p>
+      <div className={styles.stage}>
+        <SystemMap parties={parties} steps={steps} current={current} layout={flow.layout} />
+        <Checklist flow={flow} steps={steps} current={current} />
+      </div>
       <Inspector
         step={s}
         index={current}
