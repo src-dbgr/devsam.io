@@ -87,7 +87,7 @@ const REPORTS = json([{ id: 4711, title: "Conference travel", amount: 1280, stat
 
 const flow = {
   id: "bff",
-  title: "Backend for Frontend",
+  title: "Backend for Frontend (BFF)",
   subtitle: { en: "Tokens stay on the server", de: "Tokens bleiben auf dem Server" },
   tagline: { en: "The same sign-in as flow 1, but the tokens never reach the browser: it only gets a session [[cookie|cookie]].", de: "Dieselbe Anmeldung wie in Ablauf 1, aber die Tokens erreichen den Browser nie: Er bekommt nur ein Session-Cookie." },
   status: { en: "Recommended", de: "Empfohlen" },
@@ -104,6 +104,10 @@ const flow = {
   },
 
   intro: {
+    names: {
+      en: "An architecture pattern, not a grant: [[rfc|RFC]] 10017 (OAuth 2.0 for Browser-Based Applications). Underneath it is the Authorization Code Flow with [[pkce|PKCE]], run by a [[confidential-client|confidential client]]. Microsoft: \"web app that signs in users\".",
+      de: "Ein Architekturmuster, kein Grant: [[rfc|RFC]] 10017 (OAuth 2.0 for Browser-Based Applications). Darunter läuft der Authorization Code Flow mit [[pkce|PKCE]], ausgeführt von einem [[confidential-client|Confidential Client]]. Microsoft: \"web app that signs in users\".",
+    },
     what: {
       en: "A small server that belongs to the expenses app, the [[bff|Backend for Frontend]], runs the sign-in, keeps the tokens and calls the [[api|API]]. The browser only gets a [[cookie]] that JavaScript cannot read, so a malicious script in the page ([[xss|XSS]]) finds no token to steal.",
       de: "Ein kleiner Server, der zur Spesen-App gehört, das [[bff|Backend for Frontend]], führt die Anmeldung durch, behält die Tokens und ruft die [[api|API]] auf. Der Browser bekommt nur ein [[cookie|Cookie]], das JavaScript nicht lesen kann. Ein bösartiges Script in der Seite ([[xss|XSS]]) findet so kein Token zum Stehlen.",
@@ -457,7 +461,7 @@ const flow = {
       fields: [
         { name: "?code=…", text: { en: "The [[authorization-code|authorization code]]. Short-lived, single-use, and without the verifier and the [[bff|BFF]]'s private key worthless.", de: "Der [[authorization-code|Authorization Code]]. Kurzlebig, nur einmal nutzbar und ohne den Verifier und den privaten Schlüssel des [[bff|BFF]] wertlos." } },
         { name: "state", text: { en: "Must be a value the [[bff|BFF]] stored when it started the sign-in.", de: "Muss ein Wert sein, den das [[bff|BFF]] beim Start der Anmeldung abgelegt hat." } },
-        { name: "session_state", text: { en: "Identifies the sign-in session at Entra, for sign-out. The [[bff|BFF]] does not need to check it.", de: "Kennzeichnet die Anmeldesitzung bei Entra, für die Abmeldung. Das [[bff|BFF]] muss ihn nicht prüfen." } },
+        { name: "session_state", text: { en: "Identifies the sign-in session at Entra, for [[sign-out|sign-out]]. The [[bff|BFF]] does not need to check it.", de: "Kennzeichnet die Anmeldesitzung bei Entra, für die [[sign-out|Abmeldung]]. Das [[bff|BFF]] muss ihn nicht prüfen." } },
       ],
       achieved: { en: "The [[bff|BFF]] holds a voucher and knows the answer belongs to its own request.", de: "Das [[bff|BFF]] hält einen Gutschein und weiss, dass die Antwort zu seiner eigenen Anfrage gehört." },
       terms: ["authorization-code"],

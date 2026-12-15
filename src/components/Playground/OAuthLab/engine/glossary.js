@@ -358,7 +358,12 @@ export const GLOSSARY = {
   bearer: {
     term: { en: "Bearer token", de: "Bearer Token" },
     text: { en: "\"Bearer\" means: whoever holds the token can use it, like cash. It is sent as Authorization: Bearer <token>.", de: "\"Bearer\" heisst: Wer das Token hat, kann es benutzen, wie Bargeld. Es wird als Authorization: Bearer <token> mitgeschickt." },
-    why: { en: "That is why tokens are short-lived and must stay out of logs and [[url|URLs]].", de: "Darum leben Tokens kurz und gehören nie in Logs oder [[url|URLs]]." },
+    why: { en: "That is why tokens are short-lived and must stay out of logs and [[url|URLs]]. Sender-constrained tokens go further: the token is bound to a key the client holds, so a stolen copy is useless without it. The standards are DPoP ([[rfc|RFC]] 9449) and mutual-TLS-bound tokens ([[rfc|RFC]] 8705); Entra has its own variant (Token Protection), and these flows use plain bearer tokens.", de: "Darum leben Tokens kurz und gehören nie in Logs oder [[url|URLs]]. Sender-gebundene Tokens gehen weiter: Das Token ist an einen Schlüssel des Clients gebunden, eine gestohlene Kopie nützt ohne ihn nichts. Die Standards sind DPoP ([[rfc|RFC]] 9449) und an Mutual TLS gebundene Tokens ([[rfc|RFC]] 8705); Entra hat eine eigene Variante (Token Protection), und diese Abläufe verwenden gewöhnliche Bearer Tokens." },
+  },
+  "sign-out": {
+    term: { en: "Sign-out", de: "Abmeldung" },
+    text: { en: "Signing out of one app ends only that app's session. To end the session at Entra too, the app sends the browser to Entra's logout endpoint (RP-initiated logout); Entra can then tell the other apps of that session through their front-channel logout address, which is where the sid [[claim|claim]] helps them find it.", de: "Sich bei einer App abzumelden, beendet nur deren Sitzung. Um auch die Sitzung bei Entra zu beenden, schickt die App den Browser zum Logout-Endpunkt von Entra (RP-initiated Logout); Entra kann dann die anderen Apps dieser Sitzung über ihre Front-Channel-Logout-Adresse benachrichtigen, und der [[claim|Claim]] sid hilft ihnen, die Sitzung zu finden." },
+    why: { en: "Deleting the app's own tokens is not enough: Entra's session cookie would sign the person straight back in.", de: "Die eigenen Tokens zu löschen reicht nicht: Das Sitzungs-Cookie von Entra würde die Person sofort wieder anmelden." },
   },
   "app-role": {
     term: { en: "App role", de: "App-Rolle" },

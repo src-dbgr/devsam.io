@@ -50,13 +50,13 @@ const SCENARIOS = {
 
 const flow = {
   id: "device-code",
-  title: "Device Code",
+  title: "Device Authorization Grant (Device Code Flow)",
   subtitle: { en: "CLI, TV and other devices without a browser", de: "CLI, TV und andere Geräte ohne Browser" },
   tagline: {
     en: "A device shows a short code; the person signs in on their phone and the device gets the tokens.",
     de: "Ein Gerät zeigt einen kurzen Code; die Person meldet sich auf dem Handy an, und das Gerät erhält die Tokens.",
   },
-  status: { en: "Special case", de: "Spezialfall" },
+  status: { en: "Use with caution", de: "Mit Vorsicht" },
 
   options: [
     {
@@ -92,6 +92,10 @@ const flow = {
   },
 
   intro: {
+    names: {
+      en: "Device Authorization Grant ([[rfc|RFC]] 8628). Microsoft and most tools call it the \"device code flow\".",
+      de: "Device Authorization Grant ([[rfc|RFC]] 8628). Microsoft und die meisten Werkzeuge nennen ihn \"Device Code Flow\".",
+    },
     what: {
       en: "For devices without a usable browser or keyboard. The device asks Entra for a short code and shows it. The person opens a web page on their phone or laptop, types the code and signs in there. Meanwhile the device keeps asking Entra whether the sign-in is done ([[polling]]), and then collects the tokens.",
       de: "Für Geräte ohne brauchbaren Browser oder Tastatur. Das Gerät holt bei Entra einen kurzen Code und zeigt ihn an. Die Person öffnet auf dem Handy oder Laptop eine Webseite, tippt den Code ein und meldet sich dort an. Währenddessen fragt das Gerät immer wieder bei Entra nach, ob die Anmeldung fertig ist ([[polling|Polling]]), und holt dann die Tokens ab.",

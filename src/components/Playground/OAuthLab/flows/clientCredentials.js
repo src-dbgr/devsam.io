@@ -38,7 +38,7 @@ const FOR_API = { en: "for the Expenses API", de: "für die Expenses API" };
 
 const flow = {
   id: "client-credentials",
-  title: "Client Credentials",
+  title: "Client Credentials Grant",
   subtitle: { en: "Service to service, no user", de: "Dienst zu Dienst, ohne Benutzer" },
   tagline: { en: "A nightly job proves who it is and gets a token for itself. No person signs in.", de: "Ein Nachtjob weist sich aus und bekommt ein Token für sich selbst. Keine Person meldet sich an." },
   status: { en: "Recommended", de: "Empfohlen" },
@@ -81,6 +81,10 @@ const flow = {
   },
 
   intro: {
+    names: {
+      en: "Client Credentials Grant ([[rfc|RFC]] 6749 §4.4); the client authenticates with private_key_jwt ([[rfc|RFC]] 7523, OpenID Connect Core). Microsoft: \"client credentials flow\", daemon app, app-only access.",
+      de: "Client Credentials Grant ([[rfc|RFC]] 6749 §4.4); der Client weist sich mit private_key_jwt aus ([[rfc|RFC]] 7523, OpenID Connect Core). Microsoft: \"client credentials flow\", Daemon-App, App-only-Zugriff.",
+    },
     what: {
       en: "Service to service, with nobody signed in. The Expenses Exporter, a nightly job (a [[daemon]]), proves its own identity to Entra ID with a [[certificate]] or a [[client-secret|client secret]] and gets a token for itself. What it may do was decided beforehand by an admin.",
       de: "Dienst zu Dienst, ohne angemeldete Person. Der Expenses Exporter, ein Nachtjob (ein [[daemon|Daemon]]), weist sich bei Entra ID selbst aus, mit einem [[certificate|Zertifikat]] oder einem [[client-secret|Client Secret]], und bekommt ein Token für sich. Was er darf, hat vorher ein Admin festgelegt.",

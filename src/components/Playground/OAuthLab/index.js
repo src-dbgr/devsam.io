@@ -120,6 +120,7 @@ function LayoutSwitch({ wide, onChange }) {
 function Intro({ flow }) {
   const t = useT(MESSAGES);
   const rows = [
+    [t("officialNames"), flow.intro.names],
     [t("whatItIs"), flow.intro.what],
     [t("whenToUse"), flow.intro.when],
     [t("inPractice"), flow.intro.today],

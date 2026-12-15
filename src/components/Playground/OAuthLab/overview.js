@@ -31,8 +31,8 @@ export const OVERVIEW = {
   guide: [
     { situation: { en: "A person signs in to a browser app, mobile app or desktop app", de: "Eine Person meldet sich bei einer Browser-, Mobile- oder Desktop-App an" }, flow: "auth-code-pkce" },
     { situation: { en: "The app stays open longer than an access token lives", de: "Die App bleibt länger offen, als ein Access Token lebt" }, flow: "refresh-token" },
-    { situation: { en: "An [[api|API]] has to call another API for the same person", de: "Eine [[api|API]] muss für dieselbe Person eine weitere API aufrufen" }, flow: "on-behalf-of" },
     { situation: { en: "A browser app handles sensitive data and has its own server", de: "Eine Browser-App verarbeitet heikle Daten und hat einen eigenen Server" }, flow: "bff" },
+    { situation: { en: "An [[api|API]] has to call another API for the same person", de: "Eine [[api|API]] muss für dieselbe Person eine weitere API aufrufen" }, flow: "on-behalf-of" },
     { situation: { en: "A background job or service calls an [[api|API]], nobody signs in", de: "Ein Hintergrundjob oder Dienst ruft eine [[api|API]] auf, niemand meldet sich an" }, flow: "client-credentials" },
     { situation: { en: "A pipeline or cloud workload needs access without a stored secret", de: "Eine Pipeline oder ein Cloud-Workload braucht Zugriff ohne gespeichertes Secret" }, flow: "workload-federation" },
     { situation: { en: "A device without a usable browser: [[cli|CLI]] over [[ssh|SSH]], TV, [[iot|IoT]]", de: "Ein Gerät ohne brauchbaren Browser: [[cli|CLI]] über [[ssh|SSH]], TV, [[iot|IoT]]" }, flow: "device-code" },

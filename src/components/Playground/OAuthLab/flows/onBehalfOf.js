@@ -163,13 +163,13 @@ const ERRORS = {
 
 const flow = {
   id: "on-behalf-of",
-  title: "On-Behalf-Of",
+  title: "On-Behalf-Of Flow (OBO)",
   subtitle: { en: "Expenses API calls Graph as Mia", de: "Die Expenses API ruft Graph als Mia auf" },
   tagline: {
     en: "An [[api|API]] that received a user's token gets a token for a further API, for the same user, without asking her again.",
     de: "Eine [[api|API]], die das Token einer Person erhalten hat, holt ein Token für eine weitere API, für dieselbe Person, ohne sie erneut zu fragen.",
   },
-  status: { en: "Special case", de: "Spezialfall" },
+  status: { en: "When needed", de: "Bei Bedarf" },
 
   options: [
     {
@@ -201,6 +201,10 @@ const flow = {
   },
 
   intro: {
+    names: {
+      en: "A Microsoft term. On the wire it is a [[jwt|JWT]] Bearer grant ([[rfc|RFC]] 7523) with requested_token_use=on_behalf_of. The standard counterpart is OAuth 2.0 Token Exchange ([[rfc|RFC]] 8693), which Entra does not implement.",
+      de: "Ein Begriff von Microsoft. Auf der Leitung ist es ein [[jwt|JWT]] Bearer Grant ([[rfc|RFC]] 7523) mit requested_token_use=on_behalf_of. Das standardisierte Gegenstück ist OAuth 2.0 Token Exchange ([[rfc|RFC]] 8693), das Entra nicht umsetzt.",
+    },
     what: {
       en: "\"On behalf of\" means: one app acts for a person towards another system, as if with a power of attorney. Here the Expenses API needs Mia's photo from [[microsoft-graph|Microsoft Graph]]. Mia's token is a key card for the Expenses API only, so the [[api|API]] cannot use it at Graph. Instead it goes to Entra, shows Mia's card and its own ID, and gets a new card for Graph: in Mia's name, limited to what Mia and the admin allowed. Mia is not asked again.",
       de: "\"On behalf of\" heisst \"im Namen von\": Eine App handelt für eine Person gegenüber einem anderen System, wie mit einer Vollmacht. Hier braucht die Expenses API Mias Foto aus [[microsoft-graph|Microsoft Graph]]. Mias Token ist eine Zutrittskarte nur für die Expenses API, also kann die [[api|API]] es bei Graph nicht verwenden. Stattdessen geht sie zu Entra, zeigt Mias Karte und ihren eigenen Ausweis und erhält eine neue Karte für Graph: in Mias Namen, beschränkt auf das, was Mia und der Admin erlaubt haben. Mia wird nicht nochmals gefragt.",

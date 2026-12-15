@@ -132,6 +132,10 @@ const flow = {
   },
 
   intro: {
+    names: {
+      en: "An industry term (Microsoft, Google, [[aws|AWS]]). On the wire it is a Client Credentials Grant with a [[jwt|JWT]] client assertion from an external issuer ([[rfc|RFC]] 7523). Microsoft: federated identity credential; GitHub: OpenID Connect for Actions.",
+      de: "Ein Branchenbegriff (Microsoft, Google, [[aws|AWS]]). Auf der Leitung ist es ein Client Credentials Grant mit einer [[jwt|JWT]]-Client-Assertion eines externen Ausstellers ([[rfc|RFC]] 7523). Microsoft: Federated Identity Credential; GitHub: OpenID Connect für Actions.",
+    },
     what: {
       en: "[[client-credentials|Client credentials]] without a credential to keep. The [[runner|CI runner]] asks GitHub for a short-lived, signed token that says which repository and branch it runs for. It sends that token to Entra as its [[client-assertion|client assertion]]. Entra checks it against a [[federated-credential|federated credential]] on the [[app-registration|app registration]] and issues an access token for Azure.",
       de: "[[client-credentials|Client Credentials]] ohne Geheimnis, das man aufbewahren muss. Der [[runner|CI-Runner]] holt bei GitHub ein kurzlebiges, signiertes Token, das sagt, für welches Repository und welchen Branch er läuft. Dieses Token schickt er Entra als [[client-assertion|Client Assertion]]. Entra prüft es gegen einen [[federated-credential|Federated Credential]] in der [[app-registration|App-Registrierung]] und stellt ein Access Token für Azure aus.",

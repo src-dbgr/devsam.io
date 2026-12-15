@@ -42,13 +42,13 @@ const newAtNotes = (inGroup) => ({
 
 const flow = {
   id: "refresh-token",
-  title: { en: "Refresh token and token lifetime", de: "Refresh Token und Token-Laufzeit" },
+  title: { en: "Refresh Token Grant and token lifetimes", de: "Refresh Token Grant und Token-Laufzeiten" },
   subtitle: { en: "Staying signed in", de: "Angemeldet bleiben" },
   tagline: {
     en: "The access token expires, and the [[spa|SPA]] gets a new one without bothering the user.",
     de: "Das Access Token läuft ab, und die [[spa|SPA]] holt ein neues, ohne die Benutzerin zu stören.",
   },
-  status: { en: "Recommended", de: "Empfohlen" },
+  status: { en: "Fundamental", de: "Grundlage" },
 
   options: [
     {
@@ -70,6 +70,10 @@ const flow = {
   parties: () => ["user", "browser", "spa", "entra", "api"],
 
   intro: {
+    names: {
+      en: "Refresh Token Grant ([[rfc|RFC]] 6749 §6, grant_type=refresh_token). Microsoft: refresh tokens; in [[msal|MSAL]] acquireTokenSilent.",
+      de: "Refresh Token Grant ([[rfc|RFC]] 6749 §6, grant_type=refresh_token). Microsoft: Refresh Tokens; in [[msal|MSAL]] acquireTokenSilent.",
+    },
     what: {
       en: "Continues the first flow: Mia is signed in and the [[spa|SPA]] holds tokens. [[access-token|Access tokens]] expire after about an hour, so a stolen one is not useful for long. The [[refresh-token|refresh token]] lets the SPA fetch new ones quietly, without asking Mia to sign in again.",
       de: "Setzt den ersten Ablauf fort: Mia ist angemeldet, und die [[spa|SPA]] hält Tokens. [[access-token|Access Tokens]] laufen nach etwa einer Stunde ab, damit ein gestohlenes nicht lange nützt. Mit dem [[refresh-token|Refresh Token]] holt die SPA still neue, ohne dass sich Mia neu anmelden muss.",
