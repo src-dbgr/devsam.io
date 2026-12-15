@@ -2,7 +2,7 @@
 // Mia's token A and exchanges it at Entra for token B, which is for Microsoft Graph and
 // still in Mia's name. Texts are { en, de }; [[id]] marks a glossary term.
 
-import { createSigningKey, signJwt, sha256B64url } from "../engine/crypto";
+import { createSigningKey, signJwt, thumbprintSha1 } from "../engine/crypto";
 import { WORLD, OPAQUE, nowSeconds, accessTokenLifetime } from "../engine/world";
 import { userAccessToken } from "../engine/tokens";
 import { formBody, request, response, json, short, enc } from "../engine/http";
@@ -23,7 +23,7 @@ const SUB_FOR_GRAPH = "hV4mQ8zL1cX7nB2pK9sT5wR0yF3gJ6dA-eUoN_iQtMb";
 async function graphAccessToken(key, { user, now, lifetime }) {
   const [given, family] = user.name.split(" ");
   const token = await signJwt(
-    { typ: "JWT", alg: "RS256", x5t: key.kid },
+    { typ: "JWT", alg: "RS256", x5t: key.kid, kid: key.kid },
     {
       aud: GRAPH,
       iss: WORLD.issuerV1,
@@ -57,9 +57,10 @@ async function graphAccessToken(key, { user, now, lifetime }) {
 
 // Client assertion (RFC 7523): a short JWT the API signs with its certificate's private
 // key to prove to Entra who it is. Entra checks it against the registered certificate.
+// Microsoft pairs RS256 with the SHA-1 thumbprint x5t (x5t#S256 goes with PS256).
 async function clientAssertion(certKey, thumbprint, now) {
   return signJwt(
-    { typ: "JWT", alg: "RS256", "x5t#S256": thumbprint },
+    { alg: "RS256", typ: "JWT", x5t: thumbprint },
     {
       aud: TOKEN_URL,
       iss: api.clientId,
@@ -94,7 +95,7 @@ const TOKEN_B_NOTES = {
   upn: { en: "Mia's sign-in name, as v1.0 tokens carry it. For display and lookup only, never for access decisions.", de: "Mias Anmeldename, wie ihn v1.0-Tokens tragen. Nur zur Anzeige und zum Nachschlagen, nie für Zugriffsentscheide." },
   unique_name: { en: "Again Mia's sign-in name (v1.0). Display only.", de: "Nochmals Mias Anmeldename (v1.0). Nur zur Anzeige." },
   sub: { en: "Different from token A, because sub is pairwise: this is Mia as Graph sees her.", de: "Anders als in Token A, weil sub paarweise ist: So sieht Graph Mia." },
-  acr: { en: "Authentication context class reference: 1 means the user signed in with at least one factor.", de: "Authentication Context Class Reference: 1 heisst, die Person hat sich mit mindestens einem Faktor angemeldet." },
+  acr: { en: "Authentication context class reference. Microsoft only documents the value 0: the user did not meet the requirements of ISO/IEC 29115. Other values, such as 1 here, are not documented.", de: "Authentication Context Class Reference. Microsoft dokumentiert nur den Wert 0: Die Person hat die Anforderungen von ISO/IEC 29115 nicht erfüllt. Andere Werte, wie hier 1, sind nicht dokumentiert." },
   amr: { en: "How Mia signed in at the start: password and MFA. Taken over from token A's sign-in.", de: "Wie sich Mia am Anfang angemeldet hat: Passwort und MFA. Aus der Anmeldung von Token A übernommen." },
   given_name: { en: "Mia's first name, for display.", de: "Mias Vorname, zur Anzeige." },
   family_name: { en: "Mia's last name, for display.", de: "Mias Nachname, zur Anzeige." },
@@ -106,8 +107,8 @@ const ASSERTION_NOTES = {
   aud: { en: "Entra's token endpoint. The assertion is only valid there, so it cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
   iss: { en: "The Expenses API's client ID: the API vouches for itself.", de: "Die Client-ID der Expenses API: Die API bürgt für sich selbst." },
   sub: { en: "Also the API's client ID: the API is speaking about itself.", de: "Ebenfalls die Client-ID der API: Die API spricht über sich selbst." },
-  jti: { en: "A unique ID, so Entra can refuse the same assertion a second time.", de: "Eine eindeutige ID, damit Entra dieselbe Assertion kein zweites Mal annimmt." },
-  exp: { en: "Valid for ten minutes at most. A leaked assertion soon becomes useless.", de: "Höchstens zehn Minuten gültig. Eine abgeflossene Assertion wird bald wertlos." },
+  jti: { en: "A unique ID for this assertion. A server may remember it to notice if the same assertion is used again.", de: "Eine eindeutige ID für diese Assertion. Ein Server darf sie sich merken, um zu erkennen, wenn dieselbe Assertion nochmals verwendet wird." },
+  exp: { en: "Ten minutes after issue. Kept short by convention (MSAL uses ten minutes), so a leaked assertion soon becomes useless; Entra itself does not enforce a maximum.", de: "Zehn Minuten nach Ausstellung. Nach Konvention kurz gehalten (MSAL verwendet zehn Minuten), damit eine abgeflossene Assertion bald wertlos ist; Entra selbst erzwingt kein Maximum." },
 };
 
 const GRAPH_VERIFY_NOTE = {
@@ -146,7 +147,7 @@ const ERRORS = {
       error_description: "AADSTS50076: Due to a configuration change made by your administrator, or because you moved to a new location, you must use multi-factor authentication to access 'https://graph.microsoft.com'.",
       error_codes: [50076],
       suberror: "basic_action",
-      claims: '{"access_token":{"capolids":{"essential":true,"values":["7d1c9e2a-3b4f-4a6d-8e5c-0f2b9a7d6c41"]}}}',
+      claims: '{"access_token":{"polids":{"essential":true,"values":["7d1c9e2a-3b4f-4a6d-8e5c-0f2b9a7d6c41"]}}}',
     },
     detail: {
       en: "In this variant the Expenses app itself does not require [[mfa|MFA]], so Mia used only her password. The [[conditional-access|Conditional Access]] rule applies to Graph, not to the Expenses API, so it only shows up now. The API cannot do MFA for Mia: only Mia can, in her browser.",
@@ -363,7 +364,7 @@ const flow = {
     const now = nowSeconds();
     const key = ctx.keys.entra;
     const certKey = await createSigningKey();
-    const thumbprint = await sha256B64url(certKey.jwk.n);
+    const thumbprint = await thumbprintSha1(certKey);
     const a = await userAccessToken(key, { user, now: now - 300 });
     const b = await graphAccessToken(key, { user, now, lifetime: accessTokenLifetime() });
     const assertion = await clientAssertion(certKey, thumbprint, now);
@@ -515,7 +516,7 @@ const flow = {
         fields: isCa
           ? [
               { name: "error=interaction_required", text: { en: "Only the person can fix this, by signing in again.", de: "Nur die Person kann das beheben, indem sie sich erneut anmeldet." } },
-              { name: "claims", text: { en: "The [[claims-challenge|claims challenge]]: which rule (capolids = Conditional Access policy IDs) wants more proof.", de: "Die [[claims-challenge|Claims Challenge]]: welche Regel (capolids = IDs der Conditional-Access-Regeln) mehr Nachweis will." } },
+              { name: "claims", text: { en: "The [[claims-challenge|claims challenge]]: which rule wants more proof (polids = IDs of the policies that demand it).", de: "Die [[claims-challenge|Claims Challenge]]: welche Regel mehr Nachweis will (polids = IDs der Regeln, die ihn verlangen)." } },
             ]
           : [
               { name: "error=invalid_grant", text: { en: "The exchange is not allowed as asked.", de: "Der Tausch ist so nicht erlaubt." } },
