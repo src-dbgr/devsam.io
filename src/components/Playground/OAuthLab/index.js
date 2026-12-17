@@ -1,8 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Info, Search } from "lucide-react";
+import { ArrowDown, Info, Search } from "lucide-react";
 import { LOCALES, LOCALE_NAMES, LocaleProvider, localize, useLocale, useT } from "../../../i18n";
 import FLOWS from "./flows";
 import FlowPlayer from "./ui/FlowPlayer";
+import Quiz from "./ui/Quiz";
+import { KEY as PROGRESS_KEY, createStore } from "./quiz/storage";
+import { dueByQuiz, localDate } from "./quiz/progress";
+import { QUIZ_OBJECTIVES } from "./quiz";
 import Overview from "./ui/Overview";
 import { GlossaryContext, Rich, plain } from "./ui/Popover";
 import { createSigningKey } from "./engine/crypto";
@@ -277,6 +281,86 @@ function Lab() {
   const onOption = useCallback((id, v) => setState((s) => ({ ...s, opts: { ...s.opts, [id]: v }, step: 0 })), []);
   const onStep = useCallback((i) => setState((s) => ({ ...s, step: i })), []);
 
+  // Quiz runs per quiz, in memory only: a jump into the lab and back keeps the run.
+  const [quizRuns, setQuizRuns] = useState({});
+
+  // Remembered progress, only if the user switched it on (record is null while off). Read
+  // after mount, and again when another tab changes it, so switch and due line agree.
+  const store = useMemo(() => {
+    let storage = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      // Blocked: the switch is shown disabled.
+    }
+    return createStore(storage);
+  }, []);
+  // available is null until storage was checked after mount (shown as the normal hint).
+  const [progress, setProgress] = useState({ available: null, record: null, saveFailed: false, enableFailed: false });
+  useEffect(() => {
+    const sync = () =>
+      setProgress((p) => ({ ...p, available: store.available(), record: store.read(localDate()), saveFailed: false, enableFailed: false }));
+    sync();
+    const onStorage = (e) => {
+      if (e.key === PROGRESS_KEY || e.key === null) sync();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [store]);
+  const toggleProgress = (on) => {
+    if (on) {
+      const ok = store.enable();
+      setProgress((p) => ({ ...p, record: ok ? store.read(localDate()) : null, saveFailed: false, enableFailed: !ok }));
+    } else {
+      store.disable();
+      setProgress((p) => ({ ...p, record: null, saveFailed: false, enableFailed: false }));
+    }
+  };
+  const deleteProgress = () => toggleProgress(false);
+  const onRunEnd = (run) => {
+    if (!progress.record) return;
+    const res = store.saveRun(run, localDate());
+    if (res.off) setProgress((p) => ({ ...p, record: null }));
+    else setProgress((p) => ({ ...p, record: res.record, saveFailed: !res.ok }));
+  };
+  const progressProps = { ...progress, onToggle: toggleProgress, onDelete: deleteProgress };
+  const due = Object.entries(dueByQuiz(progress.record, localDate(), QUIZ_OBJECTIVES));
+  const [returnTo, setReturnTo] = useState(null);
+  const runSetter = (id) => (run) => setQuizRuns((r) => ({ ...r, [id]: run }));
+  const flowTitle = (id) => flowTitles.find((f) => f.id === id)?.title || id;
+  const openInLab = (quizId) => (target) => {
+    setReturnTo(quizId);
+    if (target.overview) {
+      const overview = document.getElementById("oauth-overview");
+      if (overview) overview.open = true;
+      requestAnimationFrame(() => overview?.scrollIntoView({ block: "start" }));
+      return;
+    }
+    const f = FLOWS.find((x) => x.id === target.flow);
+    setState({ flowId: f.id, opts: { ...defaultsOf(f), ...(target.opts || {}) }, step: Math.max(0, target.step - 1) });
+    requestAnimationFrame(() => document.getElementById("oauth-flow-title")?.scrollIntoView({ block: "start" }));
+  };
+  // Lands on the quiz's heading; never on a button (the first one could delete progress).
+  const goToQuiz = (id) => {
+    if (id !== "cross" && id !== state.flowId) selectFlow(id);
+    requestAnimationFrame(() => {
+      document.getElementById(`quiz-${id}`)?.scrollIntoView({ block: "start" });
+      document.getElementById(`quiz-title-${id}`)?.focus({ preventScroll: true });
+    });
+  };
+  const backToQuiz = () => {
+    const id = returnTo;
+    setReturnTo(null);
+    if (id !== "cross" && id !== state.flowId) selectFlow(id);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`quiz-${id}`);
+      el?.scrollIntoView({ block: "start" });
+      // The current question, lesson or result heading; before a run, the quiz heading.
+      const target = el?.querySelector('h3[tabindex="-1"]') || document.getElementById(`quiz-title-${id}`);
+      target?.focus({ preventScroll: true });
+    });
+  };
+
   return (
     <div className={`${styles.lab} ${wide ? styles.labWide : ""}`} lang={locale}>
       <div className={styles.labTop}>
@@ -306,6 +390,20 @@ function Lab() {
         })}
       </nav>
 
+      {due.length > 0 && (
+        <p className={styles.dueLine}>
+          <span>{t("dueLine")}</span>{" "}
+          {due.map(([id, n], i) => (
+            <React.Fragment key={id}>
+              {i > 0 && " · "}
+              <button type="button" className={styles.linkButton} onClick={() => goToQuiz(id)}>
+                {id === "cross" ? t("quizCrossShort") : flowTitle(id)} ({n})
+              </button>
+            </React.Fragment>
+          ))}
+        </p>
+      )}
+
       <GlossaryContext.Provider value={lflow.glossary || {}}>
         <section className={styles.chapter} aria-labelledby="oauth-flow-title">
           <div className={`${styles.chapterHeader} ${styles.chapterHeaderRow}`}>
@@ -331,7 +429,37 @@ function Lab() {
             />
           )}
         </section>
+
+        <Quiz
+          key={flow.id}
+          quizId={flow.id}
+          title={t("quizTitle")}
+          run={quizRuns[flow.id] || null}
+          onRun={runSetter(flow.id)}
+          flowTitle={flowTitle}
+          onOpenLab={openInLab(flow.id)}
+          memory={progressProps}
+          onRunEnd={onRunEnd}
+        />
       </GlossaryContext.Provider>
+
+      <Quiz
+        quizId="cross"
+        title={t("quizCrossTitle")}
+        lead={t("quizCrossLead")}
+        run={quizRuns.cross || null}
+        onRun={runSetter("cross")}
+        flowTitle={flowTitle}
+        onOpenLab={openInLab("cross")}
+        memory={progressProps}
+        onRunEnd={onRunEnd}
+      />
+
+      {returnTo && (
+        <button type="button" className={styles.backToQuiz} onClick={backToQuiz}>
+          <ArrowDown size={16} aria-hidden="true" /> {t("backToQuiz")}
+        </button>
+      )}
 
       <Glossary />
 

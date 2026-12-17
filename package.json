@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test:eval-lab": "node --test src/components/Playground/EvalLab/stats.test.mjs",
-    "test:oauth-lab": "node --test src/components/Playground/OAuthLab/oauthLab.test.mjs",
+    "test:oauth-lab": "node --test src/components/Playground/OAuthLab/oauthLab.test.mjs src/components/Playground/OAuthLab/quiz.test.mjs src/components/Playground/OAuthLab/quiz/progress.test.mjs",
     "export": "next export",
     "update-check": "npx npm-check-updates",
     "update": "npx npm-check-updates -u && npm install",

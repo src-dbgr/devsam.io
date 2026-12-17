@@ -372,14 +372,24 @@ const privacy = () => {
                 <h2>Cookies and local storage</h2>
                 <p>
                   There is no consent banner and there are no analytics or
-                  marketing cookies. Only technically necessary preferences
-                  are stored:
+                  marketing cookies. Without your consent, only technically
+                  necessary preferences are stored:
                 </p>
                 <ul>
                   <li>
                     <strong>theme</strong> (localStorage): stores the chosen
                     appearance (light/dark) so that it is kept for your next
                     visit.
+                  </li>
+                  <li>
+                    <strong>lang</strong> (localStorage): stores the language
+                    you chose in the OAuth Flow Lab (English or German), so
+                    that it is kept for your next visit.
+                  </li>
+                  <li>
+                    <strong>oauthLabLayout</strong> (localStorage): stores
+                    whether the OAuth Flow Lab shows the diagram and the step
+                    details stacked or side by side.
                   </li>
                   <li>
                     <strong>launch_seen</strong> (cookie, 30 days): remembers
@@ -398,8 +408,32 @@ const privacy = () => {
                   a working, consistent presentation and in protecting the
                   contact form from abuse). You can delete or block
                   cookies and local storage in your browser; some functions
-                  (theme, launch animation, message limit) may then not work as
-                  intended.
+                  (theme, language, layout, launch animation, message limit)
+                  may then not work as intended.
+                </p>
+                <p>
+                  Only if you switch it on in a quiz of the OAuth Flow Lab
+                  (&ldquo;Remember my progress in this browser&rdquo;, off by
+                  default):
+                </p>
+                <ul>
+                  <li>
+                    <strong>oauthLabProgress</strong> (localStorage, until you
+                    delete it): for spaced repetition, the review level and the
+                    next review date of each learning topic, and the date on
+                    which each question was last shown. It holds no answers, no
+                    scores and nothing that identifies you, and it never leaves
+                    your browser: the quizzes send nothing to this site or
+                    anyone else.
+                  </li>
+                </ul>
+                <p>
+                  The legal basis for this entry is your consent, Art. 6(1)(a)
+                  GDPR. You can withdraw it at any time by switching the
+                  option off or choosing &ldquo;Delete progress&rdquo; in the
+                  quiz; the entry is then removed at once. Without your
+                  consent the quizzes store nothing; your answers are kept
+                  only while the page is open.
                 </p>
               </div>
             </div>
