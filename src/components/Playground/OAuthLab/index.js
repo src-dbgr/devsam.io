@@ -6,7 +6,7 @@ import FlowPlayer from "./ui/FlowPlayer";
 import Quiz from "./ui/Quiz";
 import { KEY as PROGRESS_KEY, createStore } from "./quiz/storage";
 import { dueByQuiz, localDate } from "./quiz/progress";
-import { QUIZ_IDS } from "./quiz";
+import { QUIZ_OBJECTIVES } from "./quiz";
 import Overview from "./ui/Overview";
 import { GlossaryContext, Rich, plain } from "./ui/Popover";
 import { createSigningKey } from "./engine/crypto";
@@ -324,7 +324,7 @@ function Lab() {
     else setProgress((p) => ({ ...p, record: res.record, saveFailed: !res.ok }));
   };
   const progressProps = { ...progress, onToggle: toggleProgress, onDelete: deleteProgress };
-  const due = Object.entries(dueByQuiz(progress.record, localDate(), QUIZ_IDS));
+  const due = Object.entries(dueByQuiz(progress.record, localDate(), QUIZ_OBJECTIVES));
   const [returnTo, setReturnTo] = useState(null);
   const runSetter = (id) => (run) => setQuizRuns((r) => ({ ...r, [id]: run }));
   const flowTitle = (id) => flowTitles.find((f) => f.id === id)?.title || id;

@@ -146,8 +146,8 @@ test("due objectives per quiz and overall", () => {
   assert.deepEqual(dueByQuiz(rec, "2026-12-17"), { bff: 1, cross: 1 });
   assert.deepEqual(dueByQuiz(null, "2026-12-17"), {});
   // Quizzes or objectives that no longer exist are kept in storage but never shown as due.
-  const stale = { ...rec, objectives: { ...rec.objectives, "gone:L1": { box: 1, due: "2026-12-01" } } };
-  assert.deepEqual(dueByQuiz(stale, "2026-12-17", ["bff", "cross"]), { bff: 1, cross: 1 });
+  const stale = { ...rec, objectives: { ...rec.objectives, "gone:L1": { box: 1, due: "2026-12-01" }, "bff:L9": { box: 1, due: "2026-12-01" } } };
+  assert.deepEqual(dueByQuiz(stale, "2026-12-17", { bff: ["L1", "L2"], cross: ["L4"] }), { bff: 1, cross: 1 });
   assert.deepEqual(dueObjectives({ ...rec, objectives: { "bff:L9": { box: 1, due: "2026-12-01" }, "bff:L1": { box: 1, due: "2026-12-01" } } }, "2026-12-17", "bff", ["L1", "L2"]), ["L1"]);
 });
 

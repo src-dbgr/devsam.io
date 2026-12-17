@@ -88,14 +88,15 @@ export function dueObjectives(record, today, quizId, known) {
 }
 
 // Number of due objectives per quiz, for the line under the flow navigation. With
-// `known` (quiz ids), quizzes that no longer exist are left out.
+// `known` ({ quizId: [objective ids] }), quizzes and objectives that no longer exist
+// are left out.
 export function dueByQuiz(record, today, known) {
   const out = {};
   if (!record) return out;
   for (const [key, e] of Object.entries(record.objectives)) {
     if (e.due > today) continue;
-    const quizId = key.split(":")[0];
-    if (known && !known.includes(quizId)) continue;
+    const [quizId, objective] = key.split(":");
+    if (known && !known[quizId]?.includes(objective)) continue;
     out[quizId] = (out[quizId] || 0) + 1;
   }
   return out;

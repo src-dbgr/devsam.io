@@ -92,6 +92,11 @@ test("every quiz has a lesson per objective, both languages and valid questions"
   }
 });
 
+test("the objective list the lab uses for due topics matches the quiz data", async () => {
+  const { QUIZ_OBJECTIVES } = await import("./quiz/index.js");
+  for (const quiz of quizzes) assert.deepEqual(QUIZ_OBJECTIVES[quiz.id], quiz.objectives.map((o) => o.id), quiz.id);
+});
+
 test("question ids are unique across all quizzes (the progress record keys on them)", () => {
   const ids = quizzes.flatMap((q) => q.questions.map((x) => x.id));
   assert.equal(new Set(ids).size, ids.length);
