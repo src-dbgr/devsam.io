@@ -2314,6 +2314,8 @@
 
 .quizNoticeText a {
   color: var(--clr-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .quizSwitchRow {
