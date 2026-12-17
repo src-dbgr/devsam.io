@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowDown, ArrowUp, BookOpen, Check, CircleCheck, CircleX, GraduationCap, Info, RotateCcw, X as XIcon } from "lucide-react";
 import { localize, useLocale, useT } from "../../../../i18n";
 import { loadQuiz, runSize } from "../quiz";
+import { addDays, dueObjectives, localDate, pickReview } from "../quiz/progress";
 import { advance, answer, createRun, current, isDone, progress, results } from "../quiz/engine";
 import { MESSAGES } from "../i18n";
 import { Rich } from "./Popover";
@@ -350,7 +352,46 @@ function Results({ run, quiz, locale, onRestart, onRetry, flowTitle, onOpenLab, 
   );
 }
 
-export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, lead }) {
+// The notice, and the switch for remembering progress in this browser (off by default).
+function ProgressSwitch({ progress, onToggle, onDelete }) {
+  const t = useT(MESSAGES);
+  const id = useId();
+  const on = progress.record !== null;
+  return (
+    <div className={styles.quizProgressBox}>
+      <p className={styles.quizNoticeText}>
+        <Info size={16} aria-hidden="true" />
+        <span>
+          {t("quizNotice")} <Link href="/privacy" prefetch={false}>{t("privacyLink")}</Link>
+        </span>
+      </p>
+      <div className={styles.quizSwitchRow}>
+        <input id={id} type="checkbox" checked={on} disabled={!progress.available} onChange={(e) => onToggle(e.target.checked)} aria-describedby={`${id}-hint`} />
+        <label htmlFor={id}>{t("progressSwitch")}</label>
+        {on && (
+          <button type="button" className={styles.linkButton} onClick={onDelete}>
+            {t("progressDelete")}
+          </button>
+        )}
+      </div>
+      <p id={`${id}-hint`} className={styles.quizMuted}>{t(progress.available ? "progressHint" : "progressBlocked")}</p>
+      {progress.saveFailed && <p className={styles.errorText}>{t("progressSaveFailed")}</p>}
+    </div>
+  );
+}
+
+// "Next review" for this quiz: the earliest due date of its objectives.
+function nextReview(record, quizId, today) {
+  if (!record) return null;
+  const dues = Object.entries(record.objectives).filter(([k]) => k.startsWith(`${quizId}:`)).map(([, e]) => e.due);
+  if (!dues.length) return null;
+  const first = dues.sort()[0];
+  let days = 0;
+  while (days < 400 && addDays(today, days) < first) days++;
+  return { days, count: dues.filter((d) => d === first).length };
+}
+
+export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, lead, progress, onRunEnd }) {
   const t = useT(MESSAGES);
   const { locale } = useLocale();
   const [quiz, setQuiz] = useState(null);
@@ -389,6 +430,20 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
     onRun(createRun(quiz, questions ? { questions, mode } : { size }));
     setAnnounce("");
   };
+  const today = localDate();
+  const due = progress.record ? dueObjectives(progress.record, today, quizId) : [];
+  const review = () => start(pickReview(quiz, progress.record, today, Math.random), "review");
+  const upcoming = nextReview(progress.record, quizId, today);
+  const whenText = upcoming && (upcoming.days <= 0 ? t("whenToday") : upcoming.days === 1 ? t("whenTomorrow") : t("whenDays", { n: upcoming.days }));
+  const reviewOffer = due.length > 0 && quiz && (
+    <div className={styles.quizReviewOffer}>
+      <p>{t(due.length === 1 ? "reviewDueOne" : "reviewDue", { n: due.length })}</p>
+      <button type="button" className={`${styles.navButton} ${styles.navPrimary}`} onClick={review}>
+        {t("reviewNow")}
+      </button>
+    </div>
+  );
+
   const onAnswer = (response) => {
     const next = answer(run, response);
     onRun(next);
@@ -402,6 +457,7 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
     if (isDone(next)) {
       const r = results(next);
       setAnnounce(t("resultsScore", { score: r.score, total: r.total, pct: r.pct }));
+      onRunEnd(next);
     } else setAnnounce("");
   };
 
@@ -411,6 +467,7 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
   else if (!run)
     body = (
       <div className={styles.quizStart}>
+        {reviewOffer}
         <p>{t("quizHow", { n: Math.min(size, quiz.questions.length), pool: quiz.questions.length })}</p>
         <div className={styles.quizActions}>
           <button type="button" className={`${styles.navButton} ${styles.navPrimary}`} onClick={() => start()}>
@@ -471,10 +528,10 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
         <h2 id={`quiz-title-${quizId}`} className={styles.chapterTitle}>{title}</h2>
       </div>
       {lead && <p className={styles.lead}>{lead}</p>}
-      <p className={styles.quizNotice}>
-        <Info size={16} aria-hidden="true" /> {t("quizNotice")}
-      </p>
+      <ProgressSwitch progress={progress} onToggle={progress.onToggle} onDelete={progress.onDelete} />
       {body}
+      {run && done && upcoming && <p className={styles.quizNextReview}>{t("nextReview", { when: whenText, n: upcoming.count })}</p>}
+      {run && done && reviewOffer}
       <p className={styles.srOnly} aria-live="polite">{announce}</p>
     </section>
   );

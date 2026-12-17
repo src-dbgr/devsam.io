@@ -2284,21 +2284,95 @@
   scroll-margin-top: 5rem;
 }
 
-.quizNotice {
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
+.quizProgressBox {
   font-size: 0.92rem;
   margin: 0 0 1.25rem;
-  padding: 0.6rem 0.8rem;
+  padding: 0.7rem 0.9rem;
   border-left: 3px solid var(--line);
   background: var(--clr-background-major);
   border-radius: 0 6px 6px 0;
 }
 
-.quizNotice svg {
+.quizProgressBox p {
+  margin: 0 0 0.5rem;
+}
+
+.quizProgressBox p:last-child {
+  margin-bottom: 0;
+}
+
+.quizNoticeText {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.quizNoticeText svg {
   flex: none;
   margin-top: 0.25rem;
+}
+
+.quizNoticeText a {
+  color: var(--clr-dark);
+}
+
+.quizSwitchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.25rem 0 0.35rem;
+  min-height: 2.75rem;
+}
+
+.quizSwitchRow input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--clr-dark);
+}
+
+.quizSwitchRow input:focus-visible {
+  outline: 2px solid var(--clr-dark);
+  outline-offset: 2px;
+}
+
+.quizSwitchRow label {
+  font-family: var(--ff-secondary);
+  letter-spacing: var(--spacing-big);
+  cursor: pointer;
+}
+
+.quizSwitchRow .linkButton {
+  margin-left: 0;
+}
+
+.quizReviewOffer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--clr-dark);
+  border-radius: 8px;
+}
+
+.quizReviewOffer p {
+  margin: 0;
+}
+
+.quizResults + .quizNextReview,
+.quizNextReview {
+  margin-top: 1.25rem;
+}
+
+.dueLine {
+  margin: -0.5rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.dueLine .linkButton {
+  margin-left: 0;
 }
 
 .quizStart p,
