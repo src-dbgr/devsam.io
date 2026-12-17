@@ -92,6 +92,11 @@ test("every quiz has a lesson per objective, both languages and valid questions"
   }
 });
 
+test("question ids are unique across all quizzes (the progress record keys on them)", () => {
+  const ids = quizzes.flatMap((q) => q.questions.map((x) => x.id));
+  assert.equal(new Set(ids).size, ids.length);
+});
+
 test("every link into the lab points at an existing flow, option and step", async () => {
   const { default: FLOWS } = await import("./flows/index.js");
   const { createSigningKey } = await import("./engine/crypto.js");
@@ -271,10 +276,19 @@ test("options are shuffled per run and order questions never start solved", () =
   assert.ok(orders.size > 1);
 });
 
-test("the quiz never stores or sends anything: no storage, cookie or network APIs in its code", () => {
-  const code = [join(here, "quiz/engine.js"), join(here, "quiz/index.js"), join(here, "ui/Quiz.js")];
+test("only quiz/storage.js touches storage, and only its one key; no quiz code uses the network", () => {
+  const code = [join(here, "quiz/engine.js"), join(here, "quiz/progress.js"), join(here, "quiz/index.js"), join(here, "ui/Quiz.js")];
   const forbidden = /localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|history\.(push|replace)State|location\.(href|search|hash)\s*=/;
   for (const f of code) assert.doesNotMatch(readFileSync(f, "utf8"), forbidden, f);
+  const storage = readFileSync(join(here, "quiz/storage.js"), "utf8");
+  assert.doesNotMatch(storage, /sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/);
+  assert.equal((storage.match(/"[^"]*"/g) || []).filter((s) => /^"oauthLab/.test(s)).join(), '"oauthLabProgress"', "one key only");
+  for (const m of storage.matchAll(/\.(getItem|setItem|removeItem)\(([^,)]+)/g)) assert.equal(m[2].trim(), "KEY", `${m[1]} uses the key constant`);
+  // No other file of the lab may bypass storage.js for the progress key.
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+  for (const f of walk(here).filter((f) => /\.js$/.test(f) && !f.endsWith("quiz/storage.js"))) {
+    assert.doesNotMatch(readFileSync(f, "utf8"), /oauthLabProgress/, f);
+  }
   // The data modules are plain data: one object literal, no code that could run.
   for (const f of readdirSync(join(here, "quiz/data"))) {
     const text = readFileSync(join(here, "quiz/data", f), "utf8");
