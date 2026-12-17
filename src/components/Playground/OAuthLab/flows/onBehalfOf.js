@@ -108,12 +108,12 @@ const ASSERTION_NOTES = {
   iss: { en: "The Expenses API's client ID: the [[api|API]] vouches for itself.", de: "Die Client-ID der Expenses API: Die [[api|API]] bürgt für sich selbst." },
   sub: { en: "Also the [[api|API]]'s client ID: the API is speaking about itself.", de: "Ebenfalls die Client-ID der [[api|API]]: Die API spricht über sich selbst." },
   jti: { en: "A unique ID for this assertion. A server may remember it to notice if the same assertion is used again.", de: "Eine eindeutige ID für diese Assertion. Ein Server darf sie sich merken, um zu erkennen, wenn dieselbe Assertion nochmals verwendet wird." },
-  exp: { en: "Ten minutes after issue. Kept short by convention ([[msal|MSAL]] uses ten minutes), so a leaked assertion soon becomes useless; Entra itself does not enforce a maximum.", de: "Zehn Minuten nach Ausstellung. Nach Konvention kurz gehalten ([[msal|MSAL]] verwendet zehn Minuten), damit eine abgeflossene Assertion bald wertlos ist; Entra selbst erzwingt kein Maximum." },
+  exp: { en: "Ten minutes after issue. Kept short by convention ([[msal|MSAL]] uses ten minutes), so a leaked assertion soon becomes useless.", de: "Zehn Minuten nach Ausstellung. Nach Konvention kurz gehalten ([[msal|MSAL]] verwendet zehn Minuten), damit eine abgeflossene Assertion bald wertlos ist." },
 };
 
 const GRAPH_VERIFY_NOTE = {
-  en: "Greyed out on purpose. Microsoft says tokens for Graph are meant for Graph alone: their format may change, and nobody else should validate them. The nonce in the header is one reason: Graph checks the signature in its own way, so a standard check by anyone else fails. The Expenses API just passes token B on; only Graph checks it.",
-  de: "Absichtlich ausgegraut. Laut Microsoft sind Tokens für Graph nur für Graph bestimmt: Ihr Format kann sich ändern, und niemand sonst soll sie prüfen. Die nonce im Header ist ein Grund dafür: Graph prüft die Signatur auf eigene Weise, eine gewöhnliche Prüfung durch andere schlägt fehl. Die Expenses API reicht Token B nur weiter; prüfen tut es allein Graph.",
+  en: "Greyed out on purpose. Microsoft says tokens for Graph are meant for Graph alone: their format is Microsoft's own and may change at any time, and nobody else should validate them. The Expenses API just passes token B on; only Graph checks it.",
+  de: "Absichtlich ausgegraut. Laut Microsoft sind Tokens für Graph nur für Graph bestimmt: Ihr Format ist Microsofts eigenes und kann sich jederzeit ändern, und niemand sonst soll sie prüfen. Die Expenses API reicht Token B nur weiter; prüfen tut es allein Graph.",
 };
 
 const ERRORS = {

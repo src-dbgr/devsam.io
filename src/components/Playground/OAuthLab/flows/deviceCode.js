@@ -145,8 +145,8 @@ const flow = {
     "user-code": {
       term: { en: "user_code vs. device_code", de: "user_code vs. device_code" },
       text: {
-        en: "The user_code is short and meant for a human to type on another device. The device_code is long and secret and stays on the device: it is the pickup ticket for the tokens.",
-        de: "Der user_code ist kurz und dafür gedacht, dass ein Mensch ihn auf einem anderen Gerät eintippt. Der device_code ist lang und geheim und bleibt auf dem Gerät: Er ist der Abholschein für die Tokens.",
+        en: "The user_code is short and meant for a human to type on another device. The device_code is long and secret and is never shown: only the device sends it, to Entra, as the pickup ticket for the tokens.",
+        de: "Der user_code ist kurz und dafür gedacht, dass ein Mensch ihn auf einem anderen Gerät eintippt. Der device_code ist lang und geheim und wird nie angezeigt: Nur das Gerät schickt ihn, an Entra, als Abholschein für die Tokens.",
       },
       why: {
         en: "Whoever holds the device_code receives the tokens. The user_code alone gets nobody anything.",
@@ -398,8 +398,8 @@ const flow = {
       carries: "device_code, user_code, verification_uri",
       title: { en: "Entra answers with two codes: a long secret one and a short one for a human.", de: "Entra antwortet mit zwei Codes: einem langen geheimen und einem kurzen für einen Menschen." },
       detail: {
-        en: "The device_code stays on the device and is the pickup ticket for the tokens. The user_code is meant to be read and typed by a person, at the address in verification_uri. Both expire after 15 minutes.",
-        de: "Der device_code bleibt auf dem Gerät und ist der Abholschein für die Tokens. Der user_code ist dafür da, dass ein Mensch ihn liest und eintippt, unter der Adresse in verification_uri. Beide verfallen nach 15 Minuten.",
+        en: "The device_code is never shown: the device sends it only to Entra, as the pickup ticket for the tokens. The user_code is meant to be read and typed by a person, at the address in verification_uri. Both expire after 15 minutes.",
+        de: "Der device_code wird nie angezeigt: Das Gerät schickt ihn nur an Entra, als Abholschein für die Tokens. Der user_code ist dafür da, dass ein Mensch ihn liest und eintippt, unter der Adresse in verification_uri. Beide verfallen nach 15 Minuten.",
       },
       wire: response({
         status: "200 OK",
@@ -465,8 +465,8 @@ const flow = {
         carries: "user_code, verification_uri",
         title: { en: "The [[cli|CLI]] prints Entra's message: which address to open and which code to type.", de: "Das [[cli|CLI]] gibt die Meldung von Entra aus: welche Adresse zu öffnen und welcher Code einzugeben ist." },
         detail: {
-          en: "Only the user_code is shown. The device_code never leaves the [[cli|CLI]]. Mia reads the code from the terminal she is sitting at, so she knows exactly which sign-in it belongs to.",
-          de: "Nur der user_code wird angezeigt. Der device_code verlässt das [[cli|CLI]] nie. Mia liest den Code vom Terminal ab, vor dem sie sitzt, und weiss also genau, zu welcher Anmeldung er gehört.",
+          en: "Only the user_code is shown. The device_code is not: the [[cli|CLI]] sends it only to Entra's [[token-endpoint|token endpoint]], with every poll. Mia reads the code from the terminal she is sitting at, so she knows exactly which sign-in it belongs to.",
+          de: "Nur der user_code wird angezeigt. Der device_code nicht: Das [[cli|CLI]] schickt ihn nur an den [[token-endpoint|Token-Endpunkt]] von Entra, bei jeder Abfrage. Mia liest den Code vom Terminal ab, vor dem sie sitzt, und weiss also genau, zu welcher Anmeldung er gehört.",
         },
         wire: `$ ${CLI.command}\n${message}`,
         wireNote: { en: "What Mia sees in her terminal.", de: "Was Mia in ihrem Terminal sieht." },

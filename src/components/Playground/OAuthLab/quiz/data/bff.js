@@ -21,8 +21,8 @@ const QUIZ = {
     {
       "id": "L3",
       "text": {
-        "en": "Session cookie: __Host- prefix, Secure, HttpOnly, SameSite, Path, no Domain; what each attribute prevents.",
-        "de": "Session-Cookie: Präfix __Host-, Secure, HttpOnly, SameSite, Path, keine Domain; was jedes Attribut verhindert."
+        "en": "Session cookie: __Host-Http- prefix, Secure, HttpOnly, SameSite, Path, no Domain; what each attribute prevents.",
+        "de": "Session-Cookie: Präfix __Host-Http-, Secure, HttpOnly, SameSite, Path, keine Domain; was jedes Attribut verhindert."
       }
     },
     {
@@ -65,8 +65,8 @@ const QUIZ = {
         "de": "Ein BFF macht aus Token-Diebstahl ein Mitreiten auf der Session: XSS kann keine Tokens mehr wegtragen, nur noch über das BFF handeln, solange die Seite offen ist."
       },
       "deep": {
-        "en": "1. Steps 9–11: the BFF redeems the code with its client assertion and receives the tokens on the server. 2. Step 13: the browser receives only Set-Cookie __Host-session (HttpOnly), so document.cookie does not show it. 3. An attacker injects script into the expenses page: it finds no token in the page, and the BFF never hands one out. 4. The script can still call /api/… through the BFF, and the browser adds the cookie (step 14), so it reads or changes data as Mia while the page is open. 5. Trying a new sign-in of its own does not help the script either: the code would have to be redeemed with the BFF's private key, which never leaves the server.",
-        "de": "1. Schritte 9–11: Das BFF löst den Code mit seiner Client Assertion ein und erhält die Tokens auf dem Server. 2. Schritt 13: Der Browser erhält nur Set-Cookie __Host-session (HttpOnly), document.cookie zeigt es also nicht. 3. Ein Angreifer schleust Script in die Spesen-Seite: Es findet kein Token in der Seite, und das BFF gibt nie eines heraus. 4. Das Script kann aber /api/… über das BFF aufrufen, und der Browser fügt das Cookie an (Schritt 14); es liest oder ändert also Daten als Mia, solange die Seite offen ist. 5. Auch eine eigene neue Anmeldung hilft dem Script nicht: Der Code müsste mit dem privaten Schlüssel des BFF eingelöst werden, der den Server nie verlässt."
+        "en": "1. Steps 9–11: the BFF redeems the code with its client assertion and receives the tokens on the server. 2. Step 13: the browser receives only Set-Cookie __Host-Http-session (HttpOnly), so document.cookie does not show it. 3. An attacker injects script into the expenses page: it finds no token in the page, and the BFF never hands one out. 4. The script can still call /api/… through the BFF, and the browser adds the cookie (step 14), so it reads or changes data as Mia while the page is open. 5. Trying a new sign-in of its own does not help the script either: the code would have to be redeemed with the BFF's private key, which never leaves the server.",
+        "de": "1. Schritte 9–11: Das BFF löst den Code mit seiner Client Assertion ein und erhält die Tokens auf dem Server. 2. Schritt 13: Der Browser erhält nur Set-Cookie __Host-Http-session (HttpOnly), document.cookie zeigt es also nicht. 3. Ein Angreifer schleust Script in die Spesen-Seite: Es findet kein Token in der Seite, und das BFF gibt nie eines heraus. 4. Das Script kann aber /api/… über das BFF aufrufen, und der Browser fügt das Cookie an (Schritt 14); es liest oder ändert also Daten als Mia, solange die Seite offen ist. 5. Auch eine eigene neue Anmeldung hilft dem Script nicht: Der Code müsste mit dem privaten Schlüssel des BFF eingelöst werden, der den Server nie verlässt."
       },
       "lab": [
         {
@@ -117,8 +117,8 @@ const QUIZ = {
         "de": "Jedes Cookie-Attribut schliesst eine bestimmte Lücke"
       },
       "core": {
-        "en": "HttpOnly hides the cookie from scripts, injected ones included, but the browser still attaches it to the app's own requests, fetch() included; that is what makes the BFF work. Secure means the browser sends the cookie only over HTTPS; it does not encrypt the stored value, and it matters even if the server redirects every http:// request, because the browser decides which cookies to attach when it sends the request, before any redirect arrives. The __Host- prefix is enforced by the browser: the cookie must be Secure, have Path=/ and no Domain, otherwise it is not stored at all; that pins it to exactly this host, so no other subdomain can receive or overwrite it (session fixation). SameSite limits sending the cookie on requests other sites trigger; Lax still sends it on top-level navigations with safe methods such as a normal link, and subdomains of example.com count as the same site. The lab uses __Host- and SameSite=Lax; RFC 10017 goes further and recommends the newer prefix __Host-Http- and SameSite=Strict.",
-        "de": "HttpOnly verbirgt das Cookie vor Scripts, auch vor eingeschleusten, aber der Browser hängt es weiterhin an die eigenen Anfragen der App, auch an fetch(); genau darauf beruht das BFF. Secure heisst, der Browser schickt das Cookie nur über HTTPS; den gespeicherten Wert verschlüsselt es nicht, und es zählt auch, wenn der Server jede http://-Anfrage umleitet, weil der Browser beim Absenden der Anfrage entscheidet, welche Cookies mitgehen, bevor ein Redirect ankommt. Das Präfix __Host- setzt der Browser durch: Das Cookie muss Secure sein, Path=/ haben und keine Domain, sonst wird es gar nicht gespeichert; das bindet es an genau diesen Host, keine andere Subdomain kann es also erhalten oder überschreiben (Session Fixation). SameSite schränkt das Mitschicken bei Anfragen ein, die fremde Websites auslösen; Lax schickt es bei Seitenwechseln mit sicheren Methoden wie einem normalen Link weiterhin mit, und Subdomains von example.com gelten als dieselbe Website. Das Lab verwendet __Host- und SameSite=Lax; RFC 10017 geht weiter und empfiehlt das neuere Präfix __Host-Http- und SameSite=Strict."
+        "en": "HttpOnly hides the cookie from scripts, injected ones included, but the browser still attaches it to the app's own requests, fetch() included; that is what makes the BFF work. Secure means the browser sends the cookie only over HTTPS; it does not encrypt the stored value, and it matters even if the server redirects every http:// request, because the browser decides which cookies to attach when it sends the request, before any redirect arrives. The __Host-Http- prefix, like __Host-, is enforced by the browser: the cookie must be Secure, have Path=/ and no Domain, otherwise it is not stored at all; that pins it to exactly this host, so no other subdomain can receive or overwrite it (session fixation). SameSite limits sending the cookie on requests other sites trigger; Lax still sends it on top-level navigations with safe methods such as a normal link, and subdomains of example.com count as the same site. The lab follows RFC 10017: the prefix __Host-Http- (only the server may set the cookie) and SameSite=Strict.",
+        "de": "HttpOnly verbirgt das Cookie vor Scripts, auch vor eingeschleusten, aber der Browser hängt es weiterhin an die eigenen Anfragen der App, auch an fetch(); genau darauf beruht das BFF. Secure heisst, der Browser schickt das Cookie nur über HTTPS; den gespeicherten Wert verschlüsselt es nicht, und es zählt auch, wenn der Server jede http://-Anfrage umleitet, weil der Browser beim Absenden der Anfrage entscheidet, welche Cookies mitgehen, bevor ein Redirect ankommt. Das Präfix __Host-Http- setzt der Browser wie __Host- durch: Das Cookie muss Secure sein, Path=/ haben und keine Domain, sonst wird es gar nicht gespeichert; das bindet es an genau diesen Host, keine andere Subdomain kann es also erhalten oder überschreiben (Session Fixation). SameSite schränkt das Mitschicken bei Anfragen ein, die fremde Websites auslösen; Lax schickt es bei Seitenwechseln mit sicheren Methoden wie einem normalen Link weiterhin mit, und Subdomains von example.com gelten als dieselbe Website. Das Lab folgt RFC 10017: Präfix __Host-Http- (nur der Server darf das Cookie setzen) und SameSite=Strict."
       },
       "pitfalls": [
         {
@@ -126,17 +126,17 @@ const QUIZ = {
           "de": "\"Secure verschlüsselt den Wert\" oder \"HttpOnly hält das Cookie von fetch()-Aufrufen fern\": Secure schränkt nur den Transport ein, und HttpOnly verbirgt nur den Wert vor Scripts."
         },
         {
-          "en": "\"Domain=example.com just widens who receives it, or SameSite blocks the subdomain\": the browser rejects a __Host- cookie with Domain, and SameSite treats subdomains as the same site.",
-          "de": "\"Domain=example.com erweitert nur, wer es erhält, oder SameSite blockt die Subdomain\": Der Browser lehnt ein __Host--Cookie mit Domain ab, und SameSite behandelt Subdomains als dieselbe Website."
+          "en": "\"Domain=example.com just widens who receives it, or SameSite blocks the subdomain\": the browser rejects a __Host-Http- cookie with Domain, and SameSite treats subdomains as the same site.",
+          "de": "\"Domain=example.com erweitert nur, wer es erhält, oder SameSite blockt die Subdomain\": Der Browser lehnt ein __Host-Http--Cookie mit Domain ab, und SameSite behandelt Subdomains als dieselbe Website."
         }
       ],
       "takeaway": {
-        "en": "HttpOnly against reading by script, Secure against plain-text transport, __Host- against other subdomains, SameSite against cross-site requests; none of them stops the app's own requests from carrying the cookie.",
-        "de": "HttpOnly gegen Lesen durch Script, Secure gegen Klartext-Transport, __Host- gegen andere Subdomains, SameSite gegen Anfragen fremder Websites; keines hindert die eigenen Anfragen der App daran, das Cookie mitzunehmen."
+        "en": "HttpOnly against reading by script, Secure against plain-text transport, __Host-Http- against other subdomains and script, SameSite against cross-site requests; none of them stops the app's own requests from carrying the cookie.",
+        "de": "HttpOnly gegen Lesen durch Script, Secure gegen Klartext-Transport, __Host-Http- gegen andere Subdomains und Script, SameSite gegen Anfragen fremder Websites; keines hindert die eigenen Anfragen der App daran, das Cookie mitzunehmen."
       },
       "deep": {
-        "en": "Three tempting changes to `__Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax` (step 13): 1. Add Domain=example.com so reports.example.com can share the session: the browser refuses to store the cookie, the sign-in silently breaks; without the prefix every subdomain, including a forgotten one, would get the session. Sharing a session across apps needs a different design, for example each app signing in through Entra SSO. 2. Drop Secure \"because we redirect to https\": on café Wi-Fi an attacker makes Mia's browser load http://expenses.example.com/… (for example via an image) and reads the cookie from that plain-text request; HSTS additionally stops the browser from using http:// at all. Dropping Secure also kills the __Host- prefix. 3. Treat the session ID as harmless: it is a bearer credential for the BFF; whoever presents it acts as Mia.",
-        "de": "Drei verlockende Änderungen an `__Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax` (Schritt 13): 1. Domain=example.com ergänzen, damit reports.example.com die Session mitbenutzt: Der Browser speichert das Cookie nicht, die Anmeldung bricht stillschweigend; ohne Präfix bekäme jede Subdomain, auch eine vergessene, die Session. Eine gemeinsame Session über Apps braucht ein anderes Design, etwa dass sich jede App über Entra-SSO anmeldet. 2. Secure streichen, \"weil wir auf https umleiten\": Im WLAN eines Cafés lässt ein Angreifer Mias Browser http://expenses.example.com/… laden (etwa über ein Bild) und liest das Cookie aus dieser Klartext-Anfrage; HSTS verhindert zusätzlich, dass der Browser überhaupt http:// verwendet. Ohne Secure fällt auch das Präfix __Host- weg. 3. Die Session-ID für harmlos halten: Sie ist gegenüber dem BFF ein Inhaber-Nachweis; wer sie vorzeigt, handelt als Mia."
+        "en": "Three tempting changes to `__Host-Http-session=…; Path=/; Secure; HttpOnly; SameSite=Strict` (step 13): 1. Add Domain=example.com so reports.example.com can share the session: the browser refuses to store the cookie, the sign-in silently breaks; without the prefix every subdomain, including a forgotten one, would get the session. Sharing a session across apps needs a different design, for example each app signing in through Entra SSO. 2. Drop Secure \"because we redirect to https\": on café Wi-Fi an attacker makes Mia's browser load http://expenses.example.com/… (for example via an image) and reads the cookie from that plain-text request; HSTS additionally stops the browser from using http:// at all. Dropping Secure also kills the __Host-Http- prefix. 3. Treat the session ID as harmless: it is a bearer credential for the BFF; whoever presents it acts as Mia.",
+        "de": "Drei verlockende Änderungen an `__Host-Http-session=…; Path=/; Secure; HttpOnly; SameSite=Strict` (Schritt 13): 1. Domain=example.com ergänzen, damit reports.example.com die Session mitbenutzt: Der Browser speichert das Cookie nicht, die Anmeldung bricht stillschweigend; ohne Präfix bekäme jede Subdomain, auch eine vergessene, die Session. Eine gemeinsame Session über Apps braucht ein anderes Design, etwa dass sich jede App über Entra-SSO anmeldet. 2. Secure streichen, \"weil wir auf https umleiten\": Im WLAN eines Cafés lässt ein Angreifer Mias Browser http://expenses.example.com/… laden (etwa über ein Bild) und liest das Cookie aus dieser Klartext-Anfrage; HSTS verhindert zusätzlich, dass der Browser überhaupt http:// verwendet. Ohne Secure fällt auch das Präfix __Host-Http- weg. 3. Die Session-ID für harmlos halten: Sie ist gegenüber dem BFF ein Inhaber-Nachweis; wer sie vorzeigt, handelt als Mia."
       },
       "lab": [
         {
@@ -170,8 +170,8 @@ const QUIZ = {
         "de": "Cookies reisen von selbst, Bearer Tokens nicht; darum braucht eine Cookie-Session CSRF-Schutz: SameSite gegen fremde Websites, einen eigenen Header, der einen CORS-Preflight erzwingt, gegen alles andere, und keine Zustandsänderung per GET."
       },
       "deep": {
-        "en": "An old endpoint approves with GET /api/reports/4711/approve, and an attacker mails Mia a link to it: 1. Mia clicks; it is a top-level GET navigation, so SameSite=Lax sends the cookie. 2. A link cannot add X-CSRF, so the BFF rejects the request; this single check is all that stops it. 3. HTTP defines GET as safe (no state change); this endpoint breaks that, which is why Lax does not help. 4. Fix: make it a POST; then Lax keeps the cookie off cross-site requests and the header check is a second layer. 5. Variant: a page on a taken-over blog.example.com (same site) tries fetch() with X-CSRF; the browser sends a preflight first, the BFF refuses it, and nothing is sent.",
-        "de": "Ein alter Endpunkt gibt per GET /api/reports/4711/approve frei, und ein Angreifer schickt Mia per Mail einen Link darauf: 1. Mia klickt; es ist ein Seitenwechsel per GET, also schickt SameSite=Lax das Cookie mit. 2. Ein Link kann X-CSRF nicht anfügen, darum lehnt das BFF die Anfrage ab; diese eine Prüfung ist alles, was sie stoppt. 3. HTTP definiert GET als sicher (keine Zustandsänderung); dieser Endpunkt verletzt das, darum hilft Lax nicht. 4. Lösung: POST daraus machen; dann hält Lax das Cookie bei Anfragen fremder Websites zurück, und die Header-Prüfung ist eine zweite Schicht. 5. Variante: Eine Seite auf einem übernommenen blog.example.com (dieselbe Website) versucht fetch() mit X-CSRF; der Browser schickt zuerst einen Preflight, das BFF lehnt ab, und nichts wird gesendet."
+        "en": "An old endpoint approves with GET /api/reports/4711/approve, and an attacker mails Mia a link to it: 1. Mia clicks; with SameSite=Lax (the lab uses Strict) a top-level GET navigation carries the cookie. 2. A link cannot add X-CSRF, so the BFF rejects the request; this single check is all that stops it. 3. HTTP defines GET as safe (no state change); this endpoint breaks that, which is why Lax does not help. 4. Fix: make it a POST; then Lax keeps the cookie off cross-site requests and the header check is a second layer. 5. Variant: a page on a taken-over blog.example.com (same site) tries fetch() with X-CSRF; the browser sends a preflight first, the BFF refuses it, and nothing is sent.",
+        "de": "Ein alter Endpunkt gibt per GET /api/reports/4711/approve frei, und ein Angreifer schickt Mia per Mail einen Link darauf: 1. Mia klickt; mit SameSite=Lax (das Lab nutzt Strict) nimmt ein Seitenwechsel per GET das Cookie mit. 2. Ein Link kann X-CSRF nicht anfügen, darum lehnt das BFF die Anfrage ab; diese eine Prüfung ist alles, was sie stoppt. 3. HTTP definiert GET als sicher (keine Zustandsänderung); dieser Endpunkt verletzt das, darum hilft Lax nicht. 4. Lösung: POST daraus machen; dann hält Lax das Cookie bei Anfragen fremder Websites zurück, und die Header-Prüfung ist eine zweite Schicht. 5. Variante: Eine Seite auf einem übernommenen blog.example.com (dieselbe Website) versucht fetch() mit X-CSRF; der Browser schickt zuerst einen Preflight, das BFF lehnt ab, und nichts wird gesendet."
       },
       "lab": [
         {
@@ -422,8 +422,8 @@ const QUIZ = {
       "type": "multi",
       "kind": "reasoning",
       "prompt": {
-        "en": "The BFF sets `Set-Cookie: __Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax`. Which statements about these attributes are correct? Select all that apply.",
-        "de": "Das BFF setzt `Set-Cookie: __Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax`. Welche Aussagen zu diesen Attributen stimmen? Wähle alle zutreffenden."
+        "en": "The BFF sets `Set-Cookie: __Host-Http-session=…; Path=/; Secure; HttpOnly; SameSite=Strict`. Which statements about these attributes are correct? Select all that apply.",
+        "de": "Das BFF setzt `Set-Cookie: __Host-Http-session=…; Path=/; Secure; HttpOnly; SameSite=Strict`. Welche Aussagen zu diesen Attributen stimmen? Wähle alle zutreffenden."
       },
       "options": [
         {
@@ -459,26 +459,26 @@ const QUIZ = {
         {
           "key": "D",
           "text": {
-            "en": "__Host- prefix: the browser accepts the cookie only with Secure, Path=/ and no Domain, so another subdomain cannot set or overwrite it.",
-            "de": "Präfix __Host-: Der Browser nimmt das Cookie nur mit Secure, Path=/ und ohne Domain an, also kann keine andere Subdomain es setzen oder überschreiben."
+            "en": "__Host-Http- prefix: as with __Host-, the browser accepts the cookie only with Secure, Path=/ and no Domain, so no other subdomain can set or overwrite it.",
+            "de": "Präfix __Host-Http-: Wie bei __Host- nimmt der Browser das Cookie nur mit Secure, Path=/ und ohne Domain an, also kann keine andere Subdomain es setzen oder überschreiben."
           },
           "correct": true
         },
         {
           "key": "E",
           "text": {
-            "en": "SameSite=Lax: the cookie is never sent with any request that starts on another website, not even a normal link.",
-            "de": "SameSite=Lax: Das Cookie wird bei keiner Anfrage mitgeschickt, die auf einer anderen Website beginnt, auch nicht bei einem normalen Link."
+            "en": "SameSite=Strict: the cookie is never sent with a request started by another subdomain of example.com, such as promo.example.com.",
+            "de": "SameSite=Strict: Das Cookie wird nie bei einer Anfrage mitgeschickt, die eine andere Subdomain von example.com auslöst, etwa promo.example.com."
           },
           "whyNot": {
-            "en": "Lax still sends the cookie on top-level navigations with safe methods such as following a normal link; that is the difference from Strict.",
-            "de": "Lax schickt das Cookie bei Seitenwechseln mit sicheren Methoden weiterhin mit, etwa beim Folgen eines normalen Links; das ist der Unterschied zu Strict."
+            "en": "SameSite compares sites, not hosts: promo.example.com is the same site as expenses.example.com, so even Strict lets its requests carry the cookie. That is why the BFF also checks X-CSRF.",
+            "de": "SameSite vergleicht Websites, nicht Hosts: promo.example.com ist dieselbe Website wie expenses.example.com, also lässt selbst Strict deren Anfragen das Cookie mitnehmen. Darum prüft das BFF zusätzlich X-CSRF."
           }
         }
       ],
       "explanation": {
-        "en": "Each attribute closes one specific gap. HttpOnly hides the cookie from scripts (against theft by XSS), Secure keeps it off unencrypted connections, the __Host- prefix pins it to exactly this host (no Domain, Path=/, Secure), and SameSite limits sending it on requests other sites trigger. None of them changes the fact that the browser attaches the cookie to the app's own requests, JavaScript fetch() included; that is what makes the BFF work. RFC 10017 goes one step further than the lab: it recommends SameSite=Strict and the newer prefix __Host-Http-, which additionally proves the cookie was set by the server and not by script.",
-        "de": "Jedes Attribut schliesst eine bestimmte Lücke. HttpOnly verbirgt das Cookie vor Scripts (gegen Diebstahl per XSS), Secure hält es von unverschlüsselten Verbindungen fern, das Präfix __Host- bindet es an genau diesen Host (keine Domain, Path=/, Secure), und SameSite schränkt das Mitschicken bei Anfragen ein, die fremde Websites auslösen. Keines davon ändert, dass der Browser das Cookie an die eigenen Anfragen der App hängt, auch an fetch() aus JavaScript; genau darauf beruht das BFF. RFC 10017 geht einen Schritt weiter als das Lab: Es empfiehlt SameSite=Strict und das neuere Präfix __Host-Http-, das zusätzlich belegt, dass der Server und kein Script das Cookie gesetzt hat."
+        "en": "Each attribute closes one specific gap. HttpOnly hides the cookie from scripts (against theft by XSS), Secure keeps it off unencrypted connections, the __Host-Http- prefix pins it to exactly this host (no Domain, Path=/, Secure) and lets only the server set it, and SameSite limits sending it on requests other sites trigger. None of them changes the fact that the browser attaches the cookie to the app's own requests, JavaScript fetch() included; that is what makes the BFF work. The lab follows RFC 10017 §6.1.3.2 here, which recommends SameSite=Strict and the prefix __Host-Http- for a BFF.",
+        "de": "Jedes Attribut schliesst eine bestimmte Lücke. HttpOnly verbirgt das Cookie vor Scripts (gegen Diebstahl per XSS), Secure hält es von unverschlüsselten Verbindungen fern, das Präfix __Host-Http- bindet es an genau diesen Host (keine Domain, Path=/, Secure) und lässt es nur vom Server setzen, und SameSite schränkt das Mitschicken bei Anfragen ein, die fremde Websites auslösen. Keines davon ändert, dass der Browser das Cookie an die eigenen Anfragen der App hängt, auch an fetch() aus JavaScript; genau darauf beruht das BFF. Das Lab folgt hier RFC 10017 §6.1.3.2, das für ein BFF SameSite=Strict und das Präfix __Host-Http- empfiehlt."
       },
       "lab": [
         {
@@ -486,7 +486,7 @@ const QUIZ = {
           "step": 13
         }
       ],
-      "source": "RFC 10017 §6.1.3.2; RFC 6265bis, Cookie-Präfixe, HttpOnly, Secure, SameSite"
+      "source": "RFC 10017 §6.1.3.2, §6.1.3.3.1; RFC 6265bis, Cookie-Präfixe, HttpOnly, Secure, SameSite"
     },
     {
       "id": "BFF-05",
@@ -494,8 +494,8 @@ const QUIZ = {
       "type": "single",
       "kind": "scenario",
       "prompt": {
-        "en": "A second app, reports.example.com, should share Mia's session. A developer changes the BFF's cookie to `__Host-session=…; Domain=example.com; Path=/; Secure; HttpOnly; SameSite=Lax`. What happens?",
-        "de": "Eine zweite App, reports.example.com, soll Mias Session mitbenutzen. Eine Entwicklerin ändert das Cookie des BFF zu `__Host-session=…; Domain=example.com; Path=/; Secure; HttpOnly; SameSite=Lax`. Was passiert?"
+        "en": "A second app, reports.example.com, should share Mia's session. A developer changes the BFF's cookie to `__Host-Http-session=…; Domain=example.com; Path=/; Secure; HttpOnly; SameSite=Strict`. What happens?",
+        "de": "Eine zweite App, reports.example.com, soll Mias Session mitbenutzen. Eine Entwicklerin ändert das Cookie des BFF zu `__Host-Http-session=…; Domain=example.com; Path=/; Secure; HttpOnly; SameSite=Strict`. Was passiert?"
       },
       "options": [
         {
@@ -505,8 +505,8 @@ const QUIZ = {
             "de": "Es funktioniert wie gewünscht: Domain erweitert nur, welche Hosts das Cookie erhalten, und HttpOnly plus Secure schützen seinen Wert weiterhin."
           },
           "whyNot": {
-            "en": "the browser refuses a __Host- cookie with a Domain attribute, and widening the scope is exactly the risk the prefix prevents.",
-            "de": "Der Browser verweigert ein __Host--Cookie mit Domain-Attribut, und den Geltungsbereich zu erweitern ist genau das Risiko, das das Präfix verhindert."
+            "en": "the browser refuses a __Host-Http- cookie with a Domain attribute, and widening the scope is exactly the risk the prefix prevents.",
+            "de": "Der Browser verweigert ein __Host-Http--Cookie mit Domain-Attribut, und den Geltungsbereich zu erweitern ist genau das Risiko, das das Präfix verhindert."
           }
         },
         {
@@ -523,8 +523,8 @@ const QUIZ = {
         {
           "key": "C",
           "text": {
-            "en": "The browser rejects it, as __Host- forbids Domain; without the prefix every subdomain could receive and overwrite the session.",
-            "de": "Der Browser lehnt es ab, da __Host- eine Domain verbietet; ohne Präfix könnte jede Subdomain die Session erhalten und überschreiben."
+            "en": "The browser rejects it, as __Host-Http- forbids Domain; without the prefix every subdomain could receive and overwrite the session.",
+            "de": "Der Browser lehnt es ab, da __Host-Http- eine Domain verbietet; ohne Präfix könnte jede Subdomain die Session erhalten und überschreiben."
           },
           "correct": true
         },
@@ -541,8 +541,8 @@ const QUIZ = {
         }
       ],
       "explanation": {
-        "en": "The __Host- prefix is a promise the browser enforces: such a cookie must be Secure, have Path=/ and no Domain, otherwise it is not stored at all, so the sign-in would silently break. The deeper point is why the prefix exists: with Domain=example.com every subdomain, including a forgotten or taken-over one, would receive the session cookie and could also set its own value (session fixation). Sharing a session across apps needs a different design, for example each app signing in through Entra SSO.",
-        "de": "Das Präfix __Host- ist ein Versprechen, das der Browser durchsetzt: Ein solches Cookie muss Secure sein, Path=/ haben und keine Domain, sonst wird es gar nicht gespeichert, und die Anmeldung bricht stillschweigend. Wichtiger ist, warum es das Präfix gibt: Mit Domain=example.com erhielte jede Subdomain, auch eine vergessene oder übernommene, das Session-Cookie und könnte zudem einen eigenen Wert setzen (Session Fixation). Eine gemeinsame Session über mehrere Apps braucht ein anderes Design, etwa dass sich jede App über Entra-SSO anmeldet."
+        "en": "The __Host-Http- prefix, like __Host-, is a promise the browser enforces: such a cookie must be Secure, have Path=/ and no Domain, otherwise it is not stored at all, so the sign-in would silently break. The deeper point is why the prefix exists: with Domain=example.com every subdomain, including a forgotten or taken-over one, would receive the session cookie and could also set its own value (session fixation). Sharing a session across apps needs a different design, for example each app signing in through Entra SSO.",
+        "de": "Das Präfix __Host-Http- ist wie __Host- ein Versprechen, das der Browser durchsetzt: Ein solches Cookie muss Secure sein, Path=/ haben und keine Domain, sonst wird es gar nicht gespeichert, und die Anmeldung bricht stillschweigend. Wichtiger ist, warum es das Präfix gibt: Mit Domain=example.com erhielte jede Subdomain, auch eine vergessene oder übernommene, das Session-Cookie und könnte zudem einen eigenen Wert setzen (Session Fixation). Eine gemeinsame Session über mehrere Apps braucht ein anderes Design, etwa dass sich jede App über Entra-SSO anmeldet."
       },
       "lab": [
         {
@@ -628,7 +628,7 @@ const QUIZ = {
       "code": [
         {
           "lang": "text",
-          "text": "GET /api/reports HTTP/1.1\nHost: expenses.example.com\nCookie: __Host-session=Zq81…\nX-CSRF: 1"
+          "text": "GET /api/reports HTTP/1.1\nHost: expenses.example.com\nCookie: __Host-Http-session=Zq81…\nX-CSRF: 1"
         }
       ],
       "options": [
@@ -951,8 +951,8 @@ const QUIZ = {
       "type": "single",
       "kind": "scenario",
       "prompt": {
-        "en": "expenses.example.com answers every http:// request with a redirect to https://. A developer wants to drop Secure from the session cookie (and the __Host- prefix with it): \"No page is ever served over plain HTTP anyway.\" Mia works on café Wi-Fi, where an attacker can read and alter traffic. Why is Secure still needed?",
-        "de": "expenses.example.com beantwortet jede http://-Anfrage mit einem Redirect auf https://. Ein Entwickler will Secure beim Session-Cookie streichen (und damit auch das Präfix __Host-): \"Über reines HTTP wird ohnehin nie eine Seite ausgeliefert.\" Mia arbeitet im WLAN eines Cafés, wo ein Angreifer den Verkehr lesen und verändern kann. Warum braucht es Secure trotzdem?"
+        "en": "expenses.example.com answers every http:// request with a redirect to https://. A developer wants to drop Secure from the session cookie (and the __Host-Http- prefix with it): \"No page is ever served over plain HTTP anyway.\" Mia works on café Wi-Fi, where an attacker can read and alter traffic. Why is Secure still needed?",
+        "de": "expenses.example.com beantwortet jede http://-Anfrage mit einem Redirect auf https://. Ein Entwickler will Secure beim Session-Cookie streichen (und damit auch das Präfix __Host-Http-): \"Über reines HTTP wird ohnehin nie eine Seite ausgeliefert.\" Mia arbeitet im WLAN eines Cafés, wo ein Angreifer den Verkehr lesen und verändern kann. Warum braucht es Secure trotzdem?"
       },
       "options": [
         {
@@ -998,8 +998,8 @@ const QUIZ = {
         }
       ],
       "explanation": {
-        "en": "The redirect is the server's answer, but the browser decides which cookies to attach when it sends the request, before any answer exists. An attacker on the network can make Mia's browser load http://expenses.example.com/… (for example through an image in any unencrypted page) and read the session cookie from that plain-text request; the redirect comes too late. Secure keeps the cookie off every non-HTTPS request, and HSTS additionally stops the browser from using http:// for the host at all. Since __Host- requires Secure, dropping Secure also gives up the binding to exactly this host.",
-        "de": "Der Redirect ist die Antwort des Servers, aber welche Cookies mitgehen, entscheidet der Browser beim Absenden der Anfrage, bevor es eine Antwort gibt. Ein Angreifer im Netz kann Mias Browser http://expenses.example.com/… laden lassen (etwa über ein Bild in irgendeiner unverschlüsselten Seite) und das Session-Cookie aus dieser Klartext-Anfrage lesen; der Redirect kommt zu spät. Secure hält das Cookie von jeder Anfrage ohne HTTPS fern, und HSTS verhindert zusätzlich, dass der Browser für den Host überhaupt http:// verwendet. Weil __Host- Secure verlangt, gibt man mit Secure auch die Bindung an genau diesen Host auf."
+        "en": "The redirect is the server's answer, but the browser decides which cookies to attach when it sends the request, before any answer exists. An attacker on the network can make Mia's browser load http://expenses.example.com/… (for example through an image in any unencrypted page) and read the session cookie from that plain-text request; the redirect comes too late. Secure keeps the cookie off every non-HTTPS request, and HSTS additionally stops the browser from using http:// for the host at all. Since the prefix requires Secure, dropping Secure also gives up the binding to exactly this host.",
+        "de": "Der Redirect ist die Antwort des Servers, aber welche Cookies mitgehen, entscheidet der Browser beim Absenden der Anfrage, bevor es eine Antwort gibt. Ein Angreifer im Netz kann Mias Browser http://expenses.example.com/… laden lassen (etwa über ein Bild in irgendeiner unverschlüsselten Seite) und das Session-Cookie aus dieser Klartext-Anfrage lesen; der Redirect kommt zu spät. Secure hält das Cookie von jeder Anfrage ohne HTTPS fern, und HSTS verhindert zusätzlich, dass der Browser für den Host überhaupt http:// verwendet. Weil das Präfix Secure verlangt, gibt man mit Secure auch die Bindung an genau diesen Host auf."
       },
       "lab": [
         {
@@ -1015,8 +1015,8 @@ const QUIZ = {
       "type": "single",
       "kind": "scenario",
       "prompt": {
-        "en": "An old endpoint of the BFF approves a report with `GET /api/reports/4711/approve`. An attacker emails Mia a link to exactly this URL on expenses.example.com. The session cookie has SameSite=Lax. What happens when Mia clicks the link?",
-        "de": "Ein alter Endpunkt des BFF gibt einen Bericht mit `GET /api/reports/4711/approve` frei. Ein Angreifer schickt Mia per Mail einen Link auf genau diese URL auf expenses.example.com. Das Session-Cookie hat SameSite=Lax. Was passiert, wenn Mia auf den Link klickt?"
+        "en": "An old endpoint of the BFF approves a report with `GET /api/reports/4711/approve`. An attacker emails Mia a link to exactly this URL on expenses.example.com. Unlike in the lab, the session cookie has SameSite=Lax, as in many existing apps. What happens when Mia clicks the link?",
+        "de": "Ein alter Endpunkt des BFF gibt einen Bericht mit `GET /api/reports/4711/approve` frei. Ein Angreifer schickt Mia per Mail einen Link auf genau diese URL auf expenses.example.com. Anders als im Lab hat das Session-Cookie SameSite=Lax, wie in vielen bestehenden Apps. Was passiert, wenn Mia auf den Link klickt?"
       },
       "options": [
         {
@@ -1062,8 +1062,8 @@ const QUIZ = {
         }
       ],
       "explanation": {
-        "en": "Lax deliberately still sends the cookie on top-level navigations with safe methods such as GET, so that links from mail or other sites do not land Mia signed out. HTTP defines GET as safe (no state change); an endpoint that approves on GET breaks that assumption, and Lax then offers no protection at all. In the lab the BFF rejects /api calls without the X-CSRF header, and a link cannot add headers, so the click fails; but the endpoint then rests on a single check. As a POST, Lax keeps the cookie off cross-site requests and the header check becomes a second layer.",
-        "de": "Lax schickt das Cookie bei Seitenwechseln mit sicheren Methoden wie GET absichtlich weiterhin mit, damit Mia über Links aus Mails oder von anderen Websites nicht abgemeldet ankommt. HTTP definiert GET als sicher (keine Zustandsänderung); ein Endpunkt, der per GET freigibt, verletzt diese Annahme, und Lax schützt dann gar nicht. Im Lab lehnt das BFF /api-Aufrufe ohne den Header X-CSRF ab, und ein Link kann keine Header anfügen, der Klick scheitert also; der Endpunkt hängt dann aber an einer einzigen Prüfung. Als POST hält Lax das Cookie bei Anfragen von fremden Websites zurück, und die Header-Prüfung wird zur zweiten Schicht."
+        "en": "Lax deliberately still sends the cookie on top-level navigations with safe methods such as GET, so that links from mail or other sites do not land Mia signed out. HTTP defines GET as safe (no state change); an endpoint that approves on GET breaks that assumption, and Lax then offers no protection at all. The lab's BFF rejects /api calls without the X-CSRF header, and a link cannot add headers, so the click fails; but the endpoint then rests on a single check. As a POST, Lax keeps the cookie off cross-site requests and the header check becomes a second layer. With the lab's SameSite=Strict the click would arrive without the cookie at all.",
+        "de": "Lax schickt das Cookie bei Seitenwechseln mit sicheren Methoden wie GET absichtlich weiterhin mit, damit Mia über Links aus Mails oder von anderen Websites nicht abgemeldet ankommt. HTTP definiert GET als sicher (keine Zustandsänderung); ein Endpunkt, der per GET freigibt, verletzt diese Annahme, und Lax schützt dann gar nicht. Das BFF des Labs lehnt /api-Aufrufe ohne den Header X-CSRF ab, und ein Link kann keine Header anfügen, der Klick scheitert also; der Endpunkt hängt dann aber an einer einzigen Prüfung. Als POST hält Lax das Cookie bei Anfragen von fremden Websites zurück, und die Header-Prüfung wird zur zweiten Schicht. Mit SameSite=Strict wie im Lab käme der Klick gar ohne Cookie an."
       },
       "lab": [
         {
