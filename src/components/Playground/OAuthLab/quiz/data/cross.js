@@ -279,8 +279,8 @@ const QUIZ = {
         "de": "Logout hat drei Ebenen: die App-Sitzung beenden, die IdP-Sitzung per RP-Initiated Logout beenden, den Provider die anderen Apps benachrichtigen lassen (Back Channel ist der robuste Weg), und daran denken, dass Access Tokens bis exp weiterleben."
       },
       "deep": {
-        "en": "(1) Mia clicks \"Sign out\" in Example Expenses (BFF); the BFF deletes session 7f3a and sends Set-Cookie __Host-session with Max-Age=0. (2) She clicks \"Sign in\"; /login arrives without a cookie and is redirected to Entra's /authorize. (3) Entra still has Mia's session cookie, so it issues a new code at once, with no sign-in page; the BFF redeems it and opens session 91bc. No refresh token, no old code and no ignored cookie were involved. (4) A complete logout would also send the browser to Entra's end_session_endpoint with id_token_hint and a registered post_logout_redirect_uri, ending Entra's session. (5) If Example Corp runs three server-side apps on one OpenID Provider, the provider would then POST a logout token (iss, aud, iat, exp, jti, events, sub and/or sid, never nonce) to each app's back-channel logout URI, and each app validates it and ends the matching session.",
-        "de": "(1) Mia klickt in Example Expenses (BFF) auf \"Abmelden\"; das BFF löscht die Sitzung 7f3a und schickt Set-Cookie __Host-session mit Max-Age=0. (2) Sie klickt auf \"Anmelden\"; /login kommt ohne Cookie an und wird zu /authorize bei Entra umgeleitet. (3) Entra hat Mias Sitzungs-Cookie noch, also stellt es sofort einen neuen Code aus, ohne Anmeldeseite; das BFF löst ihn ein und öffnet die Sitzung 91bc. Weder ein Refresh Token noch ein alter Code noch ein ignoriertes Cookie waren beteiligt. (4) Ein vollständiger Logout schickte den Browser zusätzlich zum end_session_endpoint von Entra, mit id_token_hint und einer registrierten post_logout_redirect_uri, und beendete so die Sitzung bei Entra. (5) Betreibt Example Corp drei serverseitige Apps an einem OpenID Provider, schickte der Provider dann per POST ein Logout-Token (iss, aud, iat, exp, jti, events, sub und/oder sid, nie nonce) an die Back-Channel-Logout-URI jeder App, und jede App prüft es und beendet die passende Sitzung."
+        "en": "(1) Mia clicks \"Sign out\" in Example Expenses (BFF); the BFF deletes session 7f3a and sends Set-Cookie __Host-Http-session with Max-Age=0. (2) She clicks \"Sign in\"; /login arrives without a cookie and is redirected to Entra's /authorize. (3) Entra still has Mia's session cookie, so it issues a new code at once, with no sign-in page; the BFF redeems it and opens session 91bc. No refresh token, no old code and no ignored cookie were involved. (4) A complete logout would also send the browser to Entra's end_session_endpoint with id_token_hint and a registered post_logout_redirect_uri, ending Entra's session. (5) If Example Corp runs three server-side apps on one OpenID Provider, the provider would then POST a logout token (iss, aud, iat, exp, jti, events, sub and/or sid, never nonce) to each app's back-channel logout URI, and each app validates it and ends the matching session.",
+        "de": "(1) Mia klickt in Example Expenses (BFF) auf \"Abmelden\"; das BFF löscht die Sitzung 7f3a und schickt Set-Cookie __Host-Http-session mit Max-Age=0. (2) Sie klickt auf \"Anmelden\"; /login kommt ohne Cookie an und wird zu /authorize bei Entra umgeleitet. (3) Entra hat Mias Sitzungs-Cookie noch, also stellt es sofort einen neuen Code aus, ohne Anmeldeseite; das BFF löst ihn ein und öffnet die Sitzung 91bc. Weder ein Refresh Token noch ein alter Code noch ein ignoriertes Cookie waren beteiligt. (4) Ein vollständiger Logout schickte den Browser zusätzlich zum end_session_endpoint von Entra, mit id_token_hint und einer registrierten post_logout_redirect_uri, und beendete so die Sitzung bei Entra. (5) Betreibt Example Corp drei serverseitige Apps an einem OpenID Provider, schickte der Provider dann per POST ein Logout-Token (iss, aud, iat, exp, jti, events, sub und/oder sid, nie nonce) an die Back-Channel-Logout-URI jeder App, und jede App prüft es und beendet die passende Sitzung."
       },
       "lab": [
         {
@@ -1191,7 +1191,7 @@ const QUIZ = {
       "code": [
         {
           "lang": "text",
-          "text": "10:00:01 POST /logout          session 7f3a deleted; Set-Cookie: __Host-session=; Max-Age=0\n10:00:05 GET  /login           no session cookie → 302 https://login.microsoftonline.com/8f2c6d1e-…/oauth2/v2.0/authorize?…\n10:00:06 GET  /auth/callback   code=1.AXkAq9…(new), state ok → POST /token → 200\n10:00:06 new session 91bc for mia.keller@example.com"
+          "text": "10:00:01 POST /logout          session 7f3a deleted; Set-Cookie: __Host-Http-session=; Max-Age=0\n10:00:05 GET  /login           no session cookie → 302 https://login.microsoftonline.com/8f2c6d1e-…/oauth2/v2.0/authorize?…\n10:00:06 GET  /auth/callback   code=1.AXkAq9…(new), state ok → POST /token → 200\n10:00:06 new session 91bc for mia.keller@example.com"
         }
       ],
       "options": [
@@ -1209,8 +1209,8 @@ const QUIZ = {
         {
           "key": "B",
           "text": {
-            "en": "The browser ignored Max-Age=0 for the __Host- cookie and sent the old session cookie along with the login request.",
-            "de": "Der Browser hat Max-Age=0 beim __Host-Cookie ignoriert und das alte Sitzungs-Cookie mit dem Login-Request mitgeschickt."
+            "en": "The browser ignored Max-Age=0 for the __Host-Http- cookie and sent the old session cookie along with the login request.",
+            "de": "Der Browser hat Max-Age=0 beim __Host-Http--Cookie ignoriert und das alte Sitzungs-Cookie mit dem Login-Request mitgeschickt."
           },
           "whyNot": {
             "en": "Max-Age=0 deletes the cookie, and the log shows that /login arrived without one.",
@@ -1933,8 +1933,8 @@ const QUIZ = {
       "type": "single",
       "kind": "scenario",
       "prompt": {
-        "en": "The Example Expenses BFF on expenses.example.com sets its session cookie with SameSite=Lax. To simplify the frontend, the team drops the check of the X-CSRF header, arguing: \"Our CORS policy allows only https://expenses.example.com.\" An attacker takes over a forgotten subdomain, promo.example.com, and places a form there that POSTs to https://expenses.example.com/api/reports/42/approve; the endpoint needs no request body. Mia, signed in, opens that page. What happens?",
-        "de": "Das BFF von Example Expenses auf expenses.example.com setzt sein Sitzungs-Cookie mit SameSite=Lax. Um das Frontend zu vereinfachen, streicht das Team die Prüfung des Headers X-CSRF, mit der Begründung: \"Unsere CORS-Richtlinie erlaubt nur https://expenses.example.com.\" Ein Angreifer übernimmt eine vergessene Subdomain, promo.example.com, und legt dort ein Formular ab, das per POST an https://expenses.example.com/api/reports/42/approve schickt; der Endpunkt braucht keinen Request-Body. Mia ist angemeldet und öffnet diese Seite. Was passiert?"
+        "en": "The Example Expenses BFF on expenses.example.com sets its session cookie with SameSite=Strict. To simplify the frontend, the team drops the check of the X-CSRF header, arguing: \"Our CORS policy allows only https://expenses.example.com.\" An attacker takes over a forgotten subdomain, promo.example.com, and places a form there that POSTs to https://expenses.example.com/api/reports/42/approve; the endpoint needs no request body. Mia, signed in, opens that page. What happens?",
+        "de": "Das BFF von Example Expenses auf expenses.example.com setzt sein Sitzungs-Cookie mit SameSite=Strict. Um das Frontend zu vereinfachen, streicht das Team die Prüfung des Headers X-CSRF, mit der Begründung: \"Unsere CORS-Richtlinie erlaubt nur https://expenses.example.com.\" Ein Angreifer übernimmt eine vergessene Subdomain, promo.example.com, und legt dort ein Formular ab, das per POST an https://expenses.example.com/api/reports/42/approve schickt; der Endpunkt braucht keinen Request-Body. Mia ist angemeldet und öffnet diese Seite. Was passiert?"
       },
       "options": [
         {
@@ -1951,12 +1951,12 @@ const QUIZ = {
         {
           "key": "B",
           "text": {
-            "en": "SameSite=Lax keeps the cookie off, because the request comes from another origin, so the BFF sees an anonymous request.",
-            "de": "SameSite=Lax hält das Cookie zurück, weil die Anfrage von einem anderen Origin kommt, also sieht das BFF eine anonyme Anfrage."
+            "en": "SameSite=Strict keeps the cookie off, because the request comes from another origin, so the BFF sees an anonymous request.",
+            "de": "SameSite=Strict hält das Cookie zurück, weil die Anfrage von einem anderen Origin kommt, also sieht das BFF eine anonyme Anfrage."
           },
           "whyNot": {
-            "en": "Lax holds cookies back on cross-site POSTs; another origin on the same site still gets them attached.",
-            "de": "Lax hält Cookies bei Cross-Site-POSTs zurück; ein anderer Origin auf derselben Site bekommt sie trotzdem angehängt."
+            "en": "Strict holds cookies back on cross-site POSTs; another origin on the same site still gets them attached.",
+            "de": "Strict hält Cookies bei Cross-Site-POSTs zurück; ein anderer Origin auf derselben Site bekommt sie trotzdem angehängt."
           }
         },
         {
@@ -1980,8 +1980,8 @@ const QUIZ = {
         }
       ],
       "explanation": {
-        "en": "CORS governs whether script from another origin may read a response, and it adds a preflight only for requests a plain form could not send; a form POST is CORS-safelisted, so the browser sends it without asking and only withholds the answer. SameSite compares sites, not origins: promo.example.com and expenses.example.com share the registrable domain example.com, so even Lax attaches the cookie. RFC 10017 therefore requires a BFF to implement a proper CSRF defence and says it should require a custom request header such as X-CSRF on every request: a form cannot add one, and script from another origin could add one only after a preflight that the BFF refuses.",
-        "de": "CORS regelt, ob Script eines anderen Origins eine Antwort lesen darf, und schaltet einen Preflight nur vor Anfragen, die ein einfaches Formular nicht schicken könnte; ein Formular-POST ist CORS-safelisted, also schickt der Browser ihn ohne Nachfrage und hält nur die Antwort zurück. SameSite vergleicht Sites, nicht Origins: promo.example.com und expenses.example.com teilen die registrierbare Domain example.com, also hängt selbst Lax das Cookie an. RFC 10017 verlangt darum von einem BFF eine richtige CSRF-Abwehr und sagt, es soll bei jeder Anfrage einen eigenen Header wie X-CSRF verlangen: Ein Formular kann keinen anfügen, und Script eines anderen Origins könnte es nur nach einem Preflight, den das BFF ablehnt."
+        "en": "CORS governs whether script from another origin may read a response, and it adds a preflight only for requests a plain form could not send; a form POST is CORS-safelisted, so the browser sends it without asking and only withholds the answer. SameSite compares sites, not origins: promo.example.com and expenses.example.com share the registrable domain example.com, so even Strict attaches the cookie. RFC 10017 therefore requires a BFF to implement a proper CSRF defence and says it should require a custom request header such as X-CSRF on every request: a form cannot add one, and script from another origin could add one only after a preflight that the BFF refuses.",
+        "de": "CORS regelt, ob Script eines anderen Origins eine Antwort lesen darf, und schaltet einen Preflight nur vor Anfragen, die ein einfaches Formular nicht schicken könnte; ein Formular-POST ist CORS-safelisted, also schickt der Browser ihn ohne Nachfrage und hält nur die Antwort zurück. SameSite vergleicht Sites, nicht Origins: promo.example.com und expenses.example.com teilen die registrierbare Domain example.com, also hängt selbst Strict das Cookie an. RFC 10017 verlangt darum von einem BFF eine richtige CSRF-Abwehr und sagt, es soll bei jeder Anfrage einen eigenen Header wie X-CSRF verlangen: Ein Formular kann keinen anfügen, und Script eines anderen Origins könnte es nur nach einem Preflight, den das BFF ablehnt."
       },
       "lab": [
         {

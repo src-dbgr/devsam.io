@@ -436,7 +436,7 @@ const QUIZ = {
       "code": [
         {
           "lang": "http",
-          "text": "POST /8f2c6d1e-…/oauth2/v2.0/token\nHost: login.microsoftonline.com\nContent-Type: application/x-www-form-urlencoded\n\nclient_id=c1a5e7d2-93b4-4f61-8a0e-5d2c7b9f3e14\n&grant_type=authorization_code\n&code=1.AXkAHm0sj3pLD06cPSpbfh9sk…\n&redirect_uri=https%3A%2F%2Fexpenses.example.com%2Fauth%2Fcallback\n&code_verifier=q7Lm2TzX9vKd4RbW8nYc1HsF6jP0aEoU"
+          "text": "POST /8f2c6d1e-…/oauth2/v2.0/token\nHost: login.microsoftonline.com\nContent-Type: application/x-www-form-urlencoded\nOrigin: https://expenses.example.com\n\nclient_id=c1a5e7d2-93b4-4f61-8a0e-5d2c7b9f3e14\n&grant_type=authorization_code\n&code=1.AXkAHm0sj3pLD06cPSpbfh9sk…\n&redirect_uri=https%3A%2F%2Fexpenses.example.com%2Fauth%2Fcallback\n&code_verifier=q7Lm2TzX9vKd4RbW8nYc1HsF6jP0aEoU"
         }
       ],
       "options": [
