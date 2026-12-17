@@ -48,7 +48,7 @@ export function normalize(raw, today) {
   }
   const seen = {};
   for (const [id, date] of Object.entries(data.seen || {})) {
-    if (/^[A-Z]+-\d+$/.test(id) && validDate(date)) seen[id] = date;
+    if (/^[A-Z]+-\d+$/.test(id) && validDate(date)) seen[id] = date > today ? today : date;
   }
   return { v: VERSION, objectives, seen };
 }
@@ -73,25 +73,29 @@ export function applyRun(record, run, today) {
   const oldest = addDays(today, -SEEN_DAYS);
   const seen = {};
   for (const [id, date] of Object.entries(record.seen)) if (date >= oldest) seen[id] = date;
-  for (const e of run.log) if (e.kind === "question") seen[e.qid] = today;
+  for (const e of run.log) if (e.kind === "question" && !(seen[e.qid] > today)) seen[e.qid] = today;
   return { v: VERSION, objectives, seen };
 }
 
-// Objective ids of one quiz that are due today.
-export function dueObjectives(record, today, quizId) {
+// Objective ids of one quiz that are due today. With `known` (the quiz's objective ids),
+// entries for objectives the quiz no longer has are left out.
+export function dueObjectives(record, today, quizId, known) {
   if (!record) return [];
   return Object.entries(record.objectives)
     .filter(([key, e]) => key.startsWith(`${quizId}:`) && e.due <= today)
-    .map(([key]) => key.slice(quizId.length + 1));
+    .map(([key]) => key.slice(quizId.length + 1))
+    .filter((id) => !known || known.includes(id));
 }
 
-// Number of due objectives per quiz, for the line under the flow navigation.
-export function dueByQuiz(record, today) {
+// Number of due objectives per quiz, for the line under the flow navigation. With
+// `known` (quiz ids), quizzes that no longer exist are left out.
+export function dueByQuiz(record, today, known) {
   const out = {};
   if (!record) return out;
   for (const [key, e] of Object.entries(record.objectives)) {
     if (e.due > today) continue;
     const quizId = key.split(":")[0];
+    if (known && !known.includes(quizId)) continue;
     out[quizId] = (out[quizId] || 0) + 1;
   }
   return out;
@@ -101,7 +105,7 @@ export function dueByQuiz(record, today) {
 export function pickReview(quiz, record, today, rng) {
   const recent = addDays(today, -AVOID_RECENT_DAYS);
   const ids = [];
-  for (const objective of dueObjectives(record, today, quiz.id)) {
+  for (const objective of dueObjectives(record, today, quiz.id, quiz.objectives.map((o) => o.id))) {
     const pool = quiz.questions.filter((x) => x.objective === objective);
     if (!pool.length) continue;
     const fresh = pool.filter((x) => !(record.seen[x.id] && record.seen[x.id] > recent));

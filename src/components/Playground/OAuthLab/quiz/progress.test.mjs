@@ -1,5 +1,7 @@
 // Run with: npm run test:oauth-lab
 // The opt-in progress record (spaced repetition across visits) and its storage.
+// Dates are checked in the site's own time zone, where the UTC day differs after midnight.
+process.env.TZ = "Europe/Zurich";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -44,6 +46,8 @@ function fakeStorage({ fail = false } = {}) {
 
 test("local dates: built from the local calendar, days added across month ends and DST", () => {
   assert.equal(localDate(new Date(2026, 11, 17, 0, 30)), "2026-12-17", "just after local midnight is still today");
+  assert.notEqual(new Date(2026, 0, 15, 0, 30).toISOString().slice(0, 10), "2026-01-15", "the time zone is in effect");
+  assert.equal(localDate(new Date(2026, 0, 15, 0, 30)), "2026-01-15", "the local day, not the UTC day");
   assert.equal(localDate(new Date(2026, 11, 17, 23, 59)), "2026-12-17");
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
   assert.equal(addDays("2026-02-27", 3), "2026-03-02");
@@ -124,6 +128,8 @@ test("normalize: invalid or unknown records are null, bad entries dropped, far-f
   const rec = normalize(raw, today);
   assert.deepEqual(rec.objectives, { "bff:L1": { box: 3, due: "2026-12-20" }, "bff:L4": { box: 2, due: today }, "gone:L1": { box: 1, due: "2026-12-18" } });
   assert.deepEqual(rec.seen, { "BFF-01": "2026-12-16" });
+  const future = normalize(JSON.stringify({ v: 1, objectives: {}, seen: { "BFF-01": "2027-05-01" } }), today);
+  assert.deepEqual(future.seen, { "BFF-01": today }, "a seen date in the future (wrong clock) counts as today");
 });
 
 test("due objectives per quiz and overall", () => {
@@ -139,6 +145,10 @@ test("due objectives per quiz and overall", () => {
   assert.deepEqual(dueObjectives(rec, "2026-12-17", "bff"), ["L1"]);
   assert.deepEqual(dueByQuiz(rec, "2026-12-17"), { bff: 1, cross: 1 });
   assert.deepEqual(dueByQuiz(null, "2026-12-17"), {});
+  // Quizzes or objectives that no longer exist are kept in storage but never shown as due.
+  const stale = { ...rec, objectives: { ...rec.objectives, "gone:L1": { box: 1, due: "2026-12-01" } } };
+  assert.deepEqual(dueByQuiz(stale, "2026-12-17", ["bff", "cross"]), { bff: 1, cross: 1 });
+  assert.deepEqual(dueObjectives({ ...rec, objectives: { "bff:L9": { box: 1, due: "2026-12-01" }, "bff:L1": { box: 1, due: "2026-12-01" } } }, "2026-12-17", "bff", ["L1", "L2"]), ["L1"]);
 });
 
 test("review picks one question per due objective, preferring one not shown in the last 7 days", () => {
@@ -155,6 +165,8 @@ test("review picks one question per due objective, preferring one not shown in t
   for (let i = 0; i < 20; i++) assert.deepEqual(pickReview(quiz, rec, "2026-12-17", Math.random), ["BFF-02"]);
   const allSeen = { ...rec, seen: { "BFF-01": "2026-12-15", "BFF-02": "2026-12-16" } };
   assert.equal(pickReview(quiz, allSeen, "2026-12-17", Math.random).length, 1, "falls back to a seen one");
+  const gone = { ...rec, objectives: { "bff:L9": { box: 1, due: "2026-12-01" } } };
+  assert.deepEqual(pickReview(quiz, gone, "2026-12-17", Math.random), [], "an objective the quiz no longer has gives no question");
 });
 
 test("storage: off stores nothing; on writes only the one key; delete removes it", () => {

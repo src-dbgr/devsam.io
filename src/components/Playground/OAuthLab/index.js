@@ -6,6 +6,7 @@ import FlowPlayer from "./ui/FlowPlayer";
 import Quiz from "./ui/Quiz";
 import { KEY as PROGRESS_KEY, createStore } from "./quiz/storage";
 import { dueByQuiz, localDate } from "./quiz/progress";
+import { QUIZ_IDS } from "./quiz";
 import Overview from "./ui/Overview";
 import { GlossaryContext, Rich, plain } from "./ui/Popover";
 import { createSigningKey } from "./engine/crypto";
@@ -294,9 +295,11 @@ function Lab() {
     }
     return createStore(storage);
   }, []);
-  const [progress, setProgress] = useState({ available: false, record: null, saveFailed: false });
+  // available is null until storage was checked after mount (shown as the normal hint).
+  const [progress, setProgress] = useState({ available: null, record: null, saveFailed: false, enableFailed: false });
   useEffect(() => {
-    const sync = () => setProgress((p) => ({ ...p, available: store.available(), record: store.read(localDate()) }));
+    const sync = () =>
+      setProgress((p) => ({ ...p, available: store.available(), record: store.read(localDate()), saveFailed: false, enableFailed: false }));
     sync();
     const onStorage = (e) => {
       if (e.key === PROGRESS_KEY || e.key === null) sync();
@@ -307,10 +310,10 @@ function Lab() {
   const toggleProgress = (on) => {
     if (on) {
       const ok = store.enable();
-      setProgress((p) => ({ ...p, record: ok ? store.read(localDate()) : null, saveFailed: !ok }));
+      setProgress((p) => ({ ...p, record: ok ? store.read(localDate()) : null, saveFailed: false, enableFailed: !ok }));
     } else {
       store.disable();
-      setProgress((p) => ({ ...p, record: null, saveFailed: false }));
+      setProgress((p) => ({ ...p, record: null, saveFailed: false, enableFailed: false }));
     }
   };
   const deleteProgress = () => toggleProgress(false);
@@ -321,7 +324,7 @@ function Lab() {
     else setProgress((p) => ({ ...p, record: res.record, saveFailed: !res.ok }));
   };
   const progressProps = { ...progress, onToggle: toggleProgress, onDelete: deleteProgress };
-  const due = Object.entries(dueByQuiz(progress.record, localDate()));
+  const due = Object.entries(dueByQuiz(progress.record, localDate(), QUIZ_IDS));
   const [returnTo, setReturnTo] = useState(null);
   const runSetter = (id) => (run) => setQuizRuns((r) => ({ ...r, [id]: run }));
   const flowTitle = (id) => flowTitles.find((f) => f.id === id)?.title || id;
@@ -337,12 +340,12 @@ function Lab() {
     setState({ flowId: f.id, opts: { ...defaultsOf(f), ...(target.opts || {}) }, step: Math.max(0, target.step - 1) });
     requestAnimationFrame(() => document.getElementById("oauth-flow-title")?.scrollIntoView({ block: "start" }));
   };
+  // Lands on the quiz's heading; never on a button (the first one could delete progress).
   const goToQuiz = (id) => {
     if (id !== "cross" && id !== state.flowId) selectFlow(id);
     requestAnimationFrame(() => {
-      const el = document.getElementById(`quiz-${id}`);
-      el?.scrollIntoView({ block: "start" });
-      el?.querySelector("button")?.focus({ preventScroll: true });
+      document.getElementById(`quiz-${id}`)?.scrollIntoView({ block: "start" });
+      document.getElementById(`quiz-title-${id}`)?.focus({ preventScroll: true });
     });
   };
   const backToQuiz = () => {
@@ -352,8 +355,8 @@ function Lab() {
     requestAnimationFrame(() => {
       const el = document.getElementById(`quiz-${id}`);
       el?.scrollIntoView({ block: "start" });
-      // The current question, lesson or result heading; before a run, the start button.
-      const target = el?.querySelector('h3[tabindex="-1"]') || el?.querySelector("button");
+      // The current question, lesson or result heading; before a run, the quiz heading.
+      const target = el?.querySelector('h3[tabindex="-1"]') || document.getElementById(`quiz-title-${id}`);
       target?.focus({ preventScroll: true });
     });
   };
@@ -435,7 +438,7 @@ function Lab() {
           onRun={runSetter(flow.id)}
           flowTitle={flowTitle}
           onOpenLab={openInLab(flow.id)}
-          progress={progressProps}
+          memory={progressProps}
           onRunEnd={onRunEnd}
         />
       </GlossaryContext.Provider>
@@ -448,7 +451,7 @@ function Lab() {
         onRun={runSetter("cross")}
         flowTitle={flowTitle}
         onOpenLab={openInLab("cross")}
-        progress={progressProps}
+        memory={progressProps}
         onRunEnd={onRunEnd}
       />
 

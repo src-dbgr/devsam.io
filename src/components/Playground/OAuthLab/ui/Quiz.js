@@ -353,10 +353,10 @@ function Results({ run, quiz, locale, onRestart, onRetry, flowTitle, onOpenLab, 
 }
 
 // The notice, and the switch for remembering progress in this browser (off by default).
-function ProgressSwitch({ progress, onToggle, onDelete }) {
+function ProgressSwitch({ memory, onToggle, onDelete }) {
   const t = useT(MESSAGES);
   const id = useId();
-  const on = progress.record !== null;
+  const on = memory.record !== null;
   return (
     <div className={styles.quizProgressBox}>
       <p className={styles.quizNoticeText}>
@@ -366,7 +366,7 @@ function ProgressSwitch({ progress, onToggle, onDelete }) {
         </span>
       </p>
       <div className={styles.quizSwitchRow}>
-        <input id={id} type="checkbox" checked={on} disabled={!progress.available} onChange={(e) => onToggle(e.target.checked)} aria-describedby={`${id}-hint`} />
+        <input id={id} type="checkbox" checked={on} disabled={!memory.available} onChange={(e) => onToggle(e.target.checked)} aria-describedby={`${id}-hint`} />
         <label htmlFor={id}>{t("progressSwitch")}</label>
         {on && (
           <button type="button" className={styles.linkButton} onClick={onDelete}>
@@ -374,16 +374,19 @@ function ProgressSwitch({ progress, onToggle, onDelete }) {
           </button>
         )}
       </div>
-      <p id={`${id}-hint`} className={styles.quizMuted}>{t(progress.available ? "progressHint" : "progressBlocked")}</p>
-      {progress.saveFailed && <p className={styles.errorText}>{t("progressSaveFailed")}</p>}
+      <p id={`${id}-hint`} className={styles.quizMuted}>{t(memory.available === false ? "progressBlocked" : "progressHint")}</p>
+      <p role="status" className={styles.errorText}>
+        {memory.saveFailed ? t("progressSaveFailed") : memory.enableFailed ? t("progressEnableFailed") : ""}
+      </p>
     </div>
   );
 }
 
-// "Next review" for this quiz: the earliest due date of its objectives.
-function nextReview(record, quizId, today) {
-  if (!record) return null;
-  const dues = Object.entries(record.objectives).filter(([k]) => k.startsWith(`${quizId}:`)).map(([, e]) => e.due);
+// "Next review" for this quiz: the earliest due date of its (still existing) objectives.
+function nextReview(record, quiz, today) {
+  if (!record || !quiz) return null;
+  const known = quiz.objectives.map((o) => `${quiz.id}:${o.id}`);
+  const dues = Object.entries(record.objectives).filter(([k]) => known.includes(k)).map(([, e]) => e.due);
   if (!dues.length) return null;
   const first = dues.sort()[0];
   let days = 0;
@@ -391,7 +394,7 @@ function nextReview(record, quizId, today) {
   return { days, count: dues.filter((d) => d === first).length };
 }
 
-export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, lead, progress, onRunEnd }) {
+export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, lead, memory, onRunEnd }) {
   const t = useT(MESSAGES);
   const { locale } = useLocale();
   const [quiz, setQuiz] = useState(null);
@@ -431,11 +434,14 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
     setAnnounce("");
   };
   const today = localDate();
-  const due = progress.record ? dueObjectives(progress.record, today, quizId) : [];
-  const review = () => start(pickReview(quiz, progress.record, today, Math.random), "review");
-  const upcoming = nextReview(progress.record, quizId, today);
+  const due = memory.record && quiz ? dueObjectives(memory.record, today, quizId, quiz.objectives.map((o) => o.id)) : [];
+  const review = () => {
+    const ids = pickReview(quiz, memory.record, today, Math.random);
+    if (ids.length) start(ids, "review");
+  };
+  const upcoming = nextReview(memory.record, quiz, today);
   const whenText = upcoming && (upcoming.days <= 0 ? t("whenToday") : upcoming.days === 1 ? t("whenTomorrow") : t("whenDays", { n: upcoming.days }));
-  const reviewOffer = due.length > 0 && quiz && (
+  const reviewOffer = due.length > 0 && (
     <div className={styles.quizReviewOffer}>
       <p>{t(due.length === 1 ? "reviewDueOne" : "reviewDue", { n: due.length })}</p>
       <button type="button" className={`${styles.navButton} ${styles.navPrimary}`} onClick={review}>
@@ -525,12 +531,12 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
   return (
     <section className={`${styles.chapter} ${styles.quiz}`} aria-labelledby={`quiz-title-${quizId}`} id={`quiz-${quizId}`}>
       <div className={styles.chapterHeader}>
-        <h2 id={`quiz-title-${quizId}`} className={styles.chapterTitle}>{title}</h2>
+        <h2 id={`quiz-title-${quizId}`} className={styles.chapterTitle} tabIndex={-1}>{title}</h2>
       </div>
       {lead && <p className={styles.lead}>{lead}</p>}
-      <ProgressSwitch progress={progress} onToggle={progress.onToggle} onDelete={progress.onDelete} />
+      <ProgressSwitch memory={memory} onToggle={memory.onToggle} onDelete={memory.onDelete} />
       {body}
-      {run && done && upcoming && <p className={styles.quizNextReview}>{t("nextReview", { when: whenText, n: upcoming.count })}</p>}
+      {run && done && upcoming && <p className={styles.quizNextReview}>{t(upcoming.count === 1 ? "nextReviewOne" : "nextReview", { when: whenText, n: upcoming.count })}</p>}
       {run && done && reviewOffer}
       <p className={styles.srOnly} aria-live="polite">{announce}</p>
     </section>
