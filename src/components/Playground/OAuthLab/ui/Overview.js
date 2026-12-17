@@ -13,7 +13,7 @@ export default function Overview({ flows, onPick }) {
   const titleOf = (id) => flows.find((f) => f.id === id)?.title || id;
 
   return (
-    <details className={`${styles.chapter} ${styles.overviewChapter}`} open>
+    <details id="oauth-overview" className={`${styles.chapter} ${styles.overviewChapter}`} open>
       <summary className={styles.overviewSummary}>
         <h2 className={styles.overviewTitle}>
           <span className={styles.flowNo}>00</span> {plain(o.title)}

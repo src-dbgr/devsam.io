@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Info, Search } from "lucide-react";
+import { ArrowDown, Info, Search } from "lucide-react";
 import { LOCALES, LOCALE_NAMES, LocaleProvider, localize, useLocale, useT } from "../../../i18n";
 import FLOWS from "./flows";
 import FlowPlayer from "./ui/FlowPlayer";
+import Quiz from "./ui/Quiz";
 import Overview from "./ui/Overview";
 import { GlossaryContext, Rich, plain } from "./ui/Popover";
 import { createSigningKey } from "./engine/crypto";
@@ -277,6 +278,34 @@ function Lab() {
   const onOption = useCallback((id, v) => setState((s) => ({ ...s, opts: { ...s.opts, [id]: v }, step: 0 })), []);
   const onStep = useCallback((i) => setState((s) => ({ ...s, step: i })), []);
 
+  // Quiz runs per quiz, in memory only: a jump into the lab and back keeps the run.
+  const [quizRuns, setQuizRuns] = useState({});
+  const [returnTo, setReturnTo] = useState(null);
+  const runSetter = (id) => (run) => setQuizRuns((r) => ({ ...r, [id]: run }));
+  const flowTitle = (id) => flowTitles.find((f) => f.id === id)?.title || id;
+  const openInLab = (quizId) => (target) => {
+    setReturnTo(quizId);
+    if (target.overview) {
+      const overview = document.getElementById("oauth-overview");
+      if (overview) overview.open = true;
+      requestAnimationFrame(() => overview?.scrollIntoView({ block: "start" }));
+      return;
+    }
+    const f = FLOWS.find((x) => x.id === target.flow);
+    setState({ flowId: f.id, opts: { ...defaultsOf(f), ...(target.opts || {}) }, step: Math.max(0, target.step - 1) });
+    requestAnimationFrame(() => document.getElementById("oauth-flow-title")?.scrollIntoView({ block: "start" }));
+  };
+  const backToQuiz = () => {
+    const id = returnTo;
+    setReturnTo(null);
+    if (id !== "cross" && id !== state.flowId) selectFlow(id);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`quiz-${id}`);
+      el?.scrollIntoView({ block: "start" });
+      el?.querySelector("h3, h2")?.focus?.();
+    });
+  };
+
   return (
     <div className={`${styles.lab} ${wide ? styles.labWide : ""}`} lang={locale}>
       <div className={styles.labTop}>
@@ -331,7 +360,33 @@ function Lab() {
             />
           )}
         </section>
+
+        <Quiz
+          key={flow.id}
+          quizId={flow.id}
+          title={t("quizTitle")}
+          run={quizRuns[flow.id] || null}
+          onRun={runSetter(flow.id)}
+          flowTitle={flowTitle}
+          onOpenLab={openInLab(flow.id)}
+        />
       </GlossaryContext.Provider>
+
+      <Quiz
+        quizId="cross"
+        title={t("quizCrossTitle")}
+        lead={t("quizCrossLead")}
+        run={quizRuns.cross || null}
+        onRun={runSetter("cross")}
+        flowTitle={flowTitle}
+        onOpenLab={openInLab("cross")}
+      />
+
+      {returnTo && (
+        <button type="button" className={styles.backToQuiz} onClick={backToQuiz}>
+          <ArrowDown size={16} aria-hidden="true" /> {t("backToQuiz")}
+        </button>
+      )}
 
       <Glossary />
 
