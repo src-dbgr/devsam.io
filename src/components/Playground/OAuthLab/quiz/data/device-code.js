@@ -7,31 +7,36 @@ const QUIZ = {
     {
       "id": "L1",
       "text": {
-        "en": "When to use it: devices and CLIs without a usable browser or keyboard; sign-in on a second device."
+        "en": "When to use it: devices and CLIs without a usable browser or keyboard; sign-in on a second device.",
+        "de": "Wann einsetzen: Geräte und CLIs ohne brauchbaren Browser oder Tastatur; Anmeldung auf einem zweiten Gerät."
       }
     },
     {
       "id": "L2",
       "text": {
-        "en": "Mechanics: device_code vs. user_code, verification_uri, interval, expires_in; poll answers authorization_pending, slow_down, access_denied (Entra: authorization_declined), expired_token."
+        "en": "Mechanics: device_code vs. user_code, verification_uri, interval, expires_in; poll answers authorization_pending, slow_down, access_denied (Entra: authorization_declined), expired_token.",
+        "de": "Mechanik: device_code vs. user_code, verification_uri, interval, expires_in; Antworten beim Polling authorization_pending, slow_down, access_denied (Entra: authorization_declined), expired_token."
       }
     },
     {
       "id": "L3",
       "text": {
-        "en": "Who receives the tokens: the CLI that holds the device_code, not the phone."
+        "en": "Who receives the tokens: the CLI that holds the device_code, not the phone.",
+        "de": "Wer die Tokens erhält: das CLI, das den device_code hält, nicht das Handy."
       }
     },
     {
       "id": "L4",
       "text": {
-        "en": "Device code phishing and countermeasures (Conditional Access, confirmation page, training)."
+        "en": "Device code phishing and countermeasures (Conditional Access, confirmation page, training).",
+        "de": "Device-Code-Phishing und Gegenmassnahmen (Conditional Access, Bestätigungsseite, Schulung)."
       }
     },
     {
       "id": "L5",
       "text": {
-        "en": "Boundaries: auth code + PKCE with loopback redirect for CLIs that have a browser, no ROPC; the flow blocked by Conditional Access."
+        "en": "Boundaries: auth code + PKCE with loopback redirect for CLIs that have a browser, no ROPC; the flow blocked by Conditional Access.",
+        "de": "Abgrenzung: Auth Code + PKCE mit Loopback-Redirect für CLIs mit Browser, kein ROPC; der durch Conditional Access gesperrte Ablauf."
       }
     }
   ],
@@ -476,18 +481,20 @@ const QUIZ = {
         "en": "The codes must exist before anyone can type one, and Entra needs the user_code first to know which waiting flow the sign-in belongs to. Only after a successful sign-in does Entra mark the device_code as approved. The tokens then go out in answer to a poll: Entra never pushes them anywhere.",
         "de": "Die Codes müssen existieren, bevor jemand einen eintippen kann, und Entra braucht zuerst den user_code, um zu wissen, zu welchem wartenden Ablauf die Anmeldung gehört. Erst nach erfolgreicher Anmeldung markiert Entra den device_code als freigegeben. Die Tokens gehen dann als Antwort auf eine Abfrage hinaus: Entra schickt sie nie von sich aus irgendwohin."
       },
-      "whyNot": {
-        "en": [
-          "Signing in before entering the user_code is a common mix-up: without the code Entra cannot tie the sign-in to the CLI's flow.",
-          "Putting the tokens right after the approval as a separate \"Entra sends the tokens\" step forgets that the CLI must collect them with a poll.",
-          "Putting the approval before the sign-in would mean a code alone approves access; the approval is the result of the sign-in."
-        ],
-        "de": [
-          "Sich anzumelden, bevor der user_code eingegeben ist, ist eine häufige Verwechslung: Ohne Code kann Entra die Anmeldung nicht mit dem Ablauf des CLI verbinden.",
-          "Die Tokens gleich nach der Freigabe als eigenen Schritt \"Entra schickt die Tokens\" anzunehmen, übersieht, dass das CLI sie mit einer Abfrage abholen muss.",
-          "Die Freigabe vor der Anmeldung hiesse, dass ein Code allein Zugang gewährt; die Freigabe ist das Ergebnis der Anmeldung."
-        ]
-      },
+      "whyNot": [
+        {
+          "en": "Signing in before entering the user_code is a common mix-up: without the code Entra cannot tie the sign-in to the CLI's flow.",
+          "de": "Sich anzumelden, bevor der user_code eingegeben ist, ist eine häufige Verwechslung: Ohne Code kann Entra die Anmeldung nicht mit dem Ablauf des CLI verbinden."
+        },
+        {
+          "en": "Putting the tokens right after the approval as a separate \"Entra sends the tokens\" step forgets that the CLI must collect them with a poll.",
+          "de": "Die Tokens gleich nach der Freigabe als eigenen Schritt \"Entra schickt die Tokens\" anzunehmen, übersieht, dass das CLI sie mit einer Abfrage abholen muss."
+        },
+        {
+          "en": "Putting the approval before the sign-in would mean a code alone approves access; the approval is the result of the sign-in.",
+          "de": "Die Freigabe vor der Anmeldung hiesse, dass ein Code allein Zugang gewährt; die Freigabe ist das Ergebnis der Anmeldung."
+        }
+      ],
       "lab": [
         {
           "flow": "device-code",
@@ -1171,6 +1178,205 @@ const QUIZ = {
         }
       ],
       "source": "MS Learn: Invalid client error AADSTS7000218; MS Learn: Microsoft Entra error codes; MS Learn: OAuth 2.0 device authorization grant"
+    },
+    {
+      "id": "DC-15",
+      "objective": "L1",
+      "type": "single",
+      "kind": "scenario",
+      "prompt": {
+        "en": "The team behind a smart TV app for Example Corp's meeting rooms wants to avoid device code. Its idea: the TV shows a QR code with an /authorize URL (authorization code + PKCE) whose redirect URI is http://localhost:8400/callback, where the TV app listens. Mia scans it and signs in on her phone. Why does this not work, while device code would?",
+        "de": "Das Team einer Smart-TV-App für die Sitzungszimmer von Example Corp will Device Code vermeiden. Seine Idee: Der TV zeigt einen QR-Code mit einer /authorize-URL (Authorization Code + PKCE), deren Redirect-URI http://localhost:8400/callback ist, wo die TV-App lauscht. Mia scannt ihn und meldet sich auf dem Handy an. Warum funktioniert das nicht, Device Code aber schon?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "The TV is a public client, and a public client cannot redeem an authorization code without a secret, which a TV cannot keep.",
+            "de": "Der TV ist ein Public Client, und ein Public Client kann einen Authorization Code nicht ohne Secret einlösen, das ein TV nicht bewahren kann."
+          },
+          "whyNot": {
+            "en": "Public clients redeem codes without any secret (RFC 6749 §2.1, with PKCE); the problem is where the code lands, not who redeems it.",
+            "de": "Public Clients lösen Codes ohne jedes Secret ein (RFC 6749 §2.1, mit PKCE); das Problem ist, wo der Code landet, nicht wer ihn einlöst."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "The phone's browser follows the redirect to localhost, the phone itself; the code never reaches the TV, so it has nothing to redeem.",
+            "de": "Der Browser des Handys folgt dem Redirect zu localhost, zum Handy selbst; der Code erreicht den TV nie, darum hat er nichts einzulösen."
+          },
+          "correct": true
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "A QR code cannot carry the state and code_challenge parameters, so Entra rejects the request before Mia even sees the sign-in page.",
+            "de": "Ein QR-Code kann die Parameter state und code_challenge nicht transportieren, darum lehnt Entra die Anfrage ab, bevor Mia die Anmeldeseite sieht."
+          },
+          "whyNot": {
+            "en": "A QR code can hold any URL, including state and code_challenge; the authorization request itself would be fine.",
+            "de": "Ein QR-Code kann jede URL enthalten, auch state und code_challenge; die Autorisierungsanfrage selbst wäre in Ordnung."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "The authorization code flow makes Mia type her password on the device that started the flow, here the TV with only its remote control.",
+            "de": "Beim Authorization Code Flow muss Mia ihr Passwort auf dem Gerät eintippen, das den Ablauf gestartet hat, hier am TV mit der Fernbedienung."
+          },
+          "whyNot": {
+            "en": "Mia signs in in the browser that opens the URL, here on her phone; the TV never sees her password in either flow.",
+            "de": "Mia meldet sich in dem Browser an, der die URL öffnet, hier auf ihrem Handy; der TV sieht ihr Passwort in keinem der beiden Abläufe."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "A redirect is carried out by the browser that shows the sign-in, and here that is the phone's browser: http://localhost there means the phone, where nothing listens, so the code stays on the phone. A loopback redirect only works when the browser and the app run on the same device (RFC 8252). Device code is built for exactly this split: the TV never has to receive anything, it fetches the tokens itself by polling the token endpoint with its device_code. A QR code is fine in device code too: RFC 8628 lets the server return verification_uri_complete, which the device may show as a QR code.",
+        "de": "Einen Redirect führt der Browser aus, der die Anmeldung zeigt, und das ist hier der Browser des Handys: http://localhost heisst dort das Handy, wo nichts lauscht, also bleibt der Code auf dem Handy. Ein Loopback-Redirect funktioniert nur, wenn Browser und App auf demselben Gerät laufen (RFC 8252). Device Code ist genau für diese Trennung gebaut: Der TV muss nie etwas empfangen, er holt die Tokens selbst ab, indem er mit seinem device_code am Token-Endpunkt nachfragt. Ein QR-Code passt auch zu Device Code: RFC 8628 erlaubt dem Server, verification_uri_complete zurückzugeben, die das Gerät als QR-Code zeigen darf."
+      },
+      "lab": [
+        {
+          "flow": "device-code",
+          "step": 3
+        }
+      ],
+      "source": "RFC 8252 §7.3; RFC 8628 §1, §3.3.1; RFC 6749 §2.1"
+    },
+    {
+      "id": "DC-16",
+      "objective": "L3",
+      "type": "single",
+      "kind": "scenario",
+      "prompt": {
+        "en": "Mia runs `expenses login --use-device-code` on a server. The Expenses CLI keeps the device_code only in the memory of its process. When the code appears, she presses Ctrl+C by mistake, which ends the process. She still enters the code on her phone and completes the sign-in with MFA, then runs `expenses login --use-device-code` again. What happens?",
+        "de": "Mia startet auf einem Server `expenses login --use-device-code`. Das Expenses CLI hält den device_code nur im Arbeitsspeicher seines Prozesses. Als der Code erscheint, drückt sie aus Versehen Ctrl+C, was den Prozess beendet. Sie gibt den Code trotzdem auf dem Handy ein und schliesst die Anmeldung mit MFA ab, dann startet sie `expenses login --use-device-code` erneut. Was passiert?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "The new process is signed in at once: Entra has approved the sign-in for Mia and the Expenses CLI, so its first poll returns tokens.",
+            "de": "Der neue Prozess ist sofort angemeldet: Entra hat die Anmeldung für Mia und das Expenses CLI freigegeben, also liefert seine erste Abfrage Tokens."
+          },
+          "whyNot": {
+            "en": "A new /devicecode request creates new codes; an approval belongs to the device_code it was given for, not to the user and the app.",
+            "de": "Eine neue Anfrage an /devicecode erzeugt neue Codes; eine Freigabe gehört zum device_code, für den sie erteilt wurde, nicht zu Person und App."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "The new process is signed in at once: the phone received the tokens after MFA, and the CLI picks them up through Mia's Entra session.",
+            "de": "Der neue Prozess ist sofort angemeldet: Das Handy hat die Tokens nach MFA erhalten, und das CLI holt sie über Mias Entra-Sitzung ab."
+          },
+          "whyNot": {
+            "en": "The phone ends on a confirmation page and holds no token, and the CLI cannot read the phone's browser session.",
+            "de": "Das Handy endet auf einer Bestätigungsseite und hält kein Token, und das CLI kann die Browser-Sitzung des Handys nicht lesen."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Mia has to enter a new code: the new process gets a new device_code, and the approved one was known only to the ended process.",
+            "de": "Mia muss einen neuen Code eingeben: Der neue Prozess erhält einen neuen device_code, und den freigegebenen kannte nur der beendete Prozess."
+          },
+          "correct": true
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Mia has to enter a new code, because Entra had pushed the tokens to the first process right after MFA, and they ended with it.",
+            "de": "Mia muss einen neuen Code eingeben, weil Entra die Tokens gleich nach MFA an den ersten Prozess geschickt hatte und sie mit ihm endeten."
+          },
+          "whyNot": {
+            "en": "Entra never pushes tokens; they only come as the answer to a poll, and the first process had ended before it could poll again.",
+            "de": "Entra schickt nie von sich aus Tokens; sie kommen nur als Antwort auf eine Abfrage, und der erste Prozess war beendet, bevor er wieder nachfragen konnte."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Entra does not approve \"Mia on the Expenses CLI\" but one particular device_code, and it hands out tokens only to a token request that carries exactly that device_code. The only holder of the approved code was the ended process, so nobody ever polls with it; it expires unredeemed after expires_in. The new process starts a new device authorization request, receives a new pair of codes and polls with its own device_code, which is still pending until Mia enters the new user_code.",
+        "de": "Entra gibt nicht \"Mia im Expenses CLI\" frei, sondern einen bestimmten device_code, und Tokens gibt es nur auf eine Token-Anfrage hin, die genau diesen device_code enthält. Der einzige Besitzer des freigegebenen Codes war der beendete Prozess, also fragt niemand mehr damit nach; er läuft nach expires_in ungenutzt ab. Der neue Prozess stellt eine neue Device-Anfrage, erhält ein neues Paar Codes und fragt mit seinem eigenen device_code nach, der ausstehend bleibt, bis Mia den neuen user_code eingibt."
+      },
+      "lab": [
+        {
+          "flow": "device-code",
+          "step": 3
+        }
+      ],
+      "source": "RFC 8628 §3.2, §3.4, §3.5; MS Learn: OAuth 2.0 device authorization grant"
+    },
+    {
+      "id": "DC-17",
+      "objective": "L4",
+      "type": "single",
+      "kind": "scenario",
+      "prompt": {
+        "en": "After a training on device code phishing, Leo switches off \"Allow public client flows\" on the Expenses CLI's app registration, since nobody at Example Corp uses its device code sign-in any more. He reports: \"We are now protected against device code phishing.\" Is he right?",
+        "de": "Nach einer Schulung zu Device-Code-Phishing schaltet Leo in der App-Registrierung des Expenses CLI \"Allow public client flows\" aus, da bei Example Corp niemand mehr dessen Anmeldung per Device Code nutzt. Er meldet: \"Jetzt sind wir gegen Device-Code-Phishing geschützt.\" Hat er recht?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "No: an attacker can use another public client, such as Microsoft's Azure CLI; only blocking the flow for users covers every app.",
+            "de": "Nein: Ein Angreifer kann einen anderen Public Client nehmen, etwa die Azure CLI von Microsoft; nur eine Sperre für die Benutzer deckt alle Apps ab."
+          },
+          "correct": true
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "No: he must also switch the setting off in every other app registration of Example Corp; then no app is left for an attacker.",
+            "de": "Nein: Er muss die Einstellung auch in jeder anderen App-Registrierung von Example Corp ausschalten; dann bleibt einem Angreifer keine App."
+          },
+          "whyNot": {
+            "en": "Example Corp can only change its own registrations; Microsoft's public clients such as Azure CLI stay usable, and only a Conditional Access block for the users covers them.",
+            "de": "Example Corp kann nur die eigenen Registrierungen ändern; Public Clients von Microsoft wie die Azure CLI bleiben nutzbar, und nur eine Conditional-Access-Sperre für die Benutzer deckt sie ab."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Yes: tokens issued to other apps, such as Azure CLI, open nothing at Example Corp, so a phished code would bring the attacker nothing.",
+            "de": "Ja: Tokens für andere Apps, etwa die Azure CLI, öffnen bei Example Corp gar nichts, also brächte ein erschlichener Code dem Angreifer nichts."
+          },
+          "whyNot": {
+            "en": "A token for Azure CLI carries Mia's identity and reaches whatever she may do in Azure; the attacker does not need the Expenses API.",
+            "de": "Ein Token für die Azure CLI trägt Mias Identität und erreicht, was sie in Azure tun darf; der Angreifer braucht die Expenses API nicht."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Yes: Entra's code page only accepts codes for apps registered in the user's own tenant, and the CLI was the only such app there.",
+            "de": "Ja: Die Code-Seite von Entra nimmt nur Codes für Apps an, die im eigenen Tenant der Person registriert sind, und das CLI war dort die einzige solche App."
+          },
+          "whyNot": {
+            "en": "Multi-tenant apps and Microsoft's own apps can be used by users of any tenant; the code page names the app but does not limit it to the user's tenant.",
+            "de": "Multi-Tenant-Apps und Microsofts eigene Apps können Benutzer jedes Tenants verwenden; die Code-Seite nennt die App, beschränkt sie aber nicht auf den Tenant der Person."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "\"Allow public client flows\" is a property of one app registration: it stops device code for the Expenses CLI, but not for the many other public clients that Mia can sign in to. The attacker does not need Example Corp's app at all: Microsoft's own public clients, such as Azure CLI with `az login --use-device-code`, work for users of any tenant, and the phished token then acts as Mia for whatever that app may call, such as Azure Resource Manager. The control therefore has to sit on the user side: a Conditional Access policy with the condition \"Authentication flows\" that blocks device code for all users and resources, with exceptions only where it is needed.",
+        "de": "\"Allow public client flows\" ist eine Eigenschaft einer einzelnen App-Registrierung: Es stoppt Device Code für das Expenses CLI, aber nicht für die vielen anderen Public Clients, bei denen sich Mia anmelden kann. Der Angreifer braucht die App von Example Corp gar nicht: Microsofts eigene Public Clients, etwa die Azure CLI mit `az login --use-device-code`, funktionieren für Benutzer jedes Tenants, und das erschlichene Token handelt dann als Mia für alles, was diese App aufrufen darf, etwa Azure Resource Manager. Die Kontrolle muss darum bei den Benutzern ansetzen: eine Conditional-Access-Richtlinie mit der Bedingung \"Authentication flows\", die Device Code für alle Benutzer und Ressourcen sperrt, mit Ausnahmen nur dort, wo er nötig ist."
+      },
+      "lab": [
+        {
+          "flow": "device-code",
+          "step": 1,
+          "opts": {
+            "scenario": "phishing"
+          }
+        },
+        {
+          "flow": "device-code",
+          "step": 1
+        }
+      ],
+      "source": "RFC 8628 §5.4; MS Learn: Authentication flows as a condition in Conditional Access; MS Learn: Block authentication flows with Conditional Access policy; MS Learn: Sign in with the Azure CLI; MS Learn: Invalid client error AADSTS7000218"
     }
   ]
 };

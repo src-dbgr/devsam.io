@@ -1039,18 +1039,20 @@ const QUIZ = {
         "en": "PAR moves the authorization parameters out of the browser URL into a direct, authenticated request: the server knows which client asks for what before any user interaction, the browser can neither read nor alter the parameters, and URL length no longer matters. The browser carries only a reference (request_uri), which is short-lived and used once. The response is then handled as usual: first iss (against mix-up) and state, then the code redemption with PKCE.",
         "de": "PAR verlegt die Autorisierungsparameter aus der Browser-URL in eine direkte, authentisierte Anfrage: Der Server weiss vor jeder Benutzerinteraktion, welcher Client was verlangt, der Browser kann die Parameter weder lesen noch ändern, und die URL-Länge spielt keine Rolle mehr. Der Browser trägt nur eine Referenz (request_uri), die kurzlebig ist und nur einmal gilt. Die Antwort wird dann wie üblich behandelt: zuerst iss (gegen Mix-up) und state, dann die Code-Einlösung mit PKCE."
       },
-      "whyNot": {
-        "en": [
-          "3 before 1–2 – The request_uri only exists after the push; sending the full parameters to /authorize instead gives up what PAR adds.",
-          "1 after 4 – The server is meant to authenticate the client and validate the parameters before the user interacts; afterwards is too late.",
-          "5 before 4, or iss checked after redeeming – Checking iss only after the redemption is too late: the code may already have gone to the wrong token endpoint."
-        ],
-        "de": [
-          "3 vor 1–2 – Die request_uri gibt es erst nach dem Push; schickt man stattdessen alle Parameter an /authorize, verschenkt man, was PAR bringt.",
-          "1 nach 4 – Der Server soll den Client authentisieren und die Parameter prüfen, bevor die Person interagiert; danach ist es zu spät.",
-          "5 vor 4, oder iss erst nach dem Einlösen geprüft – iss erst nach der Einlösung zu prüfen, ist zu spät: Der Code kann dann schon beim falschen Token-Endpunkt gelandet sein."
-        ]
-      },
+      "whyNot": [
+        {
+          "en": "3 before 1–2 – The request_uri only exists after the push; sending the full parameters to /authorize instead gives up what PAR adds.",
+          "de": "3 vor 1–2 – Die request_uri gibt es erst nach dem Push; schickt man stattdessen alle Parameter an /authorize, verschenkt man, was PAR bringt."
+        },
+        {
+          "en": "1 after 4 – The server is meant to authenticate the client and validate the parameters before the user interacts; afterwards is too late.",
+          "de": "1 nach 4 – Der Server soll den Client authentisieren und die Parameter prüfen, bevor die Person interagiert; danach ist es zu spät."
+        },
+        {
+          "en": "5 before 4, or iss checked after redeeming – Checking iss only after the redemption is too late: the code may already have gone to the wrong token endpoint.",
+          "de": "5 vor 4, oder iss erst nach dem Einlösen geprüft – iss erst nach der Einlösung zu prüfen, ist zu spät: Der Code kann dann schon beim falschen Token-Endpunkt gelandet sein."
+        }
+      ],
       "lab": [],
       "source": "RFC 9126 §1, §2.1, §2.2, §4; RFC 9207 §2.4; RFC 7636 §4.5"
     },
@@ -1581,6 +1583,413 @@ const QUIZ = {
         }
       ],
       "source": "MS Learn: Auth code flow; RFC 9700 §2.1.2; RFC 10017 §6.3"
+    },
+    {
+      "id": "X-19",
+      "objective": "L1",
+      "type": "single",
+      "kind": "reasoning",
+      "prompt": {
+        "en": "Interview question: in the on-behalf-of flow the Expenses API receives Mia's token A from the SPA and then obtains token B to call Microsoft Graph for her. Which of the four OAuth roles does the Expenses API play?",
+        "de": "Interviewfrage: Im On-Behalf-Of-Ablauf erhält die Expenses API von der SPA Mias Token A und holt danach Token B, um für sie Microsoft Graph aufzurufen. Welche der vier OAuth-Rollen spielt die Expenses API?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Resource owner, because the expense data it holds belongs to it, and a client toward Microsoft Graph.",
+            "de": "Resource Owner, weil ihr die Spesendaten gehören, die sie hält, und Client gegenüber Microsoft Graph."
+          },
+          "whyNot": {
+            "en": "The resource owner is the entity that can grant access, here Mia; hosting data makes the API a resource server, not its owner.",
+            "de": "Resource Owner ist, wer den Zugriff gewähren kann, hier Mia; Daten zu beherbergen macht die API zum Resource Server, nicht zu ihrem Besitzer."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Resource server toward the SPA, which presents token A, and client toward Entra and Graph for token B.",
+            "de": "Resource Server gegenüber der SPA, die Token A vorlegt, und Client gegenüber Entra und Graph für Token B."
+          },
+          "correct": true
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Authorization server toward Graph, because it turns Mia's token A into a new token B for Microsoft Graph.",
+            "de": "Authorization Server gegenüber Graph, weil sie aus Mias Token A ein neues Token B für Microsoft Graph macht."
+          },
+          "whyNot": {
+            "en": "Only Entra issues and signs token B; the API asks for it with token A as assertion and its own client credential.",
+            "de": "Nur Entra stellt Token B aus und signiert es; die API verlangt es mit Token A als Assertion und ihrem eigenen Client-Nachweis."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Resource server only: Entra exchanges token A, calls Graph itself and hands the result to the API.",
+            "de": "Nur Resource Server: Entra tauscht Token A, ruft Graph selbst auf und gibt der API das Ergebnis."
+          },
+          "whyNot": {
+            "en": "Entra only issues token B; the API calls Graph with it itself.",
+            "de": "Entra stellt nur Token B aus; die API ruft Graph damit selbst auf."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "The roles of RFC 6749 describe positions in one exchange, not kinds of systems, so one component can hold two of them. Toward the SPA the Expenses API is the resource server: it hosts the protected resource and accepts token A, whose aud names it. Toward Graph it is a client: it authenticates itself at Entra's token endpoint, receives token B and presents it to Graph; Entra stays the authorization server, and Mia, who can grant access, stays the resource owner in both exchanges.",
+        "de": "Die Rollen aus RFC 6749 beschreiben Positionen in einem Austausch, nicht Arten von Systemen; eine Komponente kann also zwei davon innehaben. Gegenüber der SPA ist die Expenses API der Resource Server: Sie beherbergt die geschützte Ressource und nimmt Token A an, dessen aud sie nennt. Gegenüber Graph ist sie ein Client: Sie weist sich am Token-Endpunkt von Entra aus, erhält Token B und legt es Graph vor; Entra bleibt der Authorization Server, und Mia, die den Zugriff gewähren kann, bleibt in beiden Austauschen der Resource Owner."
+      },
+      "lab": [
+        {
+          "flow": "on-behalf-of",
+          "step": 1
+        },
+        {
+          "overview": true
+        }
+      ],
+      "source": "RFC 6749 §1.1; MS Learn: OBO flow"
+    },
+    {
+      "id": "X-20",
+      "objective": "L3",
+      "type": "single",
+      "kind": "diagnose",
+      "prompt": {
+        "en": "The Expenses API exposes the delegated scopes Expenses.Read and Expenses.ReadWrite. For POST /reports/42/approve it requires Expenses.ReadWrite and, in addition, looks up in its own database whether the user may approve; Mia is listed as an approver. The SPA sends the request with the token below. How should the API answer?",
+        "de": "Die Expenses API bietet die delegierten Scopes Expenses.Read und Expenses.ReadWrite an. Für POST /reports/42/approve verlangt sie Expenses.ReadWrite und schaut zusätzlich in ihrer eigenen Datenbank nach, ob die Person freigeben darf; Mia ist dort als Freigeberin eingetragen. Die SPA schickt die Anfrage mit dem Token unten. Wie soll die API antworten?"
+      },
+      "code": [
+        {
+          "lang": "text",
+          "text": "POST /reports/42/approve   Authorization: Bearer <token>\n\ntoken payload (excerpt):\n{ \"aud\": \"a9e3b4c6-1d2f-4a7e-b8c9-0e1f2a3b4c5d\",   // Expenses API\n  \"iss\": \"https://login.microsoftonline.com/8f2c6d1e-…/v2.0\",\n  \"azp\": \"c1a5e7d2-…\",                              // Expenses SPA\n  \"scp\": \"Expenses.Read\",\n  \"oid\": \"3d7e1a9c-…\", \"tid\": \"8f2c6d1e-…\" }        // Mia, Example Corp"
+        }
+      ],
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Allow it: Mia may approve, and scp only restricts tokens that an app obtained for itself, with no user signed in.",
+            "de": "Zulassen: Mia darf freigeben, und scp beschränkt nur Tokens, die eine App für sich selbst erhalten hat, ohne angemeldete Person."
+          },
+          "whyNot": {
+            "en": "Microsoft names scp as the check of the app that acts for a user; app-only tokens carry no scp at all and are checked through roles.",
+            "de": "Microsoft nennt scp als Prüfung der App, die für eine Person handelt; App-Tokens enthalten gar kein scp und werden über roles geprüft."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Allow it: Expenses.Read was granted by admin consent for the whole tenant, which extends it to write access as well.",
+            "de": "Zulassen: Expenses.Read wurde per Admin Consent für den ganzen Tenant erteilt, was es auch auf Schreibzugriff ausdehnt."
+          },
+          "whyNot": {
+            "en": "Consent decides who agrees to a permission, not how far it reaches; a read permission stays read-only.",
+            "de": "Der Consent entscheidet, wer einer Berechtigung zustimmt, nicht wie weit sie reicht; eine Leseberechtigung bleibt eine Leseberechtigung."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "401 invalid_token: the token is not valid for this API, because its aud would have to name the scope the endpoint requires.",
+            "de": "401 invalid_token: Das Token gilt nicht für diese API, weil sein aud den Scope nennen müsste, den der Endpunkt verlangt."
+          },
+          "whyNot": {
+            "en": "aud names the API (its client ID), not a scope; this token is for the right API but lacks the permission.",
+            "de": "aud nennt die API (ihre Client-ID), keinen Scope; dieses Token ist für die richtige API, aber ohne die nötige Berechtigung."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "403 insufficient_scope: Mia may approve, but the SPA holds no permission to write for her and needs Expenses.ReadWrite.",
+            "de": "403 insufficient_scope: Mia darf freigeben, aber die SPA darf nicht für sie schreiben und braucht Expenses.ReadWrite."
+          },
+          "correct": true
+        }
+      ],
+      "explanation": {
+        "en": "A delegated token carries two answers: scp says what this app may do for the user, and the user's own rights say what the user may do; the API needs both, so the effective access is the overlap. Here Mia may approve, but the SPA was only given read access for her, so the API must refuse. The token itself is valid (signature, iss and aud fit), so the right answer is not 401 invalid_token but 403 with error=\"insufficient_scope\" (RFC 6750); the SPA then requests a token with Expenses.ReadWrite, after consent where needed.",
+        "de": "Ein delegiertes Token trägt zwei Antworten: scp sagt, was diese App für die Person tun darf, und die eigenen Rechte der Person sagen, was die Person darf; die API braucht beides, wirksam ist also die Schnittmenge. Hier darf Mia freigeben, aber die SPA hat für sie nur Lesezugriff erhalten, also muss die API ablehnen. Das Token selbst ist gültig (Signatur, iss und aud passen), richtig ist also nicht 401 invalid_token, sondern 403 mit error=\"insufficient_scope\" (RFC 6750); die SPA verlangt dann ein Token mit Expenses.ReadWrite, wo nötig nach einem Consent."
+      },
+      "lab": [
+        {
+          "flow": "auth-code-pkce",
+          "step": 16
+        },
+        {
+          "flow": "on-behalf-of",
+          "step": 6
+        }
+      ],
+      "source": "RFC 6750 §3.1; MS Learn: Secure applications and APIs by validating claims; MS Learn: Permissions and consent overview"
+    },
+    {
+      "id": "X-21",
+      "objective": "L4",
+      "type": "single",
+      "kind": "reasoning",
+      "prompt": {
+        "en": "The Example Expenses SPA, a public client, uses DPoP (RFC 9449) with an authorization server that supports it; its private key is a non-extractable key in the browser. A bug makes the SPA's error reporting send its refresh token to a third-party logging service, where an attacker copies it. Can the attacker redeem the copy at the token endpoint?",
+        "de": "Die SPA von Example Expenses, ein Public Client, verwendet DPoP (RFC 9449) mit einem Authorization Server, der es unterstützt; ihr Private Key ist ein nicht exportierbarer Schlüssel im Browser. Wegen eines Fehlers schickt die Fehlermeldefunktion der SPA ihr Refresh Token an einen fremden Logging-Dienst, wo ein Angreifer es kopiert. Kann der Angreifer die Kopie am Token-Endpunkt einlösen?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "No: for a public client the server binds the refresh token to the DPoP key, and redeeming it needs a proof signed with that key.",
+            "de": "Nein: Beim Public Client bindet der Server das Refresh Token an den DPoP-Schlüssel; Einlösen braucht einen Proof mit diesem Schlüssel."
+          },
+          "correct": true
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Yes: DPoP only protects calls to resource servers; at the token endpoint a public client's refresh token needs just its client_id.",
+            "de": "Ja: DPoP schützt nur Aufrufe an Resource Server; am Token-Endpunkt braucht das Refresh Token eines Public Clients nur dessen client_id."
+          },
+          "whyNot": {
+            "en": "The token endpoint is where DPoP starts: the client sends a proof there, and the server records the key binding for the refresh token as well.",
+            "de": "Am Token-Endpunkt beginnt DPoP: Der Client schickt dort einen Proof, und der Server hält die Bindung an den Schlüssel auch für das Refresh Token fest."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "No: DPoP encrypts the refresh token with the SPA's public key, so the copy in the log cannot be read or used by anyone else.",
+            "de": "Nein: DPoP verschlüsselt das Refresh Token mit dem Public Key der SPA, darum kann niemand sonst die Kopie im Log lesen oder benutzen."
+          },
+          "whyNot": {
+            "en": "DPoP signs proofs and encrypts nothing; the binding is the key the server records for the token.",
+            "de": "DPoP signiert Proofs und verschlüsselt nichts; die Bindung ist der Schlüssel, den der Server für das Token festhält."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Yes, once: DPoP makes refresh tokens single-use, so the SPA's next refresh fails, which reveals the theft afterwards.",
+            "de": "Ja, einmal: DPoP macht Refresh Tokens zu Einmal-Tokens, darum scheitert die nächste Erneuerung der SPA, was den Diebstahl nachträglich zeigt."
+          },
+          "whyNot": {
+            "en": "Single use is refresh token rotation, a separate mechanism (RFC 9700); DPoP makes the copy unusable without the key, not single-use.",
+            "de": "Einmalige Verwendung ist Refresh-Token-Rotation, ein eigener Mechanismus (RFC 9700); DPoP macht die Kopie ohne Schlüssel unbrauchbar, nicht einmalig."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "RFC 9449 binds more than access tokens: when a public client obtains a refresh token with a DPoP proof, the server must bind the refresh token to that key, and every redemption needs a proof made with the same key. That closes the gap a public client otherwise has, since it redeems refresh tokens with nothing but its client_id; RFC 9700 requires refresh tokens of public clients to be sender-constrained or rotated. A confidential client's refresh tokens are bound through its client authentication instead. The limit is the same as for access tokens: script injected into the running SPA can have the browser sign proofs and use the token while the page is open.",
+        "de": "RFC 9449 bindet mehr als Access Tokens: Erhält ein Public Client ein Refresh Token mit einem DPoP-Proof, muss der Server das Refresh Token an diesen Schlüssel binden, und jedes Einlösen braucht einen Proof mit demselben Schlüssel. Das schliesst die Lücke, die ein Public Client sonst hat, denn er löst Refresh Tokens mit nichts als seiner client_id ein; RFC 9700 verlangt, dass Refresh Tokens von Public Clients sender-gebunden sind oder rotiert werden. Bei einem Confidential Client bindet stattdessen seine Client-Authentisierung die Refresh Tokens. Die Grenze ist dieselbe wie bei Access Tokens: Script, das in die laufende SPA eingeschleust wurde, kann den Browser Proofs signieren lassen und das Token benutzen, solange die Seite offen ist."
+      },
+      "lab": [
+        {
+          "flow": "refresh-token",
+          "step": 1
+        }
+      ],
+      "source": "RFC 9449 §1, §5, §11.4; RFC 9700 §2.2.2, §4.14.2; RFC 6749 §6"
+    },
+    {
+      "id": "X-22",
+      "objective": "L6",
+      "type": "single",
+      "kind": "read",
+      "prompt": {
+        "en": "Example Corp's travel app, a server-side web app that keeps its sessions on the server, has registered a back-channel logout URI with an OpenID Provider that supports back-channel logout. After Mia signs out at the provider from another app, the provider sends the request below. Signature, iss, aud, iat and exp check out. What must the travel app do?",
+        "de": "Die Reise-App von Example Corp, eine serverseitige Web-App, die ihre Sitzungen auf dem Server hält, hat bei einem OpenID Provider, der Back-Channel Logout unterstützt, eine Back-Channel-Logout-URI registriert. Nachdem sich Mia aus einer anderen App heraus beim Provider abgemeldet hat, schickt der Provider die Anfrage unten. Signatur, iss, aud, iat und exp stimmen. Was muss die Reise-App tun?"
+      },
+      "code": [
+        {
+          "lang": "http",
+          "text": "POST /backchannel-logout HTTP/1.1\nHost: travel.example.com\nContent-Type: application/x-www-form-urlencoded\n\nlogout_token=eyJhbGciOiJSUzI1NiIs…\n\nlogout token, payload (decoded):\n{ \"iss\": \"https://op.example.com\", \"aud\": \"travel-app\",\n  \"iat\": 1797500000, \"exp\": 1797500120, \"jti\": \"bWJq\",\n  \"sid\": \"08a5019c-17e1-4977-8f42-65a12843ea02\",\n  \"events\": { \"http://schemas.openid.net/event/backchannel-logout\": {} } }"
+        }
+      ],
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Answer with Set-Cookie: session=; Max-Age=0, so that Mia's browser deletes the travel app's session cookie.",
+            "de": "Mit Set-Cookie: session=; Max-Age=0 antworten, damit Mias Browser das Sitzungs-Cookie der Reise-App löscht."
+          },
+          "whyNot": {
+            "en": "The response goes to the provider, not to Mia's browser; a Set-Cookie in it deletes nothing.",
+            "de": "Die Antwort geht an den Provider, nicht an Mias Browser; ein Set-Cookie darin löscht nichts."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Reject the token with 400: it has neither sub nor nonce, so it cannot be matched to the ID token of a sign-in.",
+            "de": "Das Token mit 400 ablehnen: Es hat weder sub noch nonce, also lässt es sich keinem ID-Token einer Anmeldung zuordnen."
+          },
+          "whyNot": {
+            "en": "A logout token needs sub or sid, not both, and must never contain a nonce; this one is valid.",
+            "de": "Ein Logout-Token braucht sub oder sid, nicht beides, und darf nie eine nonce enthalten; dieses ist gültig."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "End its server-side session for this sid, then answer 200 OK; Mia's cookie then points to nothing.",
+            "de": "Ihre Sitzung zu dieser sid auf dem Server beenden, dann mit 200 OK antworten; Mias Cookie zeigt dann ins Leere."
+          },
+          "correct": true
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Answer with a 302 to the provider's end_session_endpoint, so that Mia's session at the provider ends as well.",
+            "de": "Mit einem 302 zum end_session_endpoint des Providers antworten, damit auch Mias Sitzung beim Provider endet."
+          },
+          "whyNot": {
+            "en": "No browser follows this response, and the provider has already ended its own session before it notifies the apps.",
+            "de": "Dieser Antwort folgt kein Browser, und der Provider hat seine eigene Sitzung schon beendet, bevor er die Apps benachrichtigt."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "In back-channel logout the provider talks to the app's server directly; Mia's browser is not involved, so neither cookies nor redirects in the response can reach it. The app validates the logout token (signature, iss, aud, iat, exp, an events member for back-channel logout, sub or sid, and no nonce), ends the sessions it holds for that sid, and answers 200 OK (providers should also accept 204). This is why the mechanism suits apps with server-side sessions: the app ends the session on its own side, and the cookie still in Mia's browser then refers to nothing.",
+        "de": "Beim Back-Channel Logout spricht der Provider direkt mit dem Server der App; Mias Browser ist nicht beteiligt, also können ihn weder Cookies noch Redirects in der Antwort erreichen. Die App prüft das Logout-Token (Signatur, iss, aud, iat, exp, ein events-Eintrag für Back-Channel Logout, sub oder sid und keine nonce), beendet die Sitzungen, die sie zu dieser sid hält, und antwortet mit 200 OK (Provider sollen auch 204 annehmen). Darum passt der Mechanismus zu Apps mit Sitzungen auf dem Server: Die App beendet die Sitzung auf ihrer eigenen Seite, und das Cookie, das noch in Mias Browser liegt, verweist dann auf nichts."
+      },
+      "lab": [
+        {
+          "flow": "bff",
+          "step": 12
+        }
+      ],
+      "source": "OIDC Back-Channel Logout 1.0 §1, §2.4–§2.8"
+    },
+    {
+      "id": "X-23",
+      "objective": "L7",
+      "type": "single",
+      "kind": "contrast",
+      "prompt": {
+        "en": "Example Corp wants its GitHub deploy without any app registration. Leo proposes a user-assigned managed identity id-expenses-deploy with a federated credential for the repository's main branch; the workflow runs on GitHub-hosted runners. Mia objects: \"A managed identity only works on Azure compute, and a GitHub runner is not Azure compute.\" Who is right?",
+        "de": "Example Corp will sein GitHub-Deploy ganz ohne App-Registrierung. Leo schlägt eine User-assigned Managed Identity id-expenses-deploy mit einem Federated Credential für den Branch main des Repositorys vor; der Workflow läuft auf von GitHub gehosteten Runnern. Mia wendet ein: \"Eine Managed Identity funktioniert nur auf Azure-Compute, und ein GitHub-Runner ist kein Azure-Compute.\" Wer hat recht?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Mia: a managed identity gets tokens only through a local endpoint of an Azure resource, which a GitHub runner does not have.",
+            "de": "Mia: Eine Managed Identity erhält Tokens nur über einen lokalen Endpunkt einer Azure-Ressource, den ein GitHub-Runner nicht hat."
+          },
+          "whyNot": {
+            "en": "That describes the identity's own credential on Azure compute; federation is a second way in that does not use it.",
+            "de": "Das beschreibt den eigenen Nachweis der Identität auf Azure-Compute; Federation ist ein zweiter Zugang, der ihn nicht verwendet."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Mia: a managed identity can trust GitHub only together with a client secret, which then has to be kept in GitHub after all.",
+            "de": "Mia: Eine Managed Identity kann GitHub nur zusammen mit einem Client Secret vertrauen, das dann doch in GitHub liegen muss."
+          },
+          "whyNot": {
+            "en": "A managed identity has no secret that could be stored anywhere; with federation, GitHub's token is the only proof.",
+            "de": "Eine Managed Identity hat kein Secret, das man irgendwo ablegen könnte; mit Federation ist das Token von GitHub der einzige Nachweis."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Leo, but only if the job runs on a self-hosted runner on an Azure VM to which the identity is assigned as well.",
+            "de": "Leo, aber nur, wenn der Job auf einem selbst gehosteten Runner auf einer Azure-VM läuft, der die Identität ebenfalls zugewiesen ist."
+          },
+          "whyNot": {
+            "en": "A self-hosted runner on such a VM could use the assigned identity directly, but federation does not need that; GitHub-hosted runners work.",
+            "de": "Ein selbst gehosteter Runner auf einer solchen VM könnte die zugewiesene Identität direkt nutzen, aber Federation braucht das nicht; von GitHub gehostete Runner funktionieren."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Leo: the runner shows GitHub's token to Entra, which checks the identity's federated credential; no Azure compute is needed.",
+            "de": "Leo: Der Runner legt Entra das GitHub-Token vor, Entra prüft den Federated Credential der Identität; Azure-Compute braucht es nicht."
+          },
+          "correct": true
+        }
+      ],
+      "explanation": {
+        "en": "A user-assigned managed identity can be used in two ways. On Azure compute that it is assigned to, code fetches tokens from a local endpoint of the platform, and Azure manages the credential; that path does need Azure compute. Like an app registration, the identity can also carry federated credentials: the external workload presents its identity provider's token, Entra checks issuer, subject and audience and issues a token for the identity, wherever the workload runs. Microsoft lists GitHub Actions with a user-assigned managed identity as a supported scenario, and in neither case is there a secret to store.",
+        "de": "Eine User-assigned Managed Identity lässt sich auf zwei Wegen nutzen. Auf Azure-Compute, dem sie zugewiesen ist, holt der Code Tokens von einem lokalen Endpunkt der Plattform, und Azure verwaltet den Nachweis; dieser Weg braucht tatsächlich Azure-Compute. Wie eine App-Registrierung kann die Identität aber auch Federated Credentials tragen: Die externe Workload legt das Token ihres Identity Providers vor, Entra prüft Issuer, Subject und Audience und stellt ein Token für die Identität aus, egal wo die Workload läuft. Microsoft führt GitHub Actions mit einer User-assigned Managed Identity als unterstütztes Szenario auf, und in keinem der beiden Fälle gibt es ein Secret zu verwahren."
+      },
+      "lab": [
+        {
+          "flow": "workload-federation",
+          "step": 4
+        },
+        {
+          "flow": "client-credentials",
+          "step": 1
+        }
+      ],
+      "source": "MS Learn: Workload identity federation; MS Learn: Configure a user-assigned managed identity to trust an external identity provider; MS Learn: Managed identities for Azure resources"
+    },
+    {
+      "id": "X-24",
+      "objective": "L8",
+      "type": "single",
+      "kind": "scenario",
+      "prompt": {
+        "en": "The Example Expenses BFF on expenses.example.com sets its session cookie with SameSite=Lax. To simplify the frontend, the team drops the check of the X-CSRF header, arguing: \"Our CORS policy allows only https://expenses.example.com.\" An attacker takes over a forgotten subdomain, promo.example.com, and places a form there that POSTs to https://expenses.example.com/api/reports/42/approve; the endpoint needs no request body. Mia, signed in, opens that page. What happens?",
+        "de": "Das BFF von Example Expenses auf expenses.example.com setzt sein Sitzungs-Cookie mit SameSite=Lax. Um das Frontend zu vereinfachen, streicht das Team die Prüfung des Headers X-CSRF, mit der Begründung: \"Unsere CORS-Richtlinie erlaubt nur https://expenses.example.com.\" Ein Angreifer übernimmt eine vergessene Subdomain, promo.example.com, und legt dort ein Formular ab, das per POST an https://expenses.example.com/api/reports/42/approve schickt; der Endpunkt braucht keinen Request-Body. Mia ist angemeldet und öffnet diese Seite. Was passiert?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "The browser first sends a preflight, the BFF refuses the foreign origin, and so the POST itself is never sent to the BFF at all.",
+            "de": "Der Browser schickt zuerst einen Preflight, das BFF lehnt den fremden Origin ab, und so wird der POST selbst gar nie an das BFF gesendet."
+          },
+          "whyNot": {
+            "en": "Preflights are only for requests a form could not send, such as ones with custom headers or a JSON body; a form POST goes out directly.",
+            "de": "Preflights gibt es nur für Anfragen, die ein Formular nicht schicken könnte, etwa mit eigenen Headern oder JSON-Body; ein Formular-POST geht direkt hinaus."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "SameSite=Lax keeps the cookie off, because the request comes from another origin, so the BFF sees an anonymous request.",
+            "de": "SameSite=Lax hält das Cookie zurück, weil die Anfrage von einem anderen Origin kommt, also sieht das BFF eine anonyme Anfrage."
+          },
+          "whyNot": {
+            "en": "Lax holds cookies back on cross-site POSTs; another origin on the same site still gets them attached.",
+            "de": "Lax hält Cookies bei Cross-Site-POSTs zurück; ein anderer Origin auf derselben Site bekommt sie trotzdem angehängt."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "The POST is sent with Mia's cookie and approves the report: the page is same-site, and CORS only hides the answer from it.",
+            "de": "Der POST geht mit Mias Cookie hinaus und gibt die Spesen frei: Die Seite ist same-site, und CORS verbirgt ihr nur die Antwort."
+          },
+          "correct": true
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "The page cannot read the HttpOnly cookie and so cannot attach it; the BFF receives the request without a session.",
+            "de": "Die Seite kann das HttpOnly-Cookie nicht lesen und darum nicht anhängen; das BFF erhält die Anfrage ohne Sitzung."
+          },
+          "whyNot": {
+            "en": "The browser attaches cookies by itself; the attacker's page never needs to read them.",
+            "de": "Der Browser hängt Cookies selbst an; die Seite des Angreifers muss sie nie lesen."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "CORS governs whether script from another origin may read a response, and it adds a preflight only for requests a plain form could not send; a form POST is CORS-safelisted, so the browser sends it without asking and only withholds the answer. SameSite compares sites, not origins: promo.example.com and expenses.example.com share the registrable domain example.com, so even Lax attaches the cookie. RFC 10017 therefore requires a BFF to implement a proper CSRF defence and says it should require a custom request header such as X-CSRF on every request: a form cannot add one, and script from another origin could add one only after a preflight that the BFF refuses.",
+        "de": "CORS regelt, ob Script eines anderen Origins eine Antwort lesen darf, und schaltet einen Preflight nur vor Anfragen, die ein einfaches Formular nicht schicken könnte; ein Formular-POST ist CORS-safelisted, also schickt der Browser ihn ohne Nachfrage und hält nur die Antwort zurück. SameSite vergleicht Sites, nicht Origins: promo.example.com und expenses.example.com teilen die registrierbare Domain example.com, also hängt selbst Lax das Cookie an. RFC 10017 verlangt darum von einem BFF eine richtige CSRF-Abwehr und sagt, es soll bei jeder Anfrage einen eigenen Header wie X-CSRF verlangen: Ein Formular kann keinen anfügen, und Script eines anderen Origins könnte es nur nach einem Preflight, den das BFF ablehnt."
+      },
+      "lab": [
+        {
+          "flow": "bff",
+          "step": 13
+        }
+      ],
+      "source": "RFC 10017 §6.1.3.3, §6.1.3.3.1, §6.1.3.3.2; WHATWG Fetch"
     }
   ]
 };

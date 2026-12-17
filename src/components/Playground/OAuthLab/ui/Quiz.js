@@ -115,16 +115,29 @@ function Lesson({ lesson, deep, objective, onContinue, flowTitle, onOpenLab, hea
   );
 }
 
-function Question({ run, item, question, locale, onAnswer, onNext, flowTitle, onOpenLab, headingRef, isLast }) {
+function Question({ run, item, question, locale, onAnswer, onNext, flowTitle, onOpenLab, headingRef, isLast, onAnnounce }) {
   const t = useT(MESSAGES);
   const q = useMemo(() => localize(question, locale), [question, locale]);
   const perm = run.shuffle[question.id];
   const fb = run.feedback;
   const [choice, setChoice] = useState(() => (question.type === "order" ? perm : question.type === "multi" ? [] : null));
   const feedbackRef = useRef(null);
+  // Only a new answer moves the focus to the verdict, not a remount that shows an
+  // earlier one (switching flows and back).
+  const fbAtMount = useRef(fb);
   useEffect(() => {
-    if (fb) feedbackRef.current?.focus();
+    if (fb && fb !== fbAtMount.current) feedbackRef.current?.focus();
   }, [fb]);
+  // After a move, the moved item's button keeps the focus (or its other button at the
+  // ends of the list), and the new position is announced.
+  const orderRef = useRef(null);
+  const [moved, setMoved] = useState(null);
+  useEffect(() => {
+    if (!moved || !orderRef.current) return;
+    const buttons = [...orderRef.current.querySelectorAll(`[data-item="${moved.idx}"] button`)];
+    const target = buttons.find((b) => b.dataset.dir === moved.dir && !b.disabled) || buttons.find((b) => !b.disabled);
+    target?.focus();
+  }, [moved]);
   const { done, total } = progress(run);
 
   // Shown letter per original key.
@@ -139,6 +152,8 @@ function Question({ run, item, question, locale, onAnswer, onNext, flowTitle, on
     const next = [...choice];
     [next[from], next[to]] = [next[to], next[from]];
     setChoice(next);
+    setMoved({ idx: choice[from], dir: to < from ? "up" : "down" });
+    onAnnounce(t("quizMoved", { n: to + 1 }));
   };
 
   return (
@@ -153,18 +168,18 @@ function Question({ run, item, question, locale, onAnswer, onNext, flowTitle, on
       {question.type === "order" ? (
         <>
           <p className={styles.quizHint}>{t("quizOrderHint")}</p>
-          <ol className={styles.quizOrder}>
+          <ol className={styles.quizOrder} ref={orderRef}>
             {response.map((idx, pos) => {
               const ok = fb && idx === pos;
               return (
-                <li key={idx} className={fb ? (ok ? styles.quizRight : styles.quizWrongItem) : undefined}>
+                <li key={idx} data-item={idx} className={fb ? (ok ? styles.quizRight : styles.quizWrongItem) : undefined}>
                   <span className={styles.quizOrderText}><QText text={q.items[idx]} /></span>
                   {!fb && (
                     <span className={styles.quizOrderButtons}>
-                      <button type="button" className={styles.quizIconButton} onClick={() => move(pos, pos - 1)} disabled={pos === 0} aria-label={t("quizMoveUp", { n: pos + 1 })}>
+                      <button type="button" className={styles.quizIconButton} data-dir="up" onClick={() => move(pos, pos - 1)} disabled={pos === 0} aria-label={t("quizMoveUp", { n: pos + 1 })}>
                         <ArrowUp size={16} aria-hidden="true" />
                       </button>
-                      <button type="button" className={styles.quizIconButton} onClick={() => move(pos, pos + 1)} disabled={pos === response.length - 1} aria-label={t("quizMoveDown", { n: pos + 1 })}>
+                      <button type="button" className={styles.quizIconButton} data-dir="down" onClick={() => move(pos, pos + 1)} disabled={pos === response.length - 1} aria-label={t("quizMoveDown", { n: pos + 1 })}>
                         <ArrowDown size={16} aria-hidden="true" />
                       </button>
                     </span>
@@ -226,7 +241,7 @@ function Question({ run, item, question, locale, onAnswer, onNext, flowTitle, on
             </>
           )}
           <Paragraphs text={relabel(q.explanation, letterOf)} />
-          {question.type === "order" && !fb.correct && q.whyNot?.length > 0 && (
+          {question.type === "order" && !fb.correct && q.whyNot.length > 0 && (
             <>
               <p className={styles.quizLabel}>{t("quizOrderMistakes")}</p>
               <ul>{q.whyNot.map((w) => <li key={w}><QText text={w} /></li>)}</ul>
@@ -256,15 +271,19 @@ function Results({ run, quiz, locale, onRestart, onRetry, flowTitle, onOpenLab, 
   const STATUS = { correct: ["statusCorrect", CircleCheck, styles.ok], madeUp: ["statusMadeUp", RotateCcw, styles.ok], open: ["statusOpen", CircleX, styles.bad] };
   const wrongFirst = Object.entries(run.first).filter(([, ok]) => !ok).map(([id]) => id);
 
-  const answerText = (question, response) => {
-    if (question.type === "order") return response.map((i) => `${i + 1}`).join(" → ");
-    const keys = Array.isArray(response) ? response : [response];
-    return keys.map((k) => lq.questions.find((x) => x.id === question.id).options.find((o) => o.key === k)?.text).join(" · ");
-  };
-  const rightText = (question) => {
+  // Letters as shown in this run, so "(B)" in an explanation matches what the user saw.
+  const lettersOf = (question) =>
+    question.type === "order" ? {} : Object.fromEntries(run.shuffle[question.id].map((i, pos) => [question.options[i].key, LETTERS[pos]]));
+  const answerText = (question, response, letters) => {
     const lqq = lq.questions.find((x) => x.id === question.id);
-    if (question.type === "order") return lqq.items.map((it, i) => `${i + 1}. ${it}`).join(" ");
-    return lqq.options.filter((o) => o.correct).map((o) => o.text).join(" · ");
+    if (question.type === "order") return response.map((i) => lqq.items[i]).join(" → ");
+    const keys = (Array.isArray(response) ? [...response] : [response]).sort((a, b) => letters[a].localeCompare(letters[b]));
+    return keys.map((k) => `${letters[k]}. ${lqq.options.find((o) => o.key === k)?.text}`).join(" · ");
+  };
+  const rightText = (question, letters) => {
+    const lqq = lq.questions.find((x) => x.id === question.id);
+    if (question.type === "order") return lqq.items.join(" → ");
+    return lqq.options.filter((o) => o.correct).sort((a, b) => letters[a.key].localeCompare(letters[b.key])).map((o) => `${letters[o.key]}. ${o.text}`).join(" · ");
   };
 
   return (
@@ -305,15 +324,16 @@ function Results({ run, quiz, locale, onRestart, onRetry, flowTitle, onOpenLab, 
           {asked.map((e, i) => {
             const question = quiz.questions.find((x) => x.id === e.qid);
             const lqq = lq.questions.find((x) => x.id === e.qid);
+            const letters = lettersOf(question);
             return (
               <li key={`${e.qid}-${i}`}>
                 <p className={styles.quizReviewHead}>
                   {e.correct ? <CircleCheck size={16} className={styles.ok} aria-label={t("quizIsRight")} /> : <CircleX size={16} className={styles.bad} aria-label={t("quizIsWrong")} />}
                   <QText text={lqq.prompt} />
                 </p>
-                {!e.correct && <p><span className={styles.quizLabel}>{t("yourAnswer")}</span> <QText text={answerText(question, e.response)} /></p>}
-                <p><span className={styles.quizLabel}>{t("rightAnswer")}</span> <QText text={rightText(question)} /></p>
-                <Paragraphs text={lqq.explanation} />
+                {!e.correct && <p><span className={styles.quizLabel}>{t("yourAnswer")}</span> <QText text={answerText(question, e.response, letters)} /></p>}
+                <p><span className={styles.quizLabel}>{t("rightAnswer")}</span> <QText text={rightText(question, letters)} /></p>
+                <Paragraphs text={relabel(lqq.explanation, letters)} />
               </li>
             );
           })}
@@ -374,13 +394,15 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
     onRun(next);
     setAnnounce(t(next.feedback.correct ? "quizCorrect" : "quizWrong"));
   };
-  const onNext = () => {
+  // Moving on clears the live region, so the same verdict twice in a row is read again;
+  // the end of a run announces the score, whether it ends with a question or a lesson.
+  const moveOn = () => {
     const next = advance(run);
     onRun(next);
     if (isDone(next)) {
       const r = results(next);
       setAnnounce(t("resultsScore", { score: r.score, total: r.total, pct: r.pct }));
-    }
+    } else setAnnounce("");
   };
 
   let body;
@@ -417,7 +439,7 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
         lesson={lquiz.lessons[item.objective]}
         objective={lquiz.objectives.find((o) => o.id === item.objective)}
         deep={item.deep}
-        onContinue={() => onRun(advance(run))}
+        onContinue={moveOn}
         flowTitle={flowTitle}
         onOpenLab={onOpenLab}
         headingRef={headingRef}
@@ -433,7 +455,8 @@ export default function Quiz({ quizId, run, onRun, flowTitle, onOpenLab, title, 
         question={question}
         locale={locale}
         onAnswer={onAnswer}
-        onNext={onNext}
+        onNext={moveOn}
+        onAnnounce={setAnnounce}
         flowTitle={flowTitle}
         onOpenLab={onOpenLab}
         headingRef={headingRef}

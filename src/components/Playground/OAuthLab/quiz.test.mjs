@@ -64,10 +64,13 @@ test("every quiz has a lesson per objective, both languages and valid questions"
   assert.equal(quizzes.length, 8);
   for (const quiz of quizzes) {
     const ids = quiz.objectives.map((o) => o.id);
+    for (const o of quiz.objectives) assert.ok(o.text?.en && o.text?.de, `${quiz.id} ${o.id}: objective text in EN and DE`);
     for (const id of ids) {
       assert.ok(quiz.lessons[id], `${quiz.id} ${id} has a lesson`);
+      assert.ok(quiz.lessons[id].title?.en && quiz.lessons[id].title?.de, `${quiz.id} ${id}: lesson title in EN and DE`);
+      for (const p of quiz.lessons[id].pitfalls) assert.ok(p.en && p.de, `${quiz.id} ${id}: pitfall in EN and DE`);
       for (const k of ["core", "takeaway", "deep"]) for (const l of ["en", "de"]) assert.ok(quiz.lessons[id][k][l], `${quiz.id} ${id} ${k} ${l}`);
-      assert.ok(quiz.questions.filter((x) => x.objective === id).length >= 2, `${quiz.id} ${id} has at least two questions`);
+      assert.ok(quiz.questions.filter((x) => x.objective === id).length >= 3, `${quiz.id} ${id} has at least three questions, so a missed topic can be asked twice more`);
     }
     for (const x of quiz.questions) {
       assert.ok(ids.includes(x.objective), `${x.id} objective`);
@@ -75,7 +78,11 @@ test("every quiz has a lesson per objective, both languages and valid questions"
         assert.ok(x.prompt[l] && x.explanation[l], `${x.id} ${l} text`);
         assert.doesNotMatch(x.prompt[l] + x.explanation[l], /ß/, `${x.id}: Swiss spelling`);
       }
-      if (x.type === "order") assert.ok(x.items.length >= 3, x.id);
+      if (x.type === "order") {
+        assert.ok(x.items.length >= 3, x.id);
+        assert.ok(Array.isArray(x.whyNot) && x.whyNot.length > 0, `${x.id}: order mistakes as a list`);
+        for (const w of x.whyNot) assert.ok(w.en && w.de, `${x.id}: order mistake in EN and DE`);
+      }
       else {
         const n = x.options.filter((o) => o.correct).length;
         assert.ok(x.type === "single" ? n === 1 : n >= 2, `${x.id} number of correct options`);

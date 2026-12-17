@@ -725,18 +725,20 @@ const QUIZ = {
         "en": "The browser only ever talks to the BFF, with a cookie; the BFF translates the session into a bearer token and is the only party that talks to the API. The API sees exactly the same kind of request as in flow 1 and validates the token before it decides on the role. The answer travels back the same way, and the token never leaves the server.",
         "de": "Der Browser spricht immer nur mit dem BFF, mit einem Cookie; das BFF übersetzt die Session in ein Bearer Token und ist die einzige Partei, die mit der API spricht. Die API sieht genau dieselbe Art Anfrage wie in Ablauf 1 und prüft das Token, bevor sie über die Rolle entscheidet. Die Antwort reist auf demselben Weg zurück, und das Token verlässt den Server nie."
       },
-      "whyNot": {
-        "en": [
-          "Putting the API call before the session lookup – the BFF cannot know which token to attach until it has found the session for this cookie.",
-          "Letting the browser call the API directly with the cookie – the API knows nothing about the BFF's session and accepts only bearer tokens.",
-          "Deciding on the role before validating – a claim from an unverified token proves nothing."
-        ],
-        "de": [
-          "Den API-Aufruf vor die Session-Suche setzen – das BFF weiss erst, welches Token es anhängen muss, wenn es die Session zu diesem Cookie gefunden hat.",
-          "Den Browser die API direkt mit dem Cookie aufrufen lassen – die API kennt die Session des BFF nicht und akzeptiert nur Bearer Tokens.",
-          "Über die Rolle vor der Prüfung entscheiden – ein Claim aus einem ungeprüften Token beweist nichts."
-        ]
-      },
+      "whyNot": [
+        {
+          "en": "Putting the API call before the session lookup – the BFF cannot know which token to attach until it has found the session for this cookie.",
+          "de": "Den API-Aufruf vor die Session-Suche setzen – das BFF weiss erst, welches Token es anhängen muss, wenn es die Session zu diesem Cookie gefunden hat."
+        },
+        {
+          "en": "Letting the browser call the API directly with the cookie – the API knows nothing about the BFF's session and accepts only bearer tokens.",
+          "de": "Den Browser die API direkt mit dem Cookie aufrufen lassen – die API kennt die Session des BFF nicht und akzeptiert nur Bearer Tokens."
+        },
+        {
+          "en": "Deciding on the role before validating – a claim from an unverified token proves nothing.",
+          "de": "Über die Rolle vor der Prüfung entscheiden – ein Claim aus einem ungeprüften Token beweist nichts."
+        }
+      ],
       "lab": [
         {
           "flow": "bff",
@@ -1134,6 +1136,76 @@ const QUIZ = {
         }
       ],
       "source": "RFC 10017 §6.1.2; RFC 9068 §4; MS Learn: Access tokens"
+    },
+    {
+      "id": "BFF-15",
+      "objective": "L1",
+      "type": "single",
+      "kind": "diagnose",
+      "prompt": {
+        "en": "Mia reports that two expense reports were approved in her name, although she never opened them. The BFF's log shows the lines below; Mia's own requests that morning came from the same IP address and session. The session cookie is HttpOnly, and the BFF rejects every /api request without the X-CSRF header. What happened, and which measure addresses it?",
+        "de": "Mia meldet, dass zwei Spesenberichte in ihrem Namen genehmigt wurden, obwohl sie sie nie geöffnet hat. Das Log des BFF zeigt die Zeilen unten; Mias eigene Anfragen an diesem Morgen kamen von derselben IP-Adresse und aus derselben Session. Das Session-Cookie ist HttpOnly, und das BFF lehnt jede /api-Anfrage ohne Header X-CSRF ab. Was ist passiert, und welche Massnahme setzt dort an?"
+      },
+      "code": [
+        {
+          "lang": "text",
+          "text": "10:41:07  POST /api/reports/4711/approve  session=…9f2c  ip=198.51.100.24  origin=https://expenses.example.com  x-csrf=1  → 200\n10:41:07  POST /api/reports/4712/approve  session=…9f2c  ip=198.51.100.24  origin=https://expenses.example.com  x-csrf=1  → 200"
+        }
+      ],
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "The cookie was copied out of Mia's browser and replayed from the attacker's machine; SameSite=Strict on the cookie would stop this.",
+            "de": "Das Cookie wurde aus Mias Browser kopiert und vom Rechner des Angreifers aus wiederverwendet; SameSite=Strict am Cookie würde das stoppen."
+          },
+          "whyNot": {
+            "en": "HttpOnly keeps the cookie away from script, the IP address is Mia's own, and SameSite governs cross-site requests, not requests from the app's own page.",
+            "de": "HttpOnly hält das Cookie von Script fern, die IP-Adresse ist Mias eigene, und SameSite regelt Cross-Site-Anfragen, nicht Anfragen aus der eigenen Seite der App."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Another site forged the requests (CSRF), so the X-CSRF check must be broken; repairing that check in the BFF closes the hole.",
+            "de": "Eine andere Website hat die Anfragen gefälscht (CSRF), also muss die X-CSRF-Prüfung defekt sein; sie im BFF zu reparieren, schliesst die Lücke."
+          },
+          "whyNot": {
+            "en": "A page on another site cannot add the X-CSRF header without the BFF's CORS consent, and its requests would carry its own Origin; these carry the app's.",
+            "de": "Eine Seite einer anderen Website kann den Header X-CSRF ohne CORS-Freigabe des BFF nicht setzen, und ihre Anfragen trügen ihren eigenen Origin; diese tragen den der App."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Script injected into the expenses page sent them via the BFF; only stopping such script, e.g. with a strict CSP, helps here.",
+            "de": "In die Expenses-Seite eingeschleustes Script schickte sie über das BFF; hier hilft nur, solches Script zu verhindern, etwa mit strenger CSP."
+          },
+          "correct": true
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "The BFF leaked Mia's access token to the page; shorter access token lifetimes would limit how long an injected script can use it.",
+            "de": "Das BFF hat Mias Access Token an die Seite verraten; kürzere Laufzeiten der Access Tokens würden begrenzen, wie lange ein Script es nutzen kann."
+          },
+          "whyNot": {
+            "en": "The BFF never hands tokens to the browser; the requests went through the BFF, which renews tokens itself, so their lifetime does not limit a script that uses the session.",
+            "de": "Das BFF gibt dem Browser nie Tokens; die Anfragen liefen über das BFF, das die Tokens selbst erneuert, ihre Laufzeit begrenzt also kein Script, das die Session benutzt."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Same IP address, same session, the expenses app as Origin and a valid X-CSRF header: these requests came from inside the expenses page in Mia's browser. Injected script runs in the app's own context, so it sets the header just like the app's code, and the browser adds the cookie; RFC 10017 notes that such requests are indistinguishable from the app's own. The BFF kept the tokens out of reach, but nothing in the OAuth design stops this client hijacking except keeping malicious code from running in the first place: secure coding, code analysis and a Content Security Policy.",
+        "de": "Dieselbe IP-Adresse, dieselbe Session, die Expenses-App als Origin und ein gültiger Header X-CSRF: Diese Anfragen kamen aus der Expenses-Seite in Mias Browser. Eingeschleustes Script läuft im eigenen Kontext der App, also setzt es den Header genau wie der Code der App, und der Browser hängt das Cookie an; RFC 10017 hält fest, dass solche Anfragen von denen der App nicht zu unterscheiden sind. Das BFF hat die Tokens unerreichbar gehalten, aber nichts im OAuth-Design stoppt dieses Client Hijacking, ausser zu verhindern, dass bösartiger Code überhaupt läuft: sichere Programmierung, Code-Analyse und eine Content Security Policy."
+      },
+      "lab": [
+        {
+          "flow": "bff",
+          "step": 13
+        }
+      ],
+      "source": "RFC 10017 §5.1.4, §6.1.3.3, §6.1.4.1, §6.1.4.2"
     }
   ]
 };

@@ -7,31 +7,36 @@ const QUIZ = {
     {
       "id": "L1",
       "text": {
-        "en": "Problem and idea: no secret in CI; instead a trust rule (federated credential: issuer, subject, audience)."
+        "en": "Problem and idea: no secret in CI; instead a trust rule (federated credential: issuer, subject, audience).",
+        "de": "Problem und Idee: kein Secret in der CI, stattdessen eine Vertrauensregel (Federated Credential: Issuer, Subject, Audience)."
       }
     },
     {
       "id": "L2",
       "text": {
-        "en": "The GitHub token: id-token: write, audience api://AzureADTokenExchange, the sub claim (repository, ref or environment)."
+        "en": "The GitHub token: id-token: write, audience api://AzureADTokenExchange, the sub claim (repository, ref or environment).",
+        "de": "Das GitHub-Token: id-token: write, Audience api://AzureADTokenExchange, der Claim sub (Repository, Ref oder Environment)."
       }
     },
     {
       "id": "L3",
       "text": {
-        "en": "The exchange at Entra: client_credentials with client_assertion (GitHub token), check via GitHub's JWKS, exact match; why a feature branch or pull request fails."
+        "en": "The exchange at Entra: client_credentials with client_assertion (GitHub token), check via GitHub's JWKS, exact match; why a feature branch or pull request fails.",
+        "de": "Der Tausch bei Entra: client_credentials mit client_assertion (GitHub-Token), Prüfung über die JWKS von GitHub, exakter Vergleich; warum Feature-Branch oder Pull Request scheitern."
       }
     },
     {
       "id": "L4",
       "text": {
-        "en": "Result and authorization: app-only token for ARM, rights through an Azure RBAC role assignment, least privilege."
+        "en": "Result and authorization: app-only token for ARM, rights through an Azure RBAC role assignment, least privilege.",
+        "de": "Ergebnis und Autorisierung: App-Token für ARM, Rechte über eine Azure-RBAC-Rollenzuweisung, Least Privilege."
       }
     },
     {
       "id": "L5",
       "text": {
-        "en": "Security design: choice of subject (environment with protection rules vs. branch), who can change the workflow, short lifetimes."
+        "en": "Security design: choice of subject (environment with protection rules vs. branch), who can change the workflow, short lifetimes.",
+        "de": "Sicherheitsdesign: Wahl des Subjects (Environment mit Schutzregeln vs. Branch), wer den Workflow ändern kann, kurze Laufzeiten."
       }
     }
   ],
@@ -534,18 +539,20 @@ const QUIZ = {
         "en": "The proof flows in one direction: the runner gets it from GitHub, pushes it to Entra, and Entra replaces it with its own token, which is the only one Azure ever sees. Entra can only check the GitHub token once the runner presents it, and ARM can only authorize once it holds Entra's token. Each receiver validates exactly one token: Entra validates GitHub's, ARM validates Entra's.",
         "de": "Der Nachweis fliesst in eine Richtung: Der Runner holt ihn bei GitHub, legt ihn Entra vor, und Entra ersetzt ihn durch ein eigenes Token, das als einziges je bei Azure ankommt. Entra kann das GitHub-Token erst prüfen, wenn der Runner es vorlegt, und ARM kann erst autorisieren, wenn es das Entra-Token hat. Jeder Empfänger prüft genau ein Token: Entra das von GitHub, ARM das von Entra."
       },
-      "whyNot": {
-        "en": [
-          "Putting the Entra check before step 3 assumes Entra pulls the run's token from GitHub; in fact Entra fetches only GitHub's public keys, the token itself comes from the runner.",
-          "Putting the role lookup before step 5 confuses Entra API permissions with Azure RBAC: Entra issues the token without looking at Azure roles, ARM decides afterwards.",
-          "Having ARM validate GitHub's token is wrong because Azure does not accept GitHub tokens; that is why the exchange exists."
-        ],
-        "de": [
-          "Die Prüfung durch Entra vor Schritt 3 setzt voraus, dass Entra das Token des Laufs bei GitHub abholt; tatsächlich holt Entra nur die öffentlichen Schlüssel von GitHub, das Token selbst bringt der Runner.",
-          "Die Rollenprüfung vor Schritt 5 verwechselt API-Berechtigungen in Entra mit Azure RBAC: Entra stellt das Token aus, ohne Azure-Rollen anzusehen, ARM entscheidet danach.",
-          "Dass ARM das GitHub-Token prüft, ist falsch, weil Azure keine GitHub-Tokens akzeptiert; genau darum gibt es den Tausch."
-        ]
-      },
+      "whyNot": [
+        {
+          "en": "Putting the Entra check before step 3 assumes Entra pulls the run's token from GitHub; in fact Entra fetches only GitHub's public keys, the token itself comes from the runner.",
+          "de": "Die Prüfung durch Entra vor Schritt 3 setzt voraus, dass Entra das Token des Laufs bei GitHub abholt; tatsächlich holt Entra nur die öffentlichen Schlüssel von GitHub, das Token selbst bringt der Runner."
+        },
+        {
+          "en": "Putting the role lookup before step 5 confuses Entra API permissions with Azure RBAC: Entra issues the token without looking at Azure roles, ARM decides afterwards.",
+          "de": "Die Rollenprüfung vor Schritt 5 verwechselt API-Berechtigungen in Entra mit Azure RBAC: Entra stellt das Token aus, ohne Azure-Rollen anzusehen, ARM entscheidet danach."
+        },
+        {
+          "en": "Having ARM validate GitHub's token is wrong because Azure does not accept GitHub tokens; that is why the exchange exists.",
+          "de": "Dass ARM das GitHub-Token prüft, ist falsch, weil Azure keine GitHub-Tokens akzeptiert; genau darum gibt es den Tausch."
+        }
+      ],
       "lab": [
         {
           "flow": "workload-federation",
@@ -1167,6 +1174,140 @@ const QUIZ = {
         }
       ],
       "source": "RFC 7519 §4.1.3, §4.1.4; MS Learn: Client credentials flow; MS Learn: Microsoft Entra error codes"
+    },
+    {
+      "id": "WIF-15",
+      "objective": "L1",
+      "type": "single",
+      "kind": "contrast",
+      "prompt": {
+        "en": "A debug step in the deploy job on main prints GitHub's OIDC token for that run (aud api://AzureADTokenExchange) into a public build log. Years ago, a client secret of expenses-deploy leaked the same way. How do the two leaks compare?",
+        "de": "Ein Debug-Schritt im Deploy-Job auf main schreibt das OIDC-Token von GitHub für diesen Lauf (aud api://AzureADTokenExchange) in ein öffentliches Build-Log. Vor Jahren ist ein Client Secret von expenses-deploy auf dieselbe Weise geleakt. Wie verhalten sich die beiden Lecks zueinander?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Equally serious: the GitHub token stays valid as a credential of expenses-deploy until someone deletes the federated credential.",
+            "de": "Gleich schlimm: Das GitHub-Token bleibt als Ausweis von expenses-deploy gültig, bis jemand den Federated Credential wieder löscht."
+          },
+          "whyNot": {
+            "en": "The federated credential is a rule, not a secret; each GitHub token expires within minutes on its own, whatever the rule says.",
+            "de": "Der Federated Credential ist eine Regel, kein Geheimnis; jedes GitHub-Token läuft von selbst nach wenigen Minuten ab, unabhängig von der Regel."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Worse: with the GitHub token an attacker can request fresh GitHub tokens for main for as long as the repository keeps existing.",
+            "de": "Schlimmer: Mit dem GitHub-Token kann ein Angreifer neue GitHub-Tokens für main verlangen, so lange das Repository weiter besteht."
+          },
+          "whyNot": {
+            "en": "GitHub issues new tokens only to a running job that is allowed to request them; a copied token cannot mint new ones.",
+            "de": "GitHub stellt neue Tokens nur einem laufenden Job aus, der sie verlangen darf; ein kopiertes Token kann keine neuen erzeugen."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Harmless: GitHub's token is bound to the runner, so Entra accepts it only when it is sent from the machine of that very job.",
+            "de": "Harmlos: Das Token von GitHub ist an den Runner gebunden, also akzeptiert Entra es nur, wenn es von der Maschine genau dieses Jobs kommt."
+          },
+          "whyNot": {
+            "en": "GitHub's token is a bearer assertion: Entra checks signature, lifetime, issuer, subject and audience, not which machine sends it.",
+            "de": "Das Token von GitHub ist eine Bearer-Assertion: Entra prüft Signatur, Laufzeit, Issuer, Subject und Audience, nicht welche Maschine es schickt."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "The GitHub token works only until its exp, minutes after issue, and leaves nothing to rotate; the secret worked until rotated.",
+            "de": "Das GitHub-Token wirkt nur bis exp, Minuten nach Ausstellung, und es bleibt nichts zu rotieren; das Secret wirkte bis zur Rotation."
+          },
+          "correct": true
+        }
+      ],
+      "explanation": {
+        "en": "A stored secret is valid until it expires or someone rotates it, and whoever copies it can use it from anywhere for that whole time. GitHub's token is a signed statement about one run that expires minutes after it is issued; Entra checks its lifetime, so after that the copy is worthless, and because the federated credential holds no secret, there is nothing to rotate. The window still matters: within those minutes a finder could exchange the token for an Azure token, which lives on until its own exp, so tokens do not belong in logs either.",
+        "de": "Ein gespeichertes Secret gilt, bis es abläuft oder jemand es rotiert, und wer es kopiert, kann es die ganze Zeit von überall aus verwenden. Das Token von GitHub ist eine signierte Aussage über einen Lauf, die wenige Minuten nach der Ausstellung abläuft; Entra prüft die Laufzeit, danach ist die Kopie also wertlos, und weil der Federated Credential kein Geheimnis enthält, gibt es nichts zu rotieren. Das Zeitfenster zählt trotzdem: In diesen Minuten könnte ein Finder das Token gegen ein Azure-Token tauschen, das bis zu seinem eigenen exp weiterlebt; auch Tokens gehören also nicht in Logs."
+      },
+      "lab": [
+        {
+          "flow": "workload-federation",
+          "step": 3
+        }
+      ],
+      "source": "MS Learn: Workload identity federation; GitHub Docs: OpenID Connect; GitHub Docs: OIDC token claims; RFC 7519 §4.1.4"
+    },
+    {
+      "id": "WIF-16",
+      "objective": "L2",
+      "type": "single",
+      "kind": "read",
+      "prompt": {
+        "en": "example/expenses-api was created after 15 July 2026. Leo finds the federated credential below \"too cryptic\" and, following an older tutorial, changes its subject to `repo:example/expenses-api:ref:refs/heads/main`. Nothing else changes. What happens at the next deploy from main, and what did the numbers protect against?",
+        "de": "example/expenses-api wurde nach dem 15. Juli 2026 angelegt. Leo findet den Federated Credential unten \"zu kryptisch\" und ändert sein Subject nach einer älteren Anleitung zu `repo:example/expenses-api:ref:refs/heads/main`. Sonst ändert sich nichts. Was passiert beim nächsten Deploy aus main, und wovor haben die Zahlen geschützt?"
+      },
+      "code": [
+        {
+          "lang": "text",
+          "text": "Federated credential deploy-from-main (before Leo's change)\n  issuer    https://token.actions.githubusercontent.com\n  subject   repo:example@81234567/expenses-api@734512908:ref:refs/heads/main\n  audience  api://AzureADTokenExchange"
+        }
+      ],
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Entra accepts: it compares only the names and the ref in sub and skips the numbers, which GitHub adds for its own audit logs.",
+            "de": "Entra akzeptiert: Es vergleicht in sub nur die Namen und die Ref und überspringt die Zahlen, die GitHub für seine eigenen Audit-Logs anfügt."
+          },
+          "whyNot": {
+            "en": "Entra does not interpret sub; a federated credential with a subject compares the whole string.",
+            "de": "Entra deutet sub nicht; ein Federated Credential mit Subject vergleicht die ganze Zeichenkette."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Entra accepts: GitHub keeps the name-only form in sub and puts the numbers into separate claims, so the new subject matches.",
+            "de": "Entra akzeptiert: GitHub behält in sub die Form nur mit Namen und legt die Zahlen in eigene Claims, also passt das neue Subject."
+          },
+          "whyNot": {
+            "en": "GitHub does also send repository_id and repository_owner_id as separate claims, but for this repository sub itself contains the IDs.",
+            "de": "GitHub schickt zwar auch repository_id und repository_owner_id als eigene Claims, aber bei diesem Repository enthält sub selbst die IDs."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Entra refuses: sub of this repository contains the numeric IDs and must match exactly; the IDs keep out a re-created namesake.",
+            "de": "Entra lehnt ab: Das sub dieses Repositorys enthält die numerischen IDs und muss exakt passen; die IDs halten einen neu angelegten Namensvetter fern."
+          },
+          "correct": true
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Entra refuses, but for another reason: the numbers identify the run, so the subject must be updated with each run's new numbers.",
+            "de": "Entra lehnt ab, aber aus einem anderen Grund: Die Zahlen bezeichnen den Lauf, also muss das Subject bei jedem Lauf mit neuen Zahlen nachgeführt werden."
+          },
+          "whyNot": {
+            "en": "The IDs belong to the owner and the repository and stay the same for every run; what changes per run, such as run_id or sha, is in other claims.",
+            "de": "Die IDs gehören zu Besitzer und Repository und bleiben bei jedem Lauf gleich; was sich pro Lauf ändert, etwa run_id oder sha, steht in anderen Claims."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "For repositories created after 15 July 2026, GitHub's default sub carries the owner and repository names plus their numeric IDs, and Entra compares a federated credential's subject with it exactly and case-sensitively, so Leo's name-only subject matches no token and the deploy fails at Entra. The IDs exist because names can be reused: if the repository were deleted and someone later created a new example/expenses-api, a name-only subject would trust that newcomer's runs too, whereas owner and repository IDs are assigned once and never reused. Older repositories keep the name-only format until they opt in, which is why older tutorials show it.",
+        "de": "Bei Repositorys, die nach dem 15. Juli 2026 angelegt wurden, enthält das Standard-sub von GitHub die Namen von Besitzer und Repository samt ihren numerischen IDs, und Entra vergleicht das Subject eines Federated Credentials exakt und unter Beachtung der Gross- und Kleinschreibung damit; Leos Subject nur mit Namen passt also zu keinem Token, und das Deploy scheitert bei Entra. Die IDs gibt es, weil Namen wiederverwendet werden können: Würde das Repository gelöscht und legte später jemand ein neues example/expenses-api an, vertraute ein Subject nur mit Namen auch den Läufen dieses Neulings, während die IDs von Besitzer und Repository einmal vergeben und nie wiederverwendet werden. Ältere Repositorys behalten das Format nur mit Namen, bis sie umstellen; darum zeigen ältere Anleitungen es."
+      },
+      "lab": [
+        {
+          "flow": "workload-federation",
+          "step": 3
+        }
+      ],
+      "source": "GitHub Docs: OIDC token claims; GitHub Changelog 2026-04-23: Immutable subject claims for GitHub Actions OIDC tokens; MS Learn: Migrate GitHub Actions federated credentials to immutable subjects; MS Learn: Workload identity federation"
     }
   ]
 };

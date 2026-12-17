@@ -474,18 +474,20 @@ const QUIZ = {
         "en": "OBO is triggered by an incoming user call, so it starts with token A at the API. The API validates token A first, because it must not exchange a token it would not accept itself. Only then does it trade token A at Entra, use token B at Graph, and answer the original call; the SPA never sees token B.",
         "de": "OBO wird durch einen eingehenden Aufruf einer Person ausgelöst, es beginnt also mit Token A bei der API. Die API prüft Token A zuerst, denn sie darf kein Token tauschen, das sie selbst nicht akzeptieren würde. Erst dann tauscht sie Token A bei Entra, verwendet Token B bei Graph und beantwortet den ursprünglichen Aufruf; die SPA sieht Token B nie."
       },
-      "whyNot": {
-        "en": [
-          "Exchanging before validating – the API would pass unverified input to Entra and may react to tokens it should have rejected with 401.",
-          "Letting the SPA receive token B and call Graph – then the SPA, not the API, would need the Graph token, and the middle tier would relay tokens, which Microsoft warns against.",
-          "Calling Graph before the exchange – without token B there is nothing Graph accepts."
-        ],
-        "de": [
-          "Tauschen vor dem Prüfen – die API gäbe ungeprüfte Eingaben an Entra weiter und reagierte auf Tokens, die sie mit 401 hätte ablehnen müssen.",
-          "Die SPA Token B erhalten und Graph aufrufen lassen – dann bräuchte die SPA das Graph-Token statt der API, und die mittlere Schicht würde Tokens weiterreichen, wovor Microsoft warnt.",
-          "Graph vor dem Tausch aufrufen – ohne Token B gibt es nichts, was Graph akzeptiert."
-        ]
-      },
+      "whyNot": [
+        {
+          "en": "Exchanging before validating – the API would pass unverified input to Entra and may react to tokens it should have rejected with 401.",
+          "de": "Tauschen vor dem Prüfen – die API gäbe ungeprüfte Eingaben an Entra weiter und reagierte auf Tokens, die sie mit 401 hätte ablehnen müssen."
+        },
+        {
+          "en": "Letting the SPA receive token B and call Graph – then the SPA, not the API, would need the Graph token, and the middle tier would relay tokens, which Microsoft warns against.",
+          "de": "Die SPA Token B erhalten und Graph aufrufen lassen – dann bräuchte die SPA das Graph-Token statt der API, und die mittlere Schicht würde Tokens weiterreichen, wovor Microsoft warnt."
+        },
+        {
+          "en": "Calling Graph before the exchange – without token B there is nothing Graph accepts.",
+          "de": "Graph vor dem Tausch aufrufen – ohne Token B gibt es nichts, was Graph akzeptiert."
+        }
+      ],
       "lab": [
         {
           "flow": "on-behalf-of",
@@ -1156,6 +1158,143 @@ const QUIZ = {
       },
       "lab": [],
       "source": "RFC 8693 §1.1, §2.1, §3; RFC 7523 §2.1; MS Learn: OBO flow"
+    },
+    {
+      "id": "OBO-15",
+      "objective": "L1",
+      "type": "single",
+      "kind": "scenario",
+      "prompt": {
+        "en": "To avoid OBO, a developer lets the SPA request a single access token with the scopes `api://a9e3…/Expenses.ReadWrite` and `User.Read` (Graph's), in that order. The plan: the Expenses API forwards this token to Graph unchanged. What does the SPA get, and does this make OBO unnecessary?",
+        "de": "Um OBO zu vermeiden, lässt ein Entwickler die SPA ein einziges Access Token mit den Scopes `api://a9e3…/Expenses.ReadWrite` und `User.Read` (von Graph) anfordern, in dieser Reihenfolge. Der Plan: Die Expenses API reicht dieses Token unverändert an Graph weiter. Was erhält die SPA, und wird OBO damit überflüssig?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "One token whose aud lists both APIs; Graph and the Expenses API each find themselves in it, so OBO is no longer needed.",
+            "de": "Ein Token, dessen aud beide APIs nennt; Graph und die Expenses API finden sich je darin, also braucht es kein OBO mehr."
+          },
+          "whyNot": {
+            "en": "aud names a single resource; a token that two APIs would both accept is exactly what audience binding rules out.",
+            "de": "aud nennt eine einzige Ressource; ein Token, das zwei APIs beide annehmen würden, ist genau das, was die Bindung an den Empfänger ausschliesst."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "One token for the Expenses API whose scp also carries User.Read; Graph accepts it because it finds its own scope in it.",
+            "de": "Ein Token für die Expenses API, dessen scp auch User.Read enthält; Graph nimmt es an, weil es darin seinen eigenen Scope findet."
+          },
+          "whyNot": {
+            "en": "scp lists only permissions of the token's own resource, and Graph checks aud anyway, which is still the Expenses API.",
+            "de": "scp nennt nur Berechtigungen der eigenen Ressource des Tokens, und Graph prüft ohnehin aud, und das ist weiterhin die Expenses API."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Two access tokens in one response, one per API; the SPA sends both, and the API forwards the Graph one instead of exchanging.",
+            "de": "Zwei Access Tokens in einer Antwort, je eines pro API; die SPA schickt beide, und die API reicht das für Graph weiter, statt zu tauschen."
+          },
+          "whyNot": {
+            "en": "The token response carries a single access token; and a Graph token in the API's hands would be a token not addressed to it, which Microsoft warns against.",
+            "de": "Die Token-Antwort enthält ein einziges Access Token; und ein Graph-Token in den Händen der API wäre ein Token, das nicht an sie adressiert ist, wovor Microsoft warnt."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "A token for just one resource, here the Expenses API listed first; Graph still rejects it, so the API still needs OBO.",
+            "de": "Ein Token für nur eine Ressource, hier die zuerst genannte Expenses API; Graph lehnt es weiterhin ab, die API braucht also OBO."
+          },
+          "correct": true
+        }
+      ],
+      "explanation": {
+        "en": "Every access token has exactly one recipient: Microsoft's MSAL.js documentation describes token requests as per resource and states that a request naming several resources yields a token for the first one only. So the SPA gets a token whose aud is the Expenses API, which Graph rejects just like token A. A separate Graph token fetched by the SPA would not help either: it would be addressed to Graph, not to the Expenses API, which must not accept or hold tokens meant for someone else. The API's way to Graph remains its own exchange.",
+        "de": "Jedes Access Token hat genau einen Empfänger: Die Dokumentation von MSAL.js beschreibt Token-Anfragen als pro Ressource und hält fest, dass eine Anfrage mit mehreren Ressourcen nur ein Token für die erste ergibt. Die SPA erhält also ein Token mit aud = Expenses API, das Graph genau wie Token A ablehnt. Ein separates Graph-Token, das die SPA holt, hilft auch nicht: Es wäre an Graph adressiert, nicht an die Expenses API, die keine Tokens annehmen oder halten darf, die für jemand anderen bestimmt sind. Der Weg der API zu Graph bleibt ihr eigener Tausch."
+      },
+      "lab": [
+        {
+          "flow": "on-behalf-of",
+          "step": 1
+        }
+      ],
+      "source": "MSAL.js docs: Resources and scopes (\"per-resource-per-scope\", \"Working with multiple resources\"); RFC 9068 §4; RFC 9700 §4.10.2; MS Learn: OBO flow"
+    },
+    {
+      "id": "OBO-16",
+      "objective": "L4",
+      "type": "single",
+      "kind": "diagnose",
+      "prompt": {
+        "en": "A Conditional Access rule for Graph requires MFA, and Mia signed in to the SPA with her password only. The Expenses API answers correctly with a claims challenge, yet Mia's profile page loops without ever asking her for MFA. The SPA's network log shows this (shortened). What is wrong?",
+        "de": "Eine Conditional-Access-Regel für Graph verlangt MFA, und Mia hat sich bei der SPA nur mit Passwort angemeldet. Die Expenses API antwortet korrekt mit einer Claims Challenge, trotzdem dreht sich Mias Profilseite im Kreis, ohne sie je nach MFA zu fragen. Das Netzwerkprotokoll der SPA zeigt Folgendes (gekürzt). Was ist falsch?"
+      },
+      "code": [
+        {
+          "lang": "text",
+          "text": "GET  api.expenses.example.com/profile  → 401  WWW-Authenticate: Bearer error=\"insufficient_claims\", claims=\"eyJhY2Nlc3NfdG9rZW4iOnsi…\"\nPOST login.microsoftonline.com/…/token  grant_type=refresh_token  → 200 (new token A)\nGET  api.expenses.example.com/profile  → 401  WWW-Authenticate: Bearer error=\"insufficient_claims\", claims=\"eyJhY2Nlc3NfdG9rZW4iOnsi…\"\nPOST login.microsoftonline.com/…/token  grant_type=refresh_token  → 200 (new token A)\n…"
+        }
+      ],
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "The API gives up too early: with each new token A it should retry the exchange several times before it answers the SPA.",
+            "de": "Die API gibt zu früh auf: Mit jedem neuen Token A sollte sie den Tausch mehrmals wiederholen, bevor sie der SPA antwortet."
+          },
+          "whyNot": {
+            "en": "Every new token A carries the same password-only sign-in, so each retry of the exchange fails the same way; the API has done its part by returning the challenge.",
+            "de": "Jedes neue Token A trägt dieselbe reine Passwort-Anmeldung, also scheitert jede Wiederholung des Tauschs gleich; die API hat ihren Teil getan, indem sie die Challenge zurückgab."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "The SPA renews silently and ignores the claims value; it must send Mia to Entra interactively with that value instead.",
+            "de": "Die SPA erneuert still und übergeht den Wert claims; stattdessen muss sie Mia mit diesem Wert interaktiv zu Entra schicken."
+          },
+          "correct": true
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "The SPA should not retry: insufficient_claims means Mia lacks a Graph permission, so it should show an access-denied page.",
+            "de": "Die SPA sollte nicht wiederholen: insufficient_claims heisst, Mia fehlt eine Graph-Berechtigung, die SPA zeigt also \"Zugriff verweigert\"."
+          },
+          "whyNot": {
+            "en": "insufficient_claims comes with 401 and asks for more proof; it is not a 403 for a missing permission, and Mia gets her profile once she completes MFA.",
+            "de": "insufficient_claims kommt mit 401 und verlangt mehr Nachweis; es ist kein 403 für eine fehlende Berechtigung, und Mia erhält ihr Profil, sobald sie MFA erledigt."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "The SPA keeps its refresh token; it should pass it to the API, so the API can renew token A with MFA and redo the exchange.",
+            "de": "Die SPA behält ihr Refresh Token; sie sollte es der API geben, damit diese Token A mit MFA erneuert und den Tausch wiederholt."
+          },
+          "whyNot": {
+            "en": "The refresh token goes only from the SPA to Entra, and a renewal cannot add MFA, whoever sends it; the API has no browser in which Mia could complete MFA.",
+            "de": "Das Refresh Token geht nur von der SPA zu Entra, und eine Erneuerung kann kein MFA hinzufügen, egal wer sie schickt; die API hat keinen Browser, in dem Mia MFA erledigen könnte."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "A claims challenge says that the next token must carry proof the current one lacks, here MFA, and only Mia can provide it, in her browser at Entra. A refresh token renewal is non-interactive: it can only carry what her sign-in proved, the password, so every new token A fails the exchange again. Microsoft tells the client to drop the old token and send the user to Entra's authorization endpoint with the claims value (in MSAL an interactive token request with claims); Mia completes MFA, and the next token A lets the exchange succeed.",
+        "de": "Eine Claims Challenge sagt, dass das nächste Token einen Nachweis tragen muss, der dem aktuellen fehlt, hier MFA, und den kann nur Mia erbringen, in ihrem Browser bei Entra. Eine Erneuerung mit dem Refresh Token ist nicht interaktiv: Sie kann nur tragen, was Mias Anmeldung bewiesen hat, das Passwort, darum scheitert der Tausch mit jedem neuen Token A wieder. Microsoft verlangt, dass der Client das alte Token verwirft und die Person mit dem Wert claims zum Autorisierungs-Endpunkt von Entra schickt (in MSAL eine interaktive Token-Anfrage mit claims); Mia erledigt MFA, und mit dem nächsten Token A gelingt der Tausch."
+      },
+      "lab": [
+        {
+          "flow": "on-behalf-of",
+          "step": 4,
+          "opts": {
+            "result": "ca"
+          }
+        }
+      ],
+      "source": "MS Learn: Claims challenges, claims requests and client capabilities; MS Learn: OBO flow; MS Learn: ROPC"
     }
   ]
 };

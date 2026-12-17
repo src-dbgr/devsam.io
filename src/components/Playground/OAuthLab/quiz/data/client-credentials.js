@@ -7,25 +7,29 @@ const QUIZ = {
     {
       "id": "L1",
       "text": {
-        "en": "When: no user, a service or daemon; only an access token, no ID token and no refresh token."
+        "en": "When: no user, a service or daemon; only an access token, no ID token and no refresh token.",
+        "de": "Wann: keine Person, ein Dienst oder Daemon; nur ein Access Token, kein ID-Token und kein Refresh Token."
       }
     },
     {
       "id": "L2",
       "text": {
-        "en": "Permissions: scope=…/.default, application permissions (app roles for apps) with admin consent; roles instead of scp."
+        "en": "Permissions: scope=…/.default, application permissions (app roles for apps) with admin consent; roles instead of scp.",
+        "de": "Berechtigungen: scope=…/.default, Application Permissions (App-Rollen für Apps) mit Admin-Consent; roles statt scp."
       }
     },
     {
       "id": "L3",
       "text": {
-        "en": "Proving identity: certificate/client assertion vs. secret (option credential), risks and rotation."
+        "en": "Proving identity: certificate/client assertion vs. secret (option credential), risks and rotation.",
+        "de": "Identitätsnachweis: Zertifikat/Client Assertion vs. Secret (Option credential), Risiken und Rotation."
       }
     },
     {
       "id": "L4",
       "text": {
-        "en": "Validation and authorization in the API: tell an app token from a user token, decide only on roles; a token without the needed role."
+        "en": "Validation and authorization in the API: tell an app token from a user token, decide only on roles; a token without the needed role.",
+        "de": "Prüfung und Autorisierung in der API: App-Token von Benutzer-Token unterscheiden, nur über roles entscheiden; ein Token ohne die nötige Rolle."
       }
     }
   ],
@@ -361,18 +365,20 @@ const QUIZ = {
         "en": "The flow has just two hops: the client proves itself to Entra and gets a token for itself, then uses it at the API. The proof is created locally first; the permissions in the token are not requested at runtime but collected by Entra from what an admin granted. The API validates and authorizes exactly as for any other token, just with roles instead of scp.",
         "de": "Der Ablauf hat nur zwei Etappen: Der Client weist sich bei Entra aus und bekommt ein Token für sich selbst, dann verwendet er es bei der API. Der Nachweis entsteht zuerst lokal; die Berechtigungen im Token werden nicht zur Laufzeit verlangt, sondern von Entra aus dem gesammelt, was ein Admin gewährt hat. Die API prüft und autorisiert genau wie bei jedem anderen Token, nur mit roles statt scp."
       },
-      "whyNot": {
-        "en": [
-          "Sending the request before signing – the assertion is part of the request body.",
-          "Putting a redirect or consent step in the middle – there is no user and no browser; consent was given in advance.",
-          "Letting the API check roles before validation – claims from an unverified token prove nothing."
-        ],
-        "de": [
-          "Die Anfrage vor dem Signieren schicken – die Assertion ist Teil des Anfrage-Inhalts.",
-          "Einen Redirect oder Consent-Schritt einfügen – es gibt keine Person und keinen Browser; der Consent wurde vorher erteilt.",
-          "Die API roles vor der Prüfung kontrollieren lassen – Claims aus einem ungeprüften Token beweisen nichts."
-        ]
-      },
+      "whyNot": [
+        {
+          "en": "Sending the request before signing – the assertion is part of the request body.",
+          "de": "Die Anfrage vor dem Signieren schicken – die Assertion ist Teil des Anfrage-Inhalts."
+        },
+        {
+          "en": "Putting a redirect or consent step in the middle – there is no user and no browser; consent was given in advance.",
+          "de": "Einen Redirect oder Consent-Schritt einfügen – es gibt keine Person und keinen Browser; der Consent wurde vorher erteilt."
+        },
+        {
+          "en": "Letting the API check roles before validation – claims from an unverified token prove nothing.",
+          "de": "Die API roles vor der Prüfung kontrollieren lassen – Claims aus einem ungeprüften Token beweisen nichts."
+        }
+      ],
       "lab": [
         {
           "flow": "client-credentials",

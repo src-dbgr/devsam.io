@@ -335,18 +335,20 @@ const QUIZ = {
         "en": "The API only ever sees access tokens and decides locally; the SPA is the one that talks to Entra. The 401 with error=\"invalid_token\" tells the client that a new token may help, so MSAL renews at the token endpoint and the SPA repeats the failed request. In practice MSAL usually renews shortly before exp, so steps 1–2 are skipped; after sleep or a long pause they happen exactly like this.",
         "de": "Die API sieht immer nur Access Tokens und entscheidet lokal; mit Entra spricht die SPA. Die 401 mit error=\"invalid_token\" sagt dem Client, dass ein neues Token helfen kann, darum erneuert MSAL am Token-Endpunkt, und die SPA wiederholt die gescheiterte Anfrage. In der Praxis erneuert MSAL meist kurz vor exp, dann entfallen die Schritte 1–2; nach dem Ruhezustand oder einer langen Pause laufen sie genau so ab."
       },
-      "whyNot": {
-        "en": [
-          "3 before 2 as a reaction of the API – The API never renews tokens and never contacts Entra; only the client holds the refresh token.",
-          "5 before 4 – The SPA cannot repeat the call with a token it does not have yet; retrying with #1 would just produce another 401.",
-          "6 directly after 2 – The API does not recover on its own: until the SPA has renewed (3–4) and repeated the call with #2 (5), every attempt is refused again."
-        ],
-        "de": [
-          "3 vor 2 als Reaktion der API – Die API erneuert nie Tokens und kontaktiert Entra nicht; nur der Client hält das Refresh Token.",
-          "5 vor 4 – Die SPA kann den Aufruf nicht mit einem Token wiederholen, das sie noch nicht hat; ein neuer Versuch mit #1 ergäbe nur wieder 401.",
-          "6 direkt nach 2 – Die API erholt sich nicht von selbst: Bis die SPA erneuert (3–4) und den Aufruf mit #2 wiederholt hat (5), wird jeder Versuch erneut abgelehnt."
-        ]
-      },
+      "whyNot": [
+        {
+          "en": "3 before 2 as a reaction of the API – The API never renews tokens and never contacts Entra; only the client holds the refresh token.",
+          "de": "3 vor 2 als Reaktion der API – Die API erneuert nie Tokens und kontaktiert Entra nicht; nur der Client hält das Refresh Token."
+        },
+        {
+          "en": "5 before 4 – The SPA cannot repeat the call with a token it does not have yet; retrying with #1 would just produce another 401.",
+          "de": "5 vor 4 – Die SPA kann den Aufruf nicht mit einem Token wiederholen, das sie noch nicht hat; ein neuer Versuch mit #1 ergäbe nur wieder 401."
+        },
+        {
+          "en": "6 directly after 2 – The API does not recover on its own: until the SPA has renewed (3–4) and repeated the call with #2 (5), every attempt is refused again.",
+          "de": "6 direkt nach 2 – Die API erholt sich nicht von selbst: Bis die SPA erneuert (3–4) und den Aufruf mit #2 wiederholt hat (5), wird jeder Versuch erneut abgelehnt."
+        }
+      ],
       "lab": [
         {
           "flow": "refresh-token",
@@ -1191,6 +1193,143 @@ const QUIZ = {
         }
       ],
       "source": "MS Learn: Refresh tokens"
+    },
+    {
+      "id": "RT-15",
+      "objective": "L1",
+      "type": "single",
+      "kind": "contrast",
+      "prompt": {
+        "en": "In a review someone objects: \"We keep access tokens short to limit the damage, yet the SPA's refresh token lives 24 hours. A stolen refresh token is just a long-lived access token, so the short access tokens gain us nothing.\" What is the decisive difference?",
+        "de": "In einem Review wendet jemand ein: \"Wir halten Access Tokens kurz, um den Schaden zu begrenzen, aber das Refresh Token der SPA lebt 24 Stunden. Ein gestohlenes Refresh Token ist einfach ein langlebiges Access Token, also bringen uns die kurzen Access Tokens nichts.\" Was ist der entscheidende Unterschied?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "A refresh token only works at Entra, which checks it at every use and can refuse it; an access token is checked by the API alone.",
+            "de": "Ein Refresh Token wirkt nur bei Entra, das es bei jeder Verwendung prüft und ablehnen kann; ein Access Token prüft allein die API."
+          },
+          "correct": true
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "A refresh token is bound to the SPA's PKCE verifier, so without that verifier a stolen copy cannot be redeemed anywhere at all.",
+            "de": "Ein Refresh Token ist an den PKCE-Verifier der SPA gebunden, ohne diesen Verifier lässt sich eine gestohlene Kopie gar nicht einlösen."
+          },
+          "whyNot": {
+            "en": "A refresh request carries only client_id and the refresh token; the verifier is used once, when the code is redeemed.",
+            "de": "Eine Erneuerungsanfrage enthält nur client_id und das Refresh Token; der Verifier wird einmal verwendet, beim Einlösen des Codes."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "A refresh token is encrypted for Entra, so a thief cannot use it, whereas an access token is a JWT that anyone can read.",
+            "de": "Ein Refresh Token ist für Entra verschlüsselt, ein Dieb kann es also nicht benutzen, während ein Access Token ein für alle lesbares JWT ist."
+          },
+          "whyNot": {
+            "en": "Encryption only means that nobody but Entra can read the content; the thief does not need to read it, only to present it.",
+            "de": "Verschlüsselung heisst nur, dass niemand ausser Entra den Inhalt lesen kann; der Dieb muss ihn nicht lesen, nur vorlegen."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "The API checks refresh tokens against Entra's revocation list on every call, while it accepts access tokens without asking.",
+            "de": "Die API prüft Refresh Tokens bei jedem Aufruf gegen die Widerrufsliste von Entra, während sie Access Tokens ohne Rückfrage annimmt."
+          },
+          "whyNot": {
+            "en": "An API never sees refresh tokens; they go only to Entra's token endpoint.",
+            "de": "Eine API sieht nie ein Refresh Token; es geht nur an den Token-Endpunkt von Entra."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Where a token is checked decides whether it can be withdrawn. An access token is validated by the API locally, so once issued it works until exp. A refresh token is only ever presented to Entra's token endpoint, and Entra checks it at every use: after \"Revoke sessions\" or, for a password sign-in, a password change it refuses, and the thief gets no new access token. A stolen refresh token is still serious, which is why it must be stored carefully and why Entra caps SPA refresh tokens at 24 hours, but it is a credential that Entra can still switch off.",
+        "de": "Wo ein Token geprüft wird, entscheidet, ob es sich zurückziehen lässt. Ein Access Token prüft die API lokal, einmal ausgestellt gilt es also bis exp. Ein Refresh Token wird nur am Token-Endpunkt von Entra vorgelegt, und Entra prüft es bei jeder Verwendung: Nach \"Revoke sessions\" oder, bei einer Anmeldung mit Passwort, nach einem Passwortwechsel lehnt es ab, und der Dieb erhält kein neues Access Token. Ein gestohlenes Refresh Token ist trotzdem ernst, darum muss es sorgfältig aufbewahrt werden, und Entra begrenzt SPA-Refresh-Tokens auf 24 Stunden, aber es ist ein Nachweis, den Entra noch abschalten kann."
+      },
+      "lab": [
+        {
+          "flow": "refresh-token",
+          "step": 3
+        }
+      ],
+      "source": "RFC 6749 §1.5, §6, §10.4; MS Learn: Refresh tokens; MS Learn: Access tokens"
+    },
+    {
+      "id": "RT-16",
+      "objective": "L3",
+      "type": "single",
+      "kind": "diagnose",
+      "prompt": {
+        "en": "At 10:00 an admin removes Mia from sg-expenses-approvers. Her team lead expected the SPA's next renewal to fail \"because Mia lost her role\" and asks why it did not. The Expenses API does not support CAE. The SPA's log shows this. Which reading is correct?",
+        "de": "Um 10:00 entfernt ein Admin Mia aus sg-expenses-approvers. Ihre Teamleiterin erwartete, dass die nächste Erneuerung der SPA scheitert, \"weil Mia ihre Rolle verloren hat\", und fragt, warum das nicht geschah. Die Expenses API unterstützt kein CAE. Das Log der SPA zeigt Folgendes. Welche Deutung stimmt?"
+      },
+      "code": [
+        {
+          "lang": "text",
+          "text": "10:45:58  POST login.microsoftonline.com/…/token  grant_type=refresh_token  → 200 (access_token, refresh_token)\n10:45:59  POST api.expenses.example.com/reports/4711/approve  Bearer <new access token>  → 403 \"Role Expenses.Approver required.\""
+        }
+      ],
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Losing the role should revoke the refresh token; that the renewal worked shows a delay at Entra, and the next one will fail.",
+            "de": "Der Verlust der Rolle sollte das Refresh Token widerrufen; dass die Erneuerung klappte, zeigt eine Verzögerung bei Entra, die nächste scheitert."
+          },
+          "whyNot": {
+            "en": "Group and role changes are not among the events that revoke refresh tokens; the next renewal works as well and again yields a token without the role.",
+            "de": "Gruppen- und Rollenänderungen gehören nicht zu den Ereignissen, die Refresh Tokens widerrufen; auch die nächste Erneuerung klappt und liefert wieder ein Token ohne die Rolle."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "The refresh token still carries Expenses.Approver from her sign-in; the 403 comes from the API asking Entra about her groups.",
+            "de": "Das Refresh Token trägt noch Expenses.Approver aus ihrer Anmeldung; das 403 kommt daher, dass die API Entra nach ihren Gruppen fragt."
+          },
+          "whyNot": {
+            "en": "The refresh token does not freeze any roles, and the API does not ask Entra per call; it reads roles from the new token, which has none.",
+            "de": "Das Refresh Token friert keine Rollen ein, und die API fragt Entra nicht bei jedem Aufruf; sie liest roles aus dem neuen Token, das keine enthält."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "MSAL answered from its cache instead of calling Entra; only a new interactive sign-in would show Entra the role change.",
+            "de": "MSAL antwortete aus seinem Cache, statt Entra zu fragen; erst eine neue interaktive Anmeldung würde Entra die Rollenänderung zeigen."
+          },
+          "whyNot": {
+            "en": "The log shows a real POST to the token endpoint answered with 200; and no new sign-in is needed, as every renewal reflects the directory.",
+            "de": "Das Log zeigt einen echten POST an den Token-Endpunkt mit Antwort 200; und eine neue Anmeldung braucht es nicht, weil jede Erneuerung das Verzeichnis abbildet."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "A role change revokes nothing: Entra renews as usual, works out Mia's claims afresh, and the new token has no roles, hence 403.",
+            "de": "Eine Rollenänderung widerruft nichts: Entra erneuert wie immer, berechnet Mias Claims neu, und das neue Token hat kein roles, daher 403."
+          },
+          "correct": true
+        }
+      ],
+      "explanation": {
+        "en": "A role is a claim, not part of the session: Entra revokes refresh tokens for events such as \"Revoke sessions\" or a password change; Microsoft's list of these events contains no group or role change. So the renewal at 10:45 is routine, and it is exactly the moment Entra works out Mia's claims from the directory as it is now; the new access token simply carries no roles. The API, which decides on the token in front of it, answers 403: valid token, missing permission. Mia stays signed in and can keep doing whatever she is still allowed to do.",
+        "de": "Eine Rolle ist ein Claim, kein Teil der Session: Entra widerruft Refresh Tokens bei Ereignissen wie \"Revoke sessions\" oder einem Passwortwechsel; Microsofts Liste dieser Ereignisse enthält keine Gruppen- oder Rollenänderung. Die Erneuerung um 10:45 ist also Routine, und genau in diesem Moment berechnet Entra Mias Claims aus dem Verzeichnis, wie es jetzt ist; das neue Access Token trägt einfach kein roles. Die API, die anhand des vorliegenden Tokens entscheidet, antwortet mit 403: gültiges Token, fehlende Berechtigung. Mia bleibt angemeldet und kann weiterhin tun, was sie noch darf."
+      },
+      "lab": [
+        {
+          "flow": "refresh-token",
+          "step": 4,
+          "opts": {
+            "change": "role"
+          }
+        }
+      ],
+      "source": "MS Learn: Refresh tokens; MS Learn: Access tokens; MS Learn: App roles; RFC 6750 §3.1"
     }
   ]
 };

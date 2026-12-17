@@ -302,7 +302,9 @@ function Lab() {
     requestAnimationFrame(() => {
       const el = document.getElementById(`quiz-${id}`);
       el?.scrollIntoView({ block: "start" });
-      el?.querySelector("h3, h2")?.focus?.();
+      // The current question, lesson or result heading; before a run, the start button.
+      const target = el?.querySelector('h3[tabindex="-1"]') || el?.querySelector("button");
+      target?.focus({ preventScroll: true });
     });
   };
 

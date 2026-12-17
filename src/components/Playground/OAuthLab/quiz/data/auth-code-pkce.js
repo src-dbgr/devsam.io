@@ -738,18 +738,20 @@ const QUIZ = {
         "en": "The header names the key, the key comes from Entra's published JWKS, and only a valid signature proves that the payload was written by Entra and not changed. Together with iss, aud, exp and nbf it decides whether the token is valid for this API at all; within that step the order of the checks does not matter (RFC 7519 §7.2), but all must pass before any claim is used. Authorization comes last, because a decision based on claims of an unvalidated token is a decision based on attacker input.",
         "de": "Der Header nennt den Schlüssel, der Schlüssel kommt aus der veröffentlichten JWKS von Entra, und erst eine gültige Signatur beweist, dass die Payload von Entra stammt und unverändert ist. Zusammen mit iss, aud, exp und nbf entscheidet sie, ob das Token für diese API überhaupt gültig ist; innerhalb dieses Schritts spielt die Reihenfolge der Prüfungen keine Rolle (RFC 7519 §7.2), aber alle müssen bestanden sein, bevor ein Claim verwendet wird. Die Autorisierung kommt zuletzt, denn ein Entscheid aufgrund der Claims eines ungeprüften Tokens ist ein Entscheid aufgrund von Angreifer-Eingaben."
       },
-      "whyNot": {
-        "en": [
-          "3 before 2 – Without the kid the API does not know which of Entra's keys to use (and whether its cache is stale).",
-          "4 before 3 – The signature can only be verified with the right public key, so the key has to be found first.",
-          "5 before 4 – Claims of an unvalidated token can be forged, expired or meant for another API, yet carry the right role name; such a token must be rejected (401) before roles are even considered (403)."
-        ],
-        "de": [
-          "3 vor 2 – Ohne kid weiss die API nicht, welchen Schlüssel von Entra sie verwenden soll (und ob ihr Cache veraltet ist).",
-          "4 vor 3 – Die Signatur lässt sich nur mit dem richtigen öffentlichen Schlüssel prüfen, der Schlüssel muss also zuerst gefunden sein.",
-          "5 vor 4 – Die Claims eines ungeprüften Tokens können gefälscht, abgelaufen oder für eine andere API sein und trotzdem den richtigen Rollennamen tragen; ein solches Token muss abgelehnt werden (401), bevor roles überhaupt betrachtet wird (403)."
-        ]
-      },
+      "whyNot": [
+        {
+          "en": "3 before 2 – Without the kid the API does not know which of Entra's keys to use (and whether its cache is stale).",
+          "de": "3 vor 2 – Ohne kid weiss die API nicht, welchen Schlüssel von Entra sie verwenden soll (und ob ihr Cache veraltet ist)."
+        },
+        {
+          "en": "4 before 3 – The signature can only be verified with the right public key, so the key has to be found first.",
+          "de": "4 vor 3 – Die Signatur lässt sich nur mit dem richtigen öffentlichen Schlüssel prüfen, der Schlüssel muss also zuerst gefunden sein."
+        },
+        {
+          "en": "5 before 4 – Claims of an unvalidated token can be forged, expired or meant for another API, yet carry the right role name; such a token must be rejected (401) before roles are even considered (403).",
+          "de": "5 vor 4 – Die Claims eines ungeprüften Tokens können gefälscht, abgelaufen oder für eine andere API sein und trotzdem den richtigen Rollennamen tragen; ein solches Token muss abgelehnt werden (401), bevor roles überhaupt betrachtet wird (403)."
+        }
+      ],
       "lab": [
         {
           "flow": "auth-code-pkce",
@@ -1247,6 +1249,265 @@ const QUIZ = {
         }
       ],
       "source": "MS Learn: ID token claims; MS Learn: Access token claims"
+    },
+    {
+      "id": "PKCE-15",
+      "objective": "L1",
+      "type": "single",
+      "kind": "reasoning",
+      "prompt": {
+        "en": "The SPA's client_id c1a5… is in every /authorize URL and in the public JavaScript bundle, and the SPA has no secret. A colleague worries: \"So a phishing site can start the sign-in with our client_id and collect tokens for the Expenses API in Mia's name.\" What stops that site?",
+        "de": "Die client_id der SPA, c1a5…, steht in jeder /authorize-URL und im öffentlichen JavaScript-Bundle, und die SPA hat kein Secret. Eine Kollegin befürchtet: \"Dann kann eine Phishing-Seite die Anmeldung mit unserer client_id starten und Tokens für die Expenses API in Mias Namen einsammeln.\" Was hält diese Seite auf?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "The PKCE check in step 10 shows Entra that the token request comes from the genuine Example Expenses SPA and not from some other app.",
+            "de": "Die PKCE-Prüfung in Schritt 10 zeigt Entra, dass die Token-Anfrage von der echten SPA von Example Expenses kommt, nicht von einer anderen App."
+          },
+          "whyNot": {
+            "en": "PKCE only shows that the redeemer started this flow; a phishing site that starts its own flow with its own verifier passes the check, so PKCE says nothing about which app is asking.",
+            "de": "PKCE zeigt nur, dass der Einlöser diesen Ablauf gestartet hat; eine Phishing-Seite, die einen eigenen Ablauf mit eigenem Verifier startet, besteht die Prüfung, PKCE sagt also nichts darüber, welche App fragt."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "The tokens are bound to the browser in which the sign-in ran, so tokens the phishing site obtains do not work from its own server.",
+            "de": "Die Tokens sind an den Browser gebunden, in dem die Anmeldung lief, darum funktionieren Tokens der Phishing-Seite nicht von deren eigenem Server aus."
+          },
+          "whyNot": {
+            "en": "Access and refresh tokens are bearer tokens: whoever holds them can use them from anywhere.",
+            "de": "Access und Refresh Tokens sind Bearer Tokens: Wer sie hat, kann sie von überall benutzen."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Entra sends the code only to a redirect URI registered for c1a5…, so it lands at expenses.example.com, never at the phishing site.",
+            "de": "Entra schickt den Code nur an eine für c1a5… registrierte Redirect-URI, er landet also bei expenses.example.com und nie bei der Phishing-Seite."
+          },
+          "correct": true
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Entra asks Mia for consent again whenever the client_id is used from a new website, and shows her that website's domain name.",
+            "de": "Entra fragt Mia erneut nach ihrer Zustimmung, sobald die client_id von einer neuen Website aus benutzt wird, und zeigt ihr deren Domain."
+          },
+          "whyNot": {
+            "en": "Consent is recorded per app (client_id) and user, not per website; a consent already given is not asked again just because another page starts the flow.",
+            "de": "Der Consent wird pro App (client_id) und Person festgehalten, nicht pro Website; ein bereits erteilter Consent wird nicht erneut abgefragt, nur weil eine andere Seite den Ablauf startet."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "A public client cannot prove who it is, so RFC 6749 requires the authorization server to tie such a client to its registered redirect URIs instead. The phishing site can start a flow with c1a5…, even with a PKCE pair of its own, but after the sign-in Entra sends the browser with the code only to a redirect URI registered for that client_id, i.e. to the real SPA, which drops a response it did not ask for. Without the code the phishing site has nothing to redeem, which is also why redirect URIs must be registered exactly.",
+        "de": "Ein Public Client kann nicht beweisen, wer er ist, darum verlangt RFC 6749, dass der Autorisierungsserver einen solchen Client stattdessen an seine registrierten Redirect-URIs bindet. Die Phishing-Seite kann einen Ablauf mit c1a5… starten, sogar mit einem eigenen PKCE-Paar, aber nach der Anmeldung schickt Entra den Browser mit dem Code nur an eine für diese client_id registrierte Redirect-URI, also zur echten SPA, die eine Antwort verwirft, nach der sie nicht gefragt hat. Ohne Code hat die Phishing-Seite nichts einzulösen; auch darum müssen Redirect-URIs exakt registriert sein."
+      },
+      "lab": [
+        {
+          "flow": "auth-code-pkce",
+          "step": 4
+        }
+      ],
+      "source": "RFC 6749 §2.1, §10.2; RFC 9700 §2.1; RFC 6750 §1.2; MS Learn: Auth code flow"
+    },
+    {
+      "id": "PKCE-16",
+      "objective": "L3",
+      "type": "single",
+      "kind": "scenario",
+      "prompt": {
+        "en": "An attacker starts a sign-in to Example Expenses with his own account and, after Entra's redirect, keeps the URL instead of letting his browser open it. He sends Mia the link https://expenses.example.com/auth/callback#code=<his code>&state=<his state>. Mia is not in the middle of a sign-in, and Example Expenses implements every check correctly. Where is this forged response stopped first, and what would it otherwise have caused?",
+        "de": "Ein Angreifer startet eine Anmeldung bei Example Expenses mit seinem eigenen Konto und behält nach dem Redirect von Entra die URL, statt sie seinen Browser öffnen zu lassen. Er schickt Mia den Link https://expenses.example.com/auth/callback#code=<sein Code>&state=<sein state>. Mia ist gerade nicht in einer Anmeldung, und Example Expenses setzt jede Prüfung korrekt um. Wo wird diese gefälschte Antwort zuerst gestoppt, und was hätte sie sonst bewirkt?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "In the SPA's callback: no stored state matches, so the SPA drops the response; otherwise Mia could end up working in the attacker's account.",
+            "de": "Im Callback der SPA: Kein gespeicherter state passt, also verwirft die SPA die Antwort; sonst würde Mia womöglich im Konto des Angreifers arbeiten."
+          },
+          "correct": true
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "At Entra's token endpoint: Entra sees that the code was issued to someone other than Mia and refuses it; otherwise the attacker would get her tokens.",
+            "de": "Am Token-Endpunkt von Entra: Entra sieht, dass der Code für jemand anderen als Mia ausgestellt wurde, und lehnt ab; sonst bekäme der Angreifer ihre Tokens."
+          },
+          "whyNot": {
+            "en": "At the token endpoint Entra does not know who sits at the browser; it checks code, client_id, redirect_uri and verifier, and the injected code would yield tokens for the attacker's account, not Mia's.",
+            "de": "Am Token-Endpunkt weiss Entra nicht, wer am Browser sitzt; es prüft Code, client_id, redirect_uri und Verifier, und der eingeschleuste Code ergäbe Tokens für das Konto des Angreifers, nicht für Mias."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "At the ID token check: the SPA redeems the code, finds a nonce it never created and discards the tokens; otherwise the attacker could read Mia's reports.",
+            "de": "Bei der Prüfung des ID-Tokens: Die SPA löst den Code ein, findet eine nie erzeugte nonce und verwirft die Tokens; sonst könnte der Angreifer Mias Berichte lesen."
+          },
+          "whyNot": {
+            "en": "With a correct state check the SPA never redeems the code; and the risk is not the attacker reading Mia's data but Mia working in his account.",
+            "de": "Mit korrekter state-Prüfung löst die SPA den Code nie ein; und die Gefahr ist nicht, dass der Angreifer Mias Daten liest, sondern dass Mia in seinem Konto arbeitet."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Nowhere: state only protects against stolen codes, not against injected ones, so Mia ends up signed in to the attacker's account without noticing.",
+            "de": "Nirgends: state schützt nur vor gestohlenen Codes, nicht vor eingeschleusten, also ist Mia am Ende unbemerkt im Konto des Angreifers angemeldet."
+          },
+          "whyNot": {
+            "en": "Recognising responses this browser never asked for is exactly what state is for (CSRF); a stolen code redeemed elsewhere is the case state cannot catch.",
+            "de": "Antworten zu erkennen, nach denen dieser Browser nie gefragt hat, ist genau die Aufgabe von state (CSRF); ein gestohlener Code, der anderswo eingelöst wird, ist der Fall, den state nicht abfangen kann."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "This is CSRF against the redirect URI: the attacker injects his own code so that the SPA would sign Mia in as him, and whatever she then enters, such as receipts, lands in his account (RFC 6749 §10.12). The first check the response meets is the SPA's own: state must match a value this browser stored when it started a sign-in, and since Mia started none, the SPA drops the response before redeeming anything. Even without that check the redemption would fail, because the SPA holds no verifier for the attacker's challenge; RFC 9700 accepts PKCE as CSRF protection too, but state stops the response earlier, in the browser.",
+        "de": "Das ist CSRF gegen die Redirect-URI: Der Angreifer schleust seinen eigenen Code ein, damit die SPA Mia als ihn anmeldet, und was sie danach erfasst, etwa Belege, landet in seinem Konto (RFC 6749 §10.12). Die erste Prüfung, auf die die Antwort trifft, ist die der SPA selbst: state muss zu einem Wert passen, den dieser Browser beim Start einer Anmeldung gespeichert hat, und weil Mia keine gestartet hat, verwirft die SPA die Antwort, bevor sie etwas einlöst. Auch ohne diese Prüfung würde das Einlösen scheitern, weil die SPA keinen Verifier zur Challenge des Angreifers hat; RFC 9700 lässt auch PKCE als CSRF-Schutz gelten, aber state stoppt die Antwort früher, schon im Browser."
+      },
+      "lab": [
+        {
+          "flow": "auth-code-pkce",
+          "step": 3
+        }
+      ],
+      "source": "RFC 6749 §10.12; RFC 9700 §4.7, §4.7.1; RFC 7636 §4.6"
+    },
+    {
+      "id": "PKCE-17",
+      "objective": "L4",
+      "type": "single",
+      "kind": "scenario",
+      "prompt": {
+        "en": "The Expenses API must record who submits each report. A developer proposes that the SPA send the ID token in an extra header X-Id-Token next to the access token: \"The ID token says who Mia is, the access token only what the SPA may do.\" How do you assess this?",
+        "de": "Die Expenses API muss festhalten, wer welchen Bericht einreicht. Ein Entwickler schlägt vor, dass die SPA neben dem Access Token das ID-Token in einem zusätzlichen Header X-Id-Token mitschickt: \"Das ID-Token sagt, wer Mia ist, das Access Token nur, was die SPA darf.\" Wie beurteilst du das?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Good design: the API validates both tokens, takes Mia's identity from the ID token and her permissions from the access token.",
+            "de": "Gutes Design: Die API prüft beide Tokens, nimmt Mias Identität aus dem ID-Token und ihre Berechtigungen aus dem Access Token."
+          },
+          "whyNot": {
+            "en": "The API is not the ID token's recipient; accepting it in a second header is the same mistake as accepting it as a bearer token, and the access token already says who Mia is.",
+            "de": "Die API ist nicht Empfänger des ID-Tokens; es in einem zweiten Header anzunehmen, ist derselbe Fehler, wie es als Bearer Token anzunehmen, und das Access Token sagt bereits, wer Mia ist."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Acceptable if the API validates the ID token's signature and checks that its oid matches the oid in the access token.",
+            "de": "Vertretbar, wenn die API die Signatur des ID-Tokens prüft und kontrolliert, dass dessen oid zur oid im Access Token passt."
+          },
+          "whyNot": {
+            "en": "Matching oids show that both tokens belong to Mia, but the ID token is still not addressed to the API, and the check adds nothing the access token does not already give.",
+            "de": "Passende oids zeigen, dass beide Tokens zu Mia gehören, aber das ID-Token ist trotzdem nicht an die API adressiert, und die Prüfung bringt nichts, was das Access Token nicht schon liefert."
+          }
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Better without the ID token: the SPA reads Mia's oid from it and sends it as a plain header, which saves the API a check.",
+            "de": "Besser ohne ID-Token: Die SPA liest Mias oid daraus und schickt sie als einfachen Header, das erspart der API eine Prüfung."
+          },
+          "whyNot": {
+            "en": "A plain header from the browser is input that anyone can set; the API may take identity only from a token it has validated.",
+            "de": "Ein einfacher Header aus dem Browser ist eine Eingabe, die jeder setzen kann; die API darf die Identität nur aus einem Token nehmen, das sie geprüft hat."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Not needed: the access token is addressed to the API and already identifies Mia (oid, tid); the ID token is for the SPA.",
+            "de": "Unnötig: Das Access Token ist an die API adressiert und nennt Mia bereits (oid, tid); das ID-Token ist für die SPA bestimmt."
+          },
+          "correct": true
+        }
+      ],
+      "explanation": {
+        "en": "The ID token is the SPA's proof that Mia signed in; its aud is the SPA, so the API is not its recipient and must not rely on it, in whatever header it arrives. The access token, addressed to the API, is issued for Mia and identifies her with oid and tid; that is where the API takes the submitter from. \"Identity from the ID token, permissions from the access token\" mixes up the two recipients: each token carries what its own recipient needs.",
+        "de": "Das ID-Token ist der Nachweis der SPA, dass sich Mia angemeldet hat; sein aud ist die SPA, die API ist also nicht sein Empfänger und darf sich nicht darauf stützen, in welchem Header es auch ankommt. Das Access Token, an die API adressiert, ist für Mia ausgestellt und nennt sie mit oid und tid; daraus nimmt die API, wer einreicht. \"Identität aus dem ID-Token, Berechtigungen aus dem Access Token\" verwechselt die beiden Empfänger: Jedes Token trägt, was sein eigener Empfänger braucht."
+      },
+      "lab": [
+        {
+          "flow": "auth-code-pkce",
+          "step": 11
+        }
+      ],
+      "source": "OIDC Core §2; MS Learn: ID tokens; MS Learn: Access tokens; MS Learn: Access token claims"
+    },
+    {
+      "id": "PKCE-18",
+      "objective": "L6",
+      "type": "single",
+      "kind": "scenario",
+      "prompt": {
+        "en": "The Example Expenses team wants a branded sign-in form inside the SPA: the SPA posts Mia's user name and password to Entra's token endpoint with grant_type=password. Their argument: \"Entra still applies MFA and Conditional Access; the password only passes through our form.\" How do you assess this?",
+        "de": "Das Team von Example Expenses will ein eigenes, gestaltetes Anmeldeformular in der SPA: Die SPA schickt Mias Benutzernamen und Passwort mit grant_type=password an den Token-Endpunkt von Entra. Ihr Argument: \"Entra wendet MFA und Conditional Access weiterhin an; das Passwort läuft nur durch unser Formular.\" Wie beurteilst du das?"
+      },
+      "options": [
+        {
+          "key": "A",
+          "text": {
+            "en": "Acceptable if the form is served over HTTPS and the SPA discards the password right after the token request.",
+            "de": "Vertretbar, wenn das Formular über HTTPS ausgeliefert wird und die SPA das Passwort gleich nach dem Token-Request verwirft."
+          },
+          "whyNot": {
+            "en": "HTTPS and discarding protect transport and storage, but the app still sees the password, and MFA still cannot happen.",
+            "de": "HTTPS und Verwerfen schützen Transport und Speicherung, aber die App sieht das Passwort trotzdem, und MFA ist weiterhin nicht möglich."
+          }
+        },
+        {
+          "key": "B",
+          "text": {
+            "en": "Reject it: the SPA would handle Mia's password, and this grant has no step for MFA, so users who need MFA are blocked.",
+            "de": "Ablehnen: Die SPA hätte Mias Passwort in der Hand, und dieser Grant hat keinen Schritt für MFA, Personen, die MFA brauchen, werden blockiert."
+          },
+          "correct": true
+        },
+        {
+          "key": "C",
+          "text": {
+            "en": "Reject it: Entra accepts grant_type=password only from confidential clients, and a SPA cannot authenticate as one.",
+            "de": "Ablehnen: Entra nimmt grant_type=password nur von Confidential Clients an, und eine SPA kann sich nicht als solcher ausweisen."
+          },
+          "whyNot": {
+            "en": "Entra accepts the password grant from public clients too, without a secret; the reasons to reject it are the password in the app and the missing MFA, not the client type.",
+            "de": "Entra nimmt den Password Grant auch von Public Clients an, ohne Secret; Gründe für die Ablehnung sind das Passwort in der App und das fehlende MFA, nicht die Art des Clients."
+          }
+        },
+        {
+          "key": "D",
+          "text": {
+            "en": "Acceptable for employees, because Conditional Access applies the same MFA rules to the password request as to Entra's page.",
+            "de": "Vertretbar für Mitarbeitende, weil Conditional Access auf die Passwort-Anfrage dieselben MFA-Regeln anwendet wie auf die Seite von Entra."
+          },
+          "whyNot": {
+            "en": "Conditional Access cannot add an MFA prompt to a single non-interactive request; Microsoft states that such users are blocked instead.",
+            "de": "Conditional Access kann einer einzelnen nicht interaktiven Anfrage keine MFA-Abfrage hinzufügen; laut Microsoft werden solche Personen stattdessen blockiert."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "With the password grant (ROPC) the app itself receives the password: credentials can leak in more places, and users learn to type their password into pages other than Entra's; RFC 9700 says this grant must not be used. It also has no place for a second factor: Microsoft states that users who need MFA are blocked instead, and that MFA can only be prompted in the browser. The way to a branded experience is authorization code with PKCE on Entra's own sign-in page, which can carry the company's branding.",
+        "de": "Beim Password Grant (ROPC) erhält die App selbst das Passwort: Zugangsdaten können an mehr Stellen durchsickern, und die Leute gewöhnen sich daran, ihr Passwort auf anderen Seiten als der von Entra einzutippen; RFC 9700 sagt, dieser Grant darf nicht verwendet werden. Ausserdem hat er keinen Platz für einen zweiten Faktor: Laut Microsoft werden Personen, die MFA brauchen, stattdessen blockiert, und MFA kann nur im Browser abgefragt werden. Der Weg zu einer gestalteten Anmeldung ist Authorization Code mit PKCE auf der eigenen Anmeldeseite von Entra, die das Branding der Firma tragen kann."
+      },
+      "lab": [
+        {
+          "flow": "auth-code-pkce",
+          "step": 5
+        },
+        {
+          "overview": true
+        }
+      ],
+      "source": "RFC 9700 §2.4; OAuth 2.1 Draft; MS Learn: ROPC"
     }
   ]
 };

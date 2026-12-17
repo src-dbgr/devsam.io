@@ -51,7 +51,8 @@ export function drawQuestions(quiz, size, rng) {
   const byObjective = new Map(quiz.objectives.map((o) => [o.id, shuffled(pool.filter((x) => x.objective === o.id).map((x) => x.id), rng)]));
   const chosen = [];
   const reserved = new Set();
-  for (const ids of byObjective.values()) if (ids.length) chosen.push(ids[0]);
+  // With more objectives than places (not the case today), chance decides which go.
+  for (const ids of shuffled([...byObjective.values()], rng)) if (ids.length) chosen.push(ids[0]);
   const byCount = shuffled([...byObjective.values()], rng).sort((a, b) => b.length - a.length);
   for (const ids of byCount) {
     if (ids.length >= 2 && pool.length - reserved.size - 1 >= n) reserved.add(ids[1]);
