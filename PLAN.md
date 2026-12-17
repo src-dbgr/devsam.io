@@ -1,3 +1,5 @@
+Approved: 2026-12-17 (reviewer)
+
 # Plan: remember quiz progress in the browser (opt-in spaced repetition)
 
 ## Goal
