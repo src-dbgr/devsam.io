@@ -457,7 +457,7 @@ export const GLOSSARY = {
   },
   "http-401-403": {
     term: "401 vs. 403",
-    text: { en: "[[http|HTTP]] status codes. 401 Unauthorized: \"I don't know who you are\" (token missing, invalid, expired). 403 Forbidden: \"I know who you are, and you may not\".", de: "[[http|HTTP]]-Statuscodes. 401 Unauthorized: \"Ich weiss nicht, wer du bist\" (Token fehlt, ungültig, abgelaufen). 403 Forbidden: \"Ich weiss, wer du bist, und du darfst nicht\"." },
+    text: { en: "[[http|HTTP]] status codes. 401 Unauthorized: \"I don't know who you are\" (token missing, invalid, expired). 403 Forbidden: \"I know who you are, and you may not\" (a role or [[scope|scope]] is missing; [[rfc|RFC]] 6750 calls the scope case insufficient_scope).", de: "[[http|HTTP]]-Statuscodes. 401 Unauthorized: \"Ich weiss nicht, wer du bist\" (Token fehlt, ungültig, abgelaufen). 403 Forbidden: \"Ich weiss, wer du bist, und du darfst nicht\" (eine Rolle oder ein [[scope|Scope]] fehlt; beim Scope nennt [[rfc|RFC]] 6750 das insufficient_scope)." },
   },
   csrf: {
     term: "CSRF",

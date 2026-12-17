@@ -107,8 +107,8 @@ const flow = {
     [
       { en: "Lifetimes (defaults)", de: "Laufzeiten (Standardwerte)" },
       {
-        en: "[[token-lifetime|Access token]]: by default random, 60 to 90 minutes; an admin can set 10 minutes to 1 day with a token lifetime policy, and [[cae|CAE]] tokens live up to 28 hours. [[refresh-token-lifetime|Refresh token]] (not configurable): for a [[spa|SPA]] 24 hours from sign-in, fixed; for other apps no fixed end, but it expires after 90 days without use ([[aadsts|AADSTS700082]]), and every use returns a fresh one.",
-        de: "[[token-lifetime|Access Token]]: standardmässig zufällig, 60 bis 90 Minuten; ein Admin kann mit einer Token-Lifetime-Policy 10 Minuten bis 1 Tag festlegen, und [[cae|CAE]]-Tokens leben bis zu 28 Stunden. [[refresh-token-lifetime|Refresh Token]] (nicht einstellbar): für eine [[spa|SPA]] 24 Stunden ab Anmeldung, fix; für andere Apps ohne festes Ende, aber es verfällt nach 90 Tagen ohne Nutzung ([[aadsts|AADSTS700082]]), und jede Nutzung liefert ein frisches.",
+        en: "[[token-lifetime|Access token]]: by default random, 60 to 90 minutes; an admin can set 10 minutes to 1 day with a token lifetime policy, and [[cae|CAE]] tokens live up to 28 hours. [[refresh-token-lifetime|Refresh token]] (not configurable): for a [[spa|SPA]] 24 hours from sign-in, fixed; for other apps 90 days according to Microsoft's table, for some guest sign-ins 12 or 24 hours; every use returns a fresh one, and an expired one fails with [[aadsts|AADSTS700082]].",
+        de: "[[token-lifetime|Access Token]]: standardmässig zufällig, 60 bis 90 Minuten; ein Admin kann mit einer Token-Lifetime-Policy 10 Minuten bis 1 Tag festlegen, und [[cae|CAE]]-Tokens leben bis zu 28 Stunden. [[refresh-token-lifetime|Refresh Token]] (nicht einstellbar): für eine [[spa|SPA]] 24 Stunden ab Anmeldung, fix; für andere Apps laut der Tabelle von Microsoft 90 Tage, bei manchen Gast-Anmeldungen 12 oder 24 Stunden; jede Nutzung liefert ein frisches, und ein abgelaufenes scheitert mit [[aadsts|AADSTS700082]].",
       },
     ],
     [
@@ -198,8 +198,8 @@ const flow = {
     "refresh-token-lifetime": {
       term: { en: "Refresh token lifetime", de: "Laufzeit des Refresh Tokens" },
       text: {
-        en: "At Entra: 24 hours for single-page apps, counted from sign-in and not extended by renewals; for other apps no fixed end: it expires after 90 days without use, and each use returns a new one. Not configurable.",
-        de: "Bei Entra: 24 Stunden für Single-Page-Apps, ab der Anmeldung gezählt und durch Erneuerungen nicht verlängert; für andere Apps kein festes Ende: Es verfällt nach 90 Tagen ohne Nutzung, und jede Nutzung liefert ein neues. Nicht einstellbar.",
+        en: "At Entra: 24 hours for single-page apps, counted from sign-in and not extended by renewals. For other apps Microsoft's table gives 90 days; some guest sign-ins (direct federation, email one-time passcode) get 12 or 24 hours. Each use returns a new one. Not configurable.",
+        de: "Bei Entra: 24 Stunden für Single-Page-Apps, ab der Anmeldung gezählt und durch Erneuerungen nicht verlängert. Für andere Apps nennt die Tabelle von Microsoft 90 Tage; manche Gast-Anmeldungen (direkte Föderation, Einmal-Passcode per E-Mail) bekommen 12 oder 24 Stunden. Jede Nutzung liefert ein neues. Nicht einstellbar.",
       },
       why: { en: "A token stored in the browser is easier to steal, so it lives shorter there.", de: "Ein im Browser gespeichertes Token ist leichter zu stehlen, darum lebt es dort kürzer." },
     },
@@ -426,8 +426,8 @@ const flow = {
         : { en: "Entra decrypts the refresh token, checks it and works out Mia's [[claim|claims]] afresh.", de: "Entra entschlüsselt das Refresh Token, prüft es und stellt Mias [[claim|Claims]] neu zusammen." },
       detail: old
         ? {
-            en: "A [[spa|SPA]]'s refresh token lives 24 hours, counted from sign-in. Every renewal hands out a new refresh token, but it keeps that same deadline. For other apps it expires only after 90 days without use. Neither can be changed. See [[refresh-token-lifetime|refresh token lifetime]].",
-            de: "Das Refresh Token einer [[spa|SPA]] lebt 24 Stunden, ab der Anmeldung gezählt. Jede Erneuerung gibt ein neues Refresh Token aus, aber mit derselben Frist. Bei anderen Apps verfällt es erst nach 90 Tagen ohne Nutzung. Beides lässt sich nicht ändern. Siehe [[refresh-token-lifetime|Laufzeit des Refresh Tokens]].",
+            en: "A [[spa|SPA]]'s refresh token lives 24 hours, counted from sign-in. Every renewal hands out a new refresh token, but it keeps that same deadline. For other apps Microsoft gives 90 days. Neither can be changed. See [[refresh-token-lifetime|refresh token lifetime]].",
+            de: "Das Refresh Token einer [[spa|SPA]] lebt 24 Stunden, ab der Anmeldung gezählt. Jede Erneuerung gibt ein neues Refresh Token aus, aber mit derselben Frist. Bei anderen Apps gibt Microsoft 90 Tage. Beides lässt sich nicht ändern. Siehe [[refresh-token-lifetime|Laufzeit des Refresh Tokens]].",
           }
         : {
             en: `Entra checks that the refresh token belongs to this client ID, has not expired and has not been revoked (for example by "Revoke sessions", or by a password change if Mia signed in with her password). Then it builds the new access token from the directory as it is today, not from a copy of the old token.${roleChange ? ` Mia is no longer in ${group.name}, so ${api.userRole} drops out of roles.` : ` Mia is still in ${group.name}, so roles keeps ${api.userRole}.`}`,

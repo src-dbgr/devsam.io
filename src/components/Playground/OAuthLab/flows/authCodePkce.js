@@ -317,7 +317,7 @@ const flow = {
       channel: "front",
       label: { en: "credentials + MFA", de: "Anmeldedaten + MFA" },
       carries: { en: "password or passkey", de: "Passwort oder Passkey" },
-      title: { en: `${name} proves their identity to Entra, not to the [[spa|SPA]].`, de: `${name} weist sich bei Entra aus, nicht bei der [[spa|SPA]].` },
+      title: { en: `${name} signs in at Entra, not at the [[spa|SPA]].`, de: `${name} weist sich bei Entra aus, nicht bei der [[spa|SPA]].` },
       detail: {
         en: "Password, passkey or authenticator app, as Entra's rules demand. [[conditional-access|Conditional Access]] can require [[mfa|MFA]], a managed device or a trusted location at this point.",
         de: "Passwort, Passkey oder Authenticator-App, wie es die Regeln von Entra verlangen. [[conditional-access|Conditional Access]] kann hier [[mfa|MFA]], ein verwaltetes Gerät oder einen vertrauenswürdigen Ort verlangen.",
@@ -429,9 +429,10 @@ const flow = {
           method: "POST",
           url: tokenUrl,
           host: "login.microsoftonline.com",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: spa.origin },
           body: formBody({ client_id: spa.clientId, grant_type: "authorization_code", code: short(code, 40), redirect_uri: enc(spa.redirectUri), code_verifier: randomString(32) }),
         }),
+        wireNote: { en: "The attacker adds the Origin header by hand. Entra requires it for a [[spa|SPA]] [[redirect-uri|redirect URI]], and outside a browser anyone can send any value.", de: "Den Origin-Header setzt der Angreifer von Hand. Entra verlangt ihn bei einer [[redirect-uri|Redirect-URI]] vom Typ [[spa|SPA]], und ausserhalb eines Browsers kann jeder jeden Wert schicken." },
         achieved: { en: "The attempt reaches Entra.", de: "Der Versuch erreicht Entra." },
       });
       add({
@@ -559,13 +560,13 @@ const flow = {
       holds: { spa: [{ en: `signed in: ${name}`, de: `angemeldet: ${name}` }] },
       title: { en: `The [[spa|SPA]] checks the ID token and greets ${name}.`, de: `Die [[spa|SPA]] prüft das ID-Token und begrüsst ${name}.` },
       detail: {
-        en: "[[msal|MSAL]] checks the [[signature]], the [[issuer]] (this [[tenant|tenant]]), that the [[audience]] is the [[spa|SPA]]'s own client ID, that the token has not expired, and that nonce matches the value from step 3. Then the SPA can show the user's name.",
-        de: "[[msal|MSAL]] prüft die [[signature|Signatur]], den [[issuer|Aussteller]] (diesen [[tenant|Tenant]]), ob der [[audience|Empfänger]] die eigene Client-ID der [[spa|SPA]] ist, ob das Token nicht abgelaufen ist und ob nonce zum Wert aus Schritt 3 passt. Dann kann die SPA den Namen anzeigen.",
+        en: "[[msal|MSAL]] checks the [[issuer]] (this [[tenant|tenant]]), that the [[audience]] is the [[spa|SPA]]'s own client ID, that the token has not expired, and that nonce matches the value from step 3. It does not have to check the [[signature]]: the token came straight from Entra's [[token-endpoint|token endpoint]] over [[tls|TLS]], and OpenID Connect lets TLS stand in for the signature in that case. An [[api|API]], which gets tokens from callers, must always check it. Then the SPA can show the user's name.",
+        de: "[[msal|MSAL]] prüft den [[issuer|Aussteller]] (diesen [[tenant|Tenant]]), ob der [[audience|Empfänger]] die eigene Client-ID der [[spa|SPA]] ist, ob das Token nicht abgelaufen ist und ob nonce zum Wert aus Schritt 3 passt. Die [[signature|Signatur]] muss sie nicht prüfen: Das Token kam direkt vom [[token-endpoint|Token-Endpunkt]] von Entra über [[tls|TLS]], und OpenID Connect lässt TLS in diesem Fall an die Stelle der Signatur treten. Eine [[api|API]], die Tokens von Aufrufern bekommt, muss sie immer prüfen. Dann kann die SPA den Namen anzeigen.",
       },
       widget: "verify",
       verifyToken: id,
       tokens: [{ label: { en: "ID token", de: "ID-Token" }, kind: "jwt", value: id, audience: { en: "for the SPA", de: "für die SPA" }, notes: ID_TOKEN_NOTES, highlight: ["iss", "aud", "exp", "nonce", "oid"] }],
-      achieved: { en: "The [[spa|SPA]] knows reliably who signed in: signed by Entra, for this SPA, from this sign-in.", de: "Die [[spa|SPA]] weiss verlässlich, wer sich angemeldet hat: von Entra signiert, für diese SPA, aus dieser Anmeldung." },
+      achieved: { en: "The [[spa|SPA]] knows reliably who signed in: straight from Entra, for this SPA, from this sign-in.", de: "Die [[spa|SPA]] weiss verlässlich, wer sich angemeldet hat: direkt von Entra, für diese SPA, aus dieser Anmeldung." },
       terms: ["claim", "issuer", "audience", "signature"],
       secures: ["idtoken"],
     });
@@ -633,8 +634,8 @@ const flow = {
       holds: { api: [{ en: `caller: ${name}`, de: `Aufrufer: ${name}` }] },
       title: { en: "The [[api|API]] validates the token before it trusts a single [[claim|claim]] in it.", de: "Die [[api|API]] prüft das Token, bevor sie einem einzigen [[claim|Claim]] darin vertraut." },
       detail: {
-        en: `Signature with the key named by kid; iss is the Example Corp [[tenant|tenant]]; aud is the [[api|API]]'s own client ID; exp and nbf; scp contains ${api.scope}. Any failure returns [[http-401-403|401]] with WWW-Authenticate: Bearer error="invalid_token".`,
-        de: `Signatur mit dem Schlüssel, den kid nennt; iss ist der Example-Corp-Tenant; aud ist die eigene Client-ID der [[api|API]]; exp und nbf; scp enthält ${api.scope}. Jeder Fehler führt zu [[http-401-403|401]] mit WWW-Authenticate: Bearer error="invalid_token".`,
+        en: `Signature with the key named by kid; iss is the Example Corp [[tenant|tenant]]; aud is the [[api|API]]'s own client ID; exp and nbf; scp contains ${api.scope}. A missing, expired or otherwise invalid token returns [[http-401-403|401]] with WWW-Authenticate: Bearer error="invalid_token". A valid token without ${api.scope} returns 403 with error="insufficient_scope" ([[rfc|RFC]] 6750 §3.1).`,
+        de: `Signatur mit dem Schlüssel, den kid nennt; iss ist der Example-Corp-Tenant; aud ist die eigene Client-ID der [[api|API]]; exp und nbf; scp enthält ${api.scope}. Ein fehlendes, abgelaufenes oder sonst ungültiges Token führt zu [[http-401-403|401]] mit WWW-Authenticate: Bearer error="invalid_token". Ein gültiges Token ohne ${api.scope} führt zu 403 mit error="insufficient_scope" ([[rfc|RFC]] 6750 §3.1).`,
       },
       widget: "verify",
       verifyToken: at.token,

@@ -39,7 +39,7 @@ const ASSERTION_NOTES = {
   iss: { en: "The [[bff|BFF]]'s client ID: the BFF issued this assertion itself.", de: "Die Client-ID des [[bff|BFF]]: Das BFF hat diese Assertion selbst ausgestellt." },
   sub: { en: "Again the [[bff|BFF]]'s client ID: the assertion is about the BFF, not about a person.", de: "Wieder die Client-ID des [[bff|BFF]]: Die Assertion handelt vom BFF, nicht von einer Person." },
   aud: { en: "Entra's [[token-endpoint|token endpoint]]. The assertion is only valid there and cannot be used anywhere else.", de: "Der Token-Endpunkt von Entra. Die Assertion gilt nur dort und lässt sich nirgends sonst verwenden." },
-  exp: { en: "Expires after ten minutes. Kept short by convention (Microsoft recommends 5 to 10 minutes); Entra does not enforce a maximum.", de: "Läuft nach zehn Minuten ab. Kurz gehalten nach Konvention (Microsoft empfiehlt 5 bis 10 Minuten); Entra erzwingt kein Maximum." },
+  exp: { en: "Expires after ten minutes. Kept short by convention (Microsoft recommends 5 to 10 minutes).", de: "Läuft nach zehn Minuten ab. Kurz gehalten nach Konvention (Microsoft empfiehlt 5 bis 10 Minuten)." },
   jti: { en: "A fresh random ID for every assertion. It must be unique; a server may remember it to notice an assertion sent twice.", de: "Eine neue Zufalls-ID für jede Assertion. Sie muss eindeutig sein; ein Server darf sie sich merken, um eine doppelt geschickte Assertion zu erkennen." },
 };
 
@@ -60,8 +60,8 @@ const GLOSSARY = {
     why: { en: "Protects against [[csrf|CSRF]]: another site cannot act with Mia's session.", de: "Schützt vor [[csrf|CSRF]]: Eine fremde Website kann nicht mit Mias Session handeln." },
   },
   "host-prefix": {
-    term: "__Host-",
-    text: { en: "A name prefix for [[cookie|cookies]]. The browser accepts such a cookie only if it is Secure, has Path=/ and no Domain, so it belongs to exactly this one host and no subdomain can overwrite it.", de: "Ein Namenspräfix für [[cookie|Cookies]]. Der Browser nimmt ein solches Cookie nur an, wenn es Secure ist, Path=/ hat und keine Domain, so gehört es genau diesem einen Host, und keine Subdomain kann es überschreiben." },
+    term: "__Host-Http-",
+    text: { en: "A name prefix for [[cookie|cookies]]. The browser accepts such a cookie only if it is Secure, has Path=/ and no Domain, so it belongs to exactly this one host and no subdomain can overwrite it (that much is the older __Host- prefix). The Http- part adds: only a server response may set it, never JavaScript. [[rfc|RFC]] 10017 recommends this prefix for a [[bff|BFF]]. A browser that knows only __Host- still applies the __Host- rules, because the name starts with it.", de: "Ein Namenspräfix für [[cookie|Cookies]]. Der Browser nimmt ein solches Cookie nur an, wenn es Secure ist, Path=/ hat und keine Domain, so gehört es genau diesem einen Host, und keine Subdomain kann es überschreiben (so weit das ältere Präfix __Host-). Der Teil Http- ergänzt: Setzen darf es nur eine Server-Antwort, nie JavaScript. [[rfc|RFC]] 10017 empfiehlt dieses Präfix für ein [[bff|BFF]]. Ein Browser, der nur __Host- kennt, wendet trotzdem dessen Regeln an, weil der Name damit beginnt." },
   },
   csp: {
     term: "CSP",
@@ -125,7 +125,7 @@ const flow = {
       { en: "The [[bff|BFF]] redeems the code server to server, with [[pkce|PKCE]] and with proof of its own identity (a [[certificate]]).", de: "Das [[bff|BFF]] löst den Code von Server zu Server ein, mit [[pkce|PKCE]] und mit einem Nachweis seiner eigenen Identität (einem [[certificate|Zertifikat]])." },
       { en: "New step: the [[bff|BFF]] sets an [[httponly|HttpOnly]] [[session]] [[cookie|cookie]]. The tokens stay in the BFF's memory on the server.", de: "Neuer Schritt: Das [[bff|BFF]] setzt ein [[httponly|HttpOnly]]-[[session|Session]]-Cookie. Die Tokens bleiben im Speicher des BFF auf dem Server." },
       { en: "The browser calls the [[bff|BFF]] with the [[cookie|cookie]]; the BFF calls the [[api|API]] with the [[bearer|bearer token]].", de: "Der Browser ruft das [[bff|BFF]] mit dem [[cookie|Cookie]] auf; das BFF ruft die [[api|API]] mit dem [[bearer|Bearer Token]] auf." },
-      { en: "The [[bff|BFF]] renews tokens itself. As a confidential client it gets [[refresh-token|refresh tokens]] without the fixed 24-hour end of a [[spa|SPA]]; they expire only after 90 days without use.", de: "Das [[bff|BFF]] erneuert Tokens selbst. Als Confidential Client bekommt es [[refresh-token|Refresh Tokens]] ohne das feste 24-Stunden-Ende einer [[spa|SPA]]; sie verfallen erst nach 90 Tagen ohne Nutzung." },
+      { en: "The [[bff|BFF]] renews tokens itself. As a confidential client it gets [[refresh-token|refresh tokens]] without the 24-hour limit of a [[spa|SPA]]: Microsoft gives them 90 days.", de: "Das [[bff|BFF]] erneuert Tokens selbst. Als Confidential Client bekommt es [[refresh-token|Refresh Tokens]] ohne die 24-Stunden-Grenze einer [[spa|SPA]]: Microsoft gibt ihnen 90 Tage." },
     ],
   },
 
@@ -534,8 +534,8 @@ const flow = {
       carries: "id_token, access_token, refresh_token",
       title: { en: "Entra returns the three tokens to the [[bff|BFF]], not to the browser.", de: "Entra gibt die drei Tokens dem [[bff|BFF]] zurück, nicht dem Browser." },
       detail: {
-        en: "The same three tokens as in flow 1: [[id-token|ID token]], [[access-token|access token]], [[refresh-token|refresh token]]. Two differences: the access token records that the client proved its identity with a certificate (azpacr 2), and the refresh token of a [[confidential-client|confidential client]] has no fixed 24-hour end; it expires only after 90 days without use.",
-        de: "Dieselben drei Tokens wie in Ablauf 1: [[id-token|ID-Token]], [[access-token|Access Token]], [[refresh-token|Refresh Token]]. Zwei Unterschiede: Das Access Token hält fest, dass sich der Client mit einem Zertifikat ausgewiesen hat (azpacr 2), und das Refresh Token eines [[confidential-client|Confidential Client]] hat kein festes 24-Stunden-Ende; es verfällt erst nach 90 Tagen ohne Nutzung.",
+        en: "The same three tokens as in flow 1: [[id-token|ID token]], [[access-token|access token]], [[refresh-token|refresh token]]. Two differences: the access token records that the client proved its identity with a certificate (azpacr 2), and the refresh token of a [[confidential-client|confidential client]] is not limited to 24 hours; Microsoft gives it 90 days.",
+        de: "Dieselben drei Tokens wie in Ablauf 1: [[id-token|ID-Token]], [[access-token|Access Token]], [[refresh-token|Refresh Token]]. Zwei Unterschiede: Das Access Token hält fest, dass sich der Client mit einem Zertifikat ausgewiesen hat (azpacr 2), und das Refresh Token eines [[confidential-client|Confidential Client]] ist nicht auf 24 Stunden begrenzt; Microsoft gibt ihm 90 Tage.",
       },
       wire: response({
         status: "200 OK",
@@ -561,7 +561,7 @@ const flow = {
       tokens: [
         { label: ID_LABEL, kind: "jwt", value: id, audience: FOR_BFF, notes: ID_TOKEN_NOTES },
         { label: "Access token", kind: "jwt", value: at.token, audience: FOR_API, notes: ACCESS_TOKEN_NOTES, highlight: ["azp", "azpacr"] },
-        { label: "Refresh token", kind: "opaque", value: rt, note: { en: "Opaque, never parse it. For a confidential client it has no fixed end: it expires after 90 days without use and is replaced each time it is used.", de: "Undurchsichtig, nie auswerten. Für einen Confidential Client ohne festes Ende: Es verfällt nach 90 Tagen ohne Nutzung, und bei jeder Nutzung wird es ersetzt." } },
+        { label: "Refresh token", kind: "opaque", value: rt, note: { en: "Opaque, never parse it. For a confidential client Microsoft gives it 90 days, and it is replaced each time it is used.", de: "Undurchsichtig, nie auswerten. Für einen Confidential Client gibt Microsoft ihm 90 Tage, und bei jeder Nutzung wird es ersetzt." } },
       ],
     });
     add({
@@ -589,7 +589,7 @@ const flow = {
       to: "browser",
       kind: "response",
       channel: "back",
-      label: "Set-Cookie __Host-session",
+      label: "Set-Cookie __Host-Http-session",
       holds: { browser: [{ en: "session [[cookie|cookie]] (HttpOnly)", de: "Session-Cookie (HttpOnly)" }] },
       carries: { en: "session ID, no token", de: "Session-ID, kein Token" },
       title: { en: "The browser gets a session [[cookie|cookie]], and nothing else.", de: "Der Browser bekommt ein Session-Cookie, und sonst nichts." },
@@ -601,15 +601,15 @@ const flow = {
         status: "302 Found",
         headers: {
           Location: "/",
-          "Set-Cookie": `__Host-session=${sessionId}; Path=/; Secure; HttpOnly; SameSite=Lax`,
+          "Set-Cookie": `__Host-Http-session=${sessionId}; Path=/; Secure; HttpOnly; SameSite=Strict`,
         },
       }),
       fields: [
-        { name: "__Host-session=…", text: { en: "Name and value: a random session ID, no token. The [[host-prefix|__Host-]] prefix ties the [[cookie|cookie]] to exactly this host.", de: "Name und Wert: eine zufällige Session-ID, kein Token. Das Präfix [[host-prefix|__Host-]] bindet das [[cookie|Cookie]] an genau diesen Host." } },
-        { name: "Path=/", text: { en: "Sent with every request to this website, not just to one folder. Required by the __Host- prefix.", de: "Wird bei jeder Anfrage an diese Website mitgeschickt, nicht nur an einen Ordner. Vom Präfix __Host- verlangt." } },
+        { name: "__Host-Http-session=…", text: { en: "Name and value: a random session ID, no token. The [[host-prefix|__Host-Http-]] prefix ties the [[cookie|cookie]] to exactly this host and lets only a server response set it.", de: "Name und Wert: eine zufällige Session-ID, kein Token. Das Präfix [[host-prefix|__Host-Http-]] bindet das [[cookie|Cookie]] an genau diesen Host und lässt es nur von einer Server-Antwort setzen." } },
+        { name: "Path=/", text: { en: "Sent with every request to this website, not just to one folder. Required by the __Host-Http- prefix.", de: "Wird bei jeder Anfrage an diese Website mitgeschickt, nicht nur an einen Ordner. Vom Präfix __Host-Http- verlangt." } },
         { name: "Secure", text: { en: "Sent only over [[http|HTTPS]], never over an unencrypted connection.", de: "Wird nur über [[http|HTTPS]] geschickt, nie über eine unverschlüsselte Verbindung." } },
         { name: "HttpOnly", text: { en: "JavaScript cannot read it: document.cookie does not show it. See [[httponly|HttpOnly]].", de: "JavaScript kann es nicht lesen: document.cookie zeigt es nicht. Siehe [[httponly|HttpOnly]]." } },
-        { name: "SameSite=Lax", text: { en: "Left off when another website loads something from here in the background or sends a form ([[http-method|POST]]) here ([[samesite|SameSite]]). It is still sent when Mia follows a normal link. Why not Strict: this [[cookie|cookie]] is set at the end of a redirect chain that began at login.microsoftonline.com, another website, and the browser could leave a Strict cookie off the next request to /, so the sign-in would start again. The X-CSRF header covers what Lax lets through.", de: "Bleibt weg, wenn eine andere Website im Hintergrund etwas von hier lädt oder ein Formular ([[http-method|POST]]) hierher schickt ([[samesite|SameSite]]). Folgt Mia einem normalen Link, wird es mitgeschickt. Warum nicht Strict: Dieses [[cookie|Cookie]] wird am Ende einer Redirect-Kette gesetzt, die bei login.microsoftonline.com begann, also auf einer anderen Website. Ein Strict-Cookie könnte der Browser bei der nächsten Anfrage an / weglassen, und die Anmeldung begänne von vorn. Was Lax durchlässt, deckt der Header X-CSRF ab." } },
+        { name: "SameSite=Strict", text: { en: "Sent only with requests that start on this website itself, never with requests another website starts, not even when Mia follows a link ([[samesite|SameSite]]). [[rfc|RFC]] 10017 recommends Strict for a [[bff|BFF]]. One side effect: the redirect to / still belongs to the chain that began at login.microsoftonline.com, so the browser loads the start page without the [[cookie|cookie]]. That does no harm here, because the page is the same for everyone; only its own [[api|API]] calls need the session, and those start on this website.", de: "Wird nur bei Anfragen mitgeschickt, die auf dieser Website selbst beginnen, nie bei Anfragen, die eine andere Website auslöst, auch nicht, wenn Mia einem Link folgt ([[samesite|SameSite]]). [[rfc|RFC]] 10017 empfiehlt Strict für ein [[bff|BFF]]. Eine Nebenwirkung: Der Redirect auf / gehört noch zur Kette, die bei login.microsoftonline.com begann, darum lädt der Browser die Startseite ohne das [[cookie|Cookie]]. Das schadet hier nicht, denn die Seite ist für alle gleich; die Session brauchen nur ihre eigenen [[api|API]]-Aufrufe, und die beginnen auf dieser Website." } },
         { name: "Location: /", text: { en: "After the sign-in, back to the expenses app's start page.", de: "Nach der Anmeldung zurück zur Startseite der Spesen-App." } },
       ],
       achieved: { en: "Mia's browser holds a session, not a token.", de: "Mias Browser hält eine Session, kein Token." },
@@ -630,10 +630,10 @@ const flow = {
         en: "The page calls the [[bff|BFF]] at its own address, without an Authorization header: it has no token to send. The browser adds the [[cookie|cookie]] by itself.",
         de: "Die Seite ruft das [[bff|BFF]] unter seiner eigenen Adresse auf, ohne Authorization-Header: Sie hat kein Token zum Mitschicken. Das [[cookie|Cookie]] fügt der Browser von selbst an.",
       },
-      wire: request({ url: "/api/reports", host: "expenses.example.com", headers: { Cookie: `__Host-session=${short(sessionId, 16)}`, "X-CSRF": "1" } }),
+      wire: request({ url: "/api/reports", host: "expenses.example.com", headers: { Cookie: `__Host-Http-session=${short(sessionId, 16)}`, "X-CSRF": "1" } }),
       fields: [
         { name: "Cookie", text: { en: "The session [[cookie|cookie]], added by the browser. The script that made the request cannot see its value.", de: "Das Session-Cookie, vom Browser angefügt. Das Script, das die Anfrage stellt, sieht seinen Wert nicht." } },
-        { name: "X-CSRF: 1", text: { en: "The guard against [[csrf|CSRF]] for everything SameSite=Lax lets through. Another website cannot add its own headers to a request here without the [[bff|BFF]]'s [[cors|CORS]] permission, which the BFF never grants. The BFF rejects [[api|API]] calls without this header.", de: "Der Schutz gegen [[csrf|CSRF]] für alles, was SameSite=Lax durchlässt. Eine fremde Website kann einer Anfrage hierher keine eigenen Header anfügen ohne [[cors|CORS]]-Erlaubnis des [[bff|BFF]], und die gibt das BFF nie. Das BFF lehnt [[api|API]]-Aufrufe ohne diesen Header ab." } },
+        { name: "X-CSRF: 1", text: { en: "A second guard against [[csrf|CSRF]]. SameSite only tells websites apart, so it does not help if an attacker controls another subdomain of the same site ([[rfc|RFC]] 10017 §6.1.3.3). Another website cannot add its own headers to a request here without the [[bff|BFF]]'s [[cors|CORS]] permission, which the BFF never grants. The BFF rejects [[api|API]] calls without this header.", de: "Ein zweiter Schutz gegen [[csrf|CSRF]]. SameSite unterscheidet nur Websites und hilft darum nicht, wenn ein Angreifer eine andere Subdomain derselben Website kontrolliert ([[rfc|RFC]] 10017 §6.1.3.3). Eine fremde Website kann einer Anfrage hierher keine eigenen Header anfügen ohne [[cors|CORS]]-Erlaubnis des [[bff|BFF]], und die gibt das BFF nie. Das BFF lehnt [[api|API]]-Aufrufe ohne diesen Header ab." } },
       ],
       reaction: { en: "The [[bff|BFF]] looks up the session and finds Mia's access token on the server.", de: "Das [[bff|BFF]] sucht die Session und findet auf dem Server Mias Access Token." },
       achieved: { en: "The [[bff|BFF]] knows which session is asking and holds the matching token.", de: "Das [[bff|BFF]] weiss, welche Session fragt, und hält das passende Token." },
